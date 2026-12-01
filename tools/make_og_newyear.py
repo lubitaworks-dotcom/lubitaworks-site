@@ -1,6 +1,6 @@
 r"""あけおめ特集用のOGP画像（1200x630）を作る。使い方: python tools/make_og_newyear.py [出力先]
 特集の期間だけ /stickers/ のOGPに使う（tools/data/seasonal.json の og）。
-DomoAIの下絵（16:9。右に空の太陽）に、筆文字（2行・マゼンタ背景を抜く）を左に、最終版スタンプ2枚（白縁つき）を太陽の上に重ねる。
+DomoAIの下絵（16:9。右に空の太陽）に、筆文字（2行・マゼンタ背景を抜く）を左に、最終版スタンプ「新年一番乗り！」1枚（白縁つき）を太陽の中心に大きく重ねる。
 素材: 秘書室/SNS素材/ブランド素材/年末年始2027/DomoAI素材/（環境変数 LUBITA_NEWYEAR_DOMOAI）の 下絵_*.png（最後の番号を使う）・筆文字_2行_*.png（最初）。
 スタンプ: 休憩室のあけおめスタンプ2027/色調整後（環境変数 LUBITA_NEWYEAR_ROOT）。
 フォント: assets/fonts（自前配信）。"""
@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOMOAI = Path(os.environ.get("LUBITA_NEWYEAR_DOMOAI", "c:/Users/tashi/OneDrive/Desktop/LUBITA WORKS/秘書室/SNS素材/ブランド素材/年末年始2027/DomoAI素材"))
 NY = Path(os.environ.get("LUBITA_NEWYEAR_ROOT", "c:/Users/tashi/OneDrive/Desktop/LUBITA WORKS/休憩室/LINEスタンプ試作/図鑑/あけおめスタンプ2027"))
 GOLD, CREAM, INK, RED_BOT = (236, 188, 70), (255, 246, 222), (28, 36, 34), (122, 14, 22)
-# 太陽の上に重ねるスタンプ: (ファイル, 左上x, 左上y, 高さ)
-STICKERS = [("色調整後/03.png", 575, 95, 300), ("色調整後/15.png", 880, 235, 270)]
+# 太陽の中心に重ねるスタンプ: (ファイル, 中心x, 中心y, 高さ)。太陽の中心は下絵_02のとき (834, 283)
+STICKERS = [("色調整後/03.png", 834, 283, 400)]
 
 
 def font(name, size):
@@ -65,8 +65,9 @@ def main():
     art = art.resize((1200, round(art.height * 1200 / art.width)), Image.LANCZOS)
     top = round((art.height - 630) * 0.5)
     c = art.crop((0, top, 1200, top + 630)).convert("RGBA")
-    for rel, x, y, h in STICKERS:
-        c.alpha_composite(outlined(Image.open(NY / rel), h), (x, y))
+    for rel, cx, cy, h in STICKERS:
+        st = outlined(Image.open(NY / rel), h)
+        c.alpha_composite(st, (cx - st.width // 2, cy - st.height // 2))
     t = key_magenta(Image.open(texts[0]))
     tw = 450
     t = t.resize((tw, round(t.height * tw / t.width)), Image.LANCZOS)
