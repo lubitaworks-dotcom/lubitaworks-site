@@ -1,11 +1,13 @@
 # 毎朝、図鑑の解放状況（lubita-x-autopost の投稿ログ）を読んでサイトを作り直し、変わっていたらコミットする。
-# Xの投稿は毎日 8:00 JST。その30分後（23:30 UTC = 8:30 JST）に実行する。
+# Xの投稿は毎日 8:00 JST。8:30〜20:30 JST に1時間おきに実行する（変化がなければ何もしない）。
+# GitHubの定時実行は遅れたり、まれに飛ばされたりする（2026-12-01に朝の1回が飛ばされ、図鑑が未反映になった）ため、複数回で保険をかける。
 # 必要な Secret: AUTOPOST_DEPLOY_KEY（lubita-x-autopost に登録した読み取り専用のデプロイキーの秘密鍵）
 name: daily-build
 
 on:
   schedule:
-    - cron: "30 23 * * *"
+    - cron: "30 23 * * *"     # 8:30 JST
+    - cron: "17 0-11 * * *"   # 9:17〜20:17 JST（毎時の頭は混むので17分にずらす）
   workflow_dispatch: {}
   push:
     branches: [main]
