@@ -58,5 +58,5 @@ def build():
   <p class="muted" style="font-size:14px;margin:0">スタンプの絵は、画像生成AIを使って制作しています。価格はLINEストアの表示が優先されます。</p>
 </section>"""
     return {"/stickers/": page(title="LINEスタンプ", path="/stickers/", crumb=breadcrumb(("stickers", None)),
-                               og_image="/assets/img/og-stickers-2.png",
+                               og_image=(parts.seasonal(sets) or {}).get("og", "/assets/img/og-stickers-2.png"),
                                desc="LUBITA WORKSのLINEスタンプ。ドット絵のモンスターから、色で気分が伝わる丸顔の漢字・オノマトペまで、返事に使えるスタンプを販売中です。", body=body)}

@@ -282,10 +282,20 @@ footer.site a { display: inline-flex; align-items: center; min-height: 44px; }
   .motif { opacity: .4; }
 }
 
+/* 期間限定の特集バナー（トップ。tools/data/seasonal.json） */
+.seasonwrap { padding-top: 0; padding-bottom: 0; }
+.seasonbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; min-height: 44px; border: 2px solid var(--amf); background: var(--pn); color: var(--hd); text-decoration: none; }
+.seasonbar .sb-tag { background: var(--amf); color: var(--onam); padding: 0 8px; font-size: 13px; white-space: nowrap; }
+.seasonbar .sb-tx { font-weight: 700; flex: 1 1 14em; }
+.seasonbar .sb-go { color: var(--am); font-size: 14px; white-space: nowrap; }
+.seasonbar:hover { background: var(--bg); }
+.seasonbar:focus-visible { outline: 3px solid var(--amf); outline-offset: 3px; }
+
 /* LINEスタンプ（/stickers/） */
 .stoc { border: 2px solid var(--ac); background: var(--pn); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
 .stoc > p { margin: 0; font-size: 13px; }
 .stoc .srow { display: grid; grid-template-columns: 11em 1fr; gap: 8px 12px; align-items: start; }
+.stoc .srow[id] { scroll-margin-top: 24px; }
 .stoc .lb { font-size: 13px; color: var(--hd); padding-top: 10px; }
 .stoc .cs { display: flex; flex-wrap: wrap; gap: 8px; }
 .stoc .cs a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--ac); color: var(--ac); font-size: 14px; text-decoration: none; white-space: nowrap; }

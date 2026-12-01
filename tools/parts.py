@@ -116,12 +116,40 @@ NEWB = '<b class="new">NEW</b>'
 NEW_DAYS = 7   # 販売開始から何日間、NEWを付けるか
 
 
+def jst_today():
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+
+
 def is_new(x):
     """販売開始日（release_date）から NEW_DAYS 日以内なら True。日本時間で数える（毎朝の自動ビルドで自然に外れる）。"""
     if not x.get("release_date"):
         return False
-    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
-    return 0 <= (today - datetime.date.fromisoformat(x["release_date"])).days <= NEW_DAYS
+    return 0 <= (jst_today() - datetime.date.fromisoformat(x["release_date"])).days <= NEW_DAYS
+
+
+def seasonal(stickers):
+    """期間限定の特集（tools/data/seasonal.json）。終了日（日本時間）まで、かつ公開中（visible）のセットが1つ以上あるときだけ有効。
+    スタンプ側は stickers.json の "feature" で特集に入れる。公開（visible）にした瞬間にバナー等が出て、終了日を過ぎると自動で消える。"""
+    path = DATA / "seasonal.json"
+    if not path.exists():
+        return None
+    for c in json.loads(path.read_text(encoding="utf-8")):
+        if jst_today() > datetime.date.fromisoformat(c["end"]):
+            continue
+        sets = [x for x in stickers if x.get("feature") == c["feature"]]
+        if sets:
+            return {**c, "sets": sets}
+    return None
+
+
+def season_banner(stickers):
+    """トップの細い1行バナー（特集が有効なときだけ）。1行・ボタン1つに絞る。"""
+    c = seasonal(stickers)
+    if not c:
+        return ""
+    return f'''<section class="blk seasonwrap">
+  <a class="seasonbar" href="/stickers/#{e(c["feature"])}"><span class="sb-tag dot">{e(c["label"])}</span><span class="sb-tx">{e(c["text"])}</span><span class="sb-go dot">&gt; 特集を見る</span></a>
+</section>'''
 
 
 def nb(name):
@@ -144,7 +172,8 @@ def sticker_toc(sets):
     for label, items in rows.items():
         chips = "".join(
             f'<a href="#{x["slug"]}">{"<b>動く</b>" if x.get("animated") else ""}{e(x.get("short") or x["name"])}{NEWB if is_new(x) else ""}</a>' for x in items)
-        out.append(f'    <div class="srow"><span class="lb dot">{e(label)}</span><span class="cs">{chips}</span></div>')
+        feat = next((x["feature"] for x in items if x.get("feature")), "")   # 特集の行には、バナーから飛べるようにidを付ける
+        out.append(f'    <div class="srow"{f' id="{e(feat)}"' if feat else ""}><span class="lb dot">{e(label)}</span><span class="cs">{chips}</span></div>')
     return f'''  <nav class="stoc" aria-label="スタンプのシリーズ">
     <p class="muted dot">シリーズから探す（全{len(sets)}セット）</p>
 {chr(10).join(out)}
