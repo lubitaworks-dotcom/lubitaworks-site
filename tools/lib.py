@@ -33,11 +33,28 @@ def _years():
 BRAND = "LUBITA WORKS（ルビタワークス）"   # トップのタイトル等。カナの検索で見つかるように読みを併記する
 
 
-def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png"):
-    """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。"""
+# 日本語以外のページ（/en/・/zh-hant/・/ko/。v1.2.0の絶対ロック海外版から）のヘッダー・フッターの文言
+FOOTER_TEXT = {
+    "ja": {"nav": "メイン", "about": "このサイトについて", "support": "サポート", "tokushoho": "特定商取引法に基づく表記", "contact": "お問い合わせ：",
+           "legal": "App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。"},
+    "en": {"nav": "Main", "about": "About this site (Japanese)", "support": "Support", "tokushoho": None, "contact": "Contact: ",
+           "legal": "App Store is a service mark of Apple Inc."},
+    "zh-Hant": {"nav": "主選單", "about": "關於本網站（日文）", "support": "支援", "tokushoho": None, "contact": "聯絡我們：",
+                "legal": "App Store 是 Apple Inc. 的服務標章。"},
+    "ko": {"nav": "메인", "about": "이 사이트에 대하여(일본어)", "support": "지원", "tokushoho": None, "contact": "문의: ",
+           "legal": "App Store는 Apple Inc.의 서비스 마크입니다."},
+}
+SUPPORT_PATH = {"ja": "/support/", "en": "/en/support/", "zh-Hant": "/zh-hant/support/", "ko": "/ko/support/"}
+
+
+def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png", lang="ja"):
+    """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。
+    lang は ja（既定）・en・zh-Hant・ko。日本語以外はフッターの文言とサポートのリンク先が変わる。"""
     full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
+    f = FOOTER_TEXT[lang]
+    tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""
     return f"""<!doctype html>
-<html lang="ja">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -60,7 +77,7 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 
 <header class="site">
   <a class="logo" href="/">LUBITA WORKS<span class="cur" aria-hidden="true">_</span></a>
-  <nav class="site" aria-label="メイン">
+  <nav class="site" aria-label="{f["nav"]}">
     <a href="/#apps">/apps</a><a href="/zukan/">/zukan</a><a href="/stickers/">/stickers</a><a href="/#news">/news</a><a href="{X_URL}">/x</a>
   </nav>
 </header>
@@ -70,10 +87,10 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 <img class="motif" src="/assets/img/sakurajima_motif_teal.png" alt="" aria-hidden="true">
 <footer class="site">
   <span>© {_years()} LUBITA WORKS</span>
-  <span class="fl"><a href="/about/">このサイトについて</a><a href="/support/">サポート</a><a href="/tokushoho/">特定商取引法に基づく表記</a></span>
-  <span>お問い合わせ：<a href="mailto:{MAIL}">{MAIL}</a></span>
+  <span class="fl"><a href="/about/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</span>
+  <span>{f["contact"]}<a href="mailto:{MAIL}">{MAIL}</a></span>
 </footer>
-<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+<p class="legal">{f["legal"]}</p>
 
 </div>
 {_beacon()}</body>

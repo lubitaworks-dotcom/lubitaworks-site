@@ -30,8 +30,9 @@ FONTS = {  # 出力名: (原本ファイル, 取得URL)
 # 常に含める文字: ASCII・ひらがな・カタカナ・全角記号。新しい文字は build のたびに自動で追加される
 BASE_RANGES = [(0x20, 0x7E), (0x3000, 0x303F), (0x3041, 0x3096), (0x30A0, 0x30FF), (0xFF01, 0xFF5E), (0x2190, 0x2193), (0x25A0, 0x25CF), (0x2605, 0x2606)]
 # 公開物の走査から外すもの
-GENERATED_DIRS = ["apps", "zukan", "stickers"]  # build が全部作り直すディレクトリ（手で置かない）
+GENERATED_DIRS = ["apps", "zukan", "stickers", "en", "zh-hant", "ko"]  # build が全部作り直すディレクトリ（手で置かない）
 SKIP_DIRS = {".git", "tools", "assets"}
+INTL_DIRS = {"en", "zh-hant", "ko"}  # 日本語以外のページ（pages_intl.py）
 
 
 def write_pages():
@@ -70,7 +71,10 @@ def collect_chars():
         chars.update(chr(c) for c in range(lo, hi + 1))
     sources = [ROOT / "assets/css/site.css"]
     for p in ROOT.rglob("*.html"):
-        if not set(p.relative_to(ROOT).parts[:-1]) & SKIP_DIRS:
+        rel = p.relative_to(ROOT).parts
+        # 多言語ページ（/en/・/zh-hant/・/ko/）は端末の書体で表示するので、和文フォントの文字集めに入れない
+        # （繁体字の漢字まで入ると、日本語ページのフォントが約22KB重くなる）
+        if not set(rel[:-1]) & SKIP_DIRS and rel[0] not in INTL_DIRS:
             sources.append(p)
     sources += list((TOOLS / "data").glob("*.json"))
     for p in sources:
