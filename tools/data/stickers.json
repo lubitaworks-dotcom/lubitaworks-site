@@ -341,5 +341,25 @@
     "visible": true,
     "release_date": "2026-11-24",
     "short": "漢字一文字 続編"
+  },
+  {
+    "slug": "doya-chu-anime-tw",
+    "folder": "ネズミ戦隊",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\ネズミ戦隊\\台湾・タイ検討\\動く_台湾\\提出用",
+    "animated": true,
+    "name": "Doya-Chu Squad Taiwan Edition Animated",
+    "name_local": "耍帥鼠戰隊 動態貼圖",
+    "chara": "ドヤちゅー隊",
+    "count": 24,
+    "price": 250,
+    "price_label": "100コイン",
+    "region": "TW",
+    "blurb": "ドヤちゅー隊の動くスタンプを、台湾向けに繁体字で。「收到！」「謝謝你」「搞定」など、ジト目でツッコミ・返事・リアクション。ドット絵の動くスタンプ24個。",
+    "line_url": "https://line.me/S/sticker/38484595",
+    "alt": "赤・青・黄・緑・桃の5匹のネズミ戦隊が、「收到！」「謝謝你」「搞定」などの繁体字の言葉でリアクションする、動くドット絵スタンプ24個の一覧（一覧は1コマ目）",
+    "visible": true,
+    "release_date": "2026-12-05",
+    "series": "ドヤちゅー隊",
+    "short": "台湾版"
   }
 ]
