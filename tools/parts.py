@@ -51,7 +51,7 @@ def pickup(apps):
         <p class="muted" style="margin:0">{e(p.get("lead", ""))}</p>
         <ul class="pick-pts">{pts}</ul>
         <div class="store">
-          <a href="https://apps.apple.com/jp/app/id{a["apple_id"]}"><img src="/assets/img/badges/appstore-ja.svg" alt="App Storeでダウンロード" width="141" height="52"></a>
+          <a href="/go/{a["slug"]}/ios/"><img src="/assets/img/badges/appstore-ja.svg" alt="App Storeでダウンロード" width="141" height="52"></a>
           <a class="btn line" href="/apps/{a["slug"]}/">&gt; 詳しく見る</a>
         </div>
       </div>

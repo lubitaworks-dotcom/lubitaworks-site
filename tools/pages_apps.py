@@ -18,10 +18,10 @@ def _ver(slug, i):
 def _body(a, apps):
     chips = "<span>iOS</span>" + ("<span>Android</span>" if a.get("play_pkg") else "")
     # 公式バッジ（改変しない。高さは両社そろえる。調査: 進行管理/会社サイト_ストアバッジ_調査.md）
-    store = (f'<a href="https://apps.apple.com/jp/app/id{a["apple_id"]}"><img src="/assets/img/badges/appstore-ja.svg" '
+    store = (f'<a href="/go/{a["slug"]}/ios/"><img src="/assets/img/badges/appstore-ja.svg" '
              f'alt="App Storeでダウンロード" width="141" height="52"></a>')
     if a.get("play_pkg"):
-        store += (f'\n      <a href="https://play.google.com/store/apps/details?id={a["play_pkg"]}"><img src="/assets/img/badges/googleplay-ja.png" '
+        store += (f'\n      <a href="/go/{a["slug"]}/android/"><img src="/assets/img/badges/googleplay-ja.png" '
                   f'alt="Google Playで手に入れよう" width="176" height="52"></a>')
     shots = "\n".join(
         f'    <div class="shot"><div class="win-bar dot"><i></i><i></i><i></i><span>shot_{i:02d}</span></div>'
