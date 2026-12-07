@@ -393,5 +393,25 @@
     "release_date": "2026-12-07",
     "series": "丸顔のあいさつ絵はがき",
     "short": "四季編"
+  },
+  {
+    "slug": "doya-chu-anime-th",
+    "folder": "ネズミ戦隊",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\ネズミ戦隊\\台湾・タイ検討\\動く_タイ\\提出用",
+    "animated": true,
+    "name": "Doya-Chu Squad Thai Edition Animated",
+    "name_local": "ทีมหนูโชว์เท่ ขยับ",
+    "chara": "ドヤちゅー隊",
+    "count": 24,
+    "price": 250,
+    "price_label": "100コイン",
+    "region": "TH",
+    "blurb": "ドヤちゅー隊の動くスタンプを、タイ向けにタイ語で。「ขอบคุณ」「ได้เลย」「เรียบร้อย」など、ジト目でツッコミ・返事・リアクション。ドット絵の動くスタンプ24個。",
+    "line_url": "https://line.me/S/sticker/38523638",
+    "alt": "赤・青・黄・緑・桃の5匹のネズミ戦隊が、「ขอบคุณ」「ได้เลย」「เรียบร้อย」などのタイ語の言葉でリアクションする、動くドット絵スタンプ24個の一覧（一覧は1コマ目）",
+    "visible": true,
+    "release_date": "2026-12-07",
+    "series": "ドヤちゅー隊",
+    "short": "タイ版"
   }
 ]
