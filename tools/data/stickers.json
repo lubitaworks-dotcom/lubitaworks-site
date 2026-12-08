@@ -413,5 +413,24 @@
     "release_date": "2026-12-07",
     "series": "ドヤちゅー隊",
     "short": "タイ版"
+  },
+  {
+    "slug": "sheep-crab-tw",
+    "folder": "ヒツジ＆ヤドカリ台湾版",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\多言語版\\台湾版試作\\提出用\\申請用_32",
+    "name": "Cloud Sheep & Hermit Crab: Chinese Ver.",
+    "name_local": "雲朵綿羊＆宅宅寄居蟹｜繁中修正版",
+    "chara": "クラウドヒツジ・ロックヤドカリ",
+    "count": 32,
+    "price": 190,
+    "price_label": "70コイン",
+    "region": "TW",
+    "blurb": "ふわふわ雲ひつじと、大きな南京錠に住むヤドカリが、台湾の言い回しで返事します。「收到」「謝謝你」「加油」「宅在家」など、繁体字のドット絵スタンプ32個。",
+    "line_url": "https://line.me/S/sticker/38533601",
+    "alt": "雲のような毛のヒツジと、南京錠に住むヤドカリが、「收到」「謝謝你」「加油」「宅在家」などの繁体字の言葉で返事をする、ドット絵のスタンプ32個の一覧",
+    "visible": true,
+    "release_date": "2026-12-07",
+    "series": "ドット絵モンスター",
+    "short": "ヒツジ＆ヤドカリ 台湾版"
   }
 ]
