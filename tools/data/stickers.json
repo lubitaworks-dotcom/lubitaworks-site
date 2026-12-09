@@ -432,5 +432,24 @@
     "release_date": "2026-12-07",
     "series": "ドット絵モンスター",
     "short": "ヒツジ＆ヤドカリ 台湾版"
+  },
+  {
+    "slug": "sheep-crab-th",
+    "folder": "ヒツジ＆ヤドカリ タイ版",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\多言語版\\タイ版試作\\提出用\\申請用_32",
+    "name": "Cloud Sheep & Hermit Crab: Thai Ver.",
+    "name_local": "แกะเมฆ&ปูเสฉวน(แก้ไข)",
+    "chara": "クラウドヒツジ・ロックヤドカリ",
+    "count": 32,
+    "price": 190,
+    "price_label": "70コイン",
+    "region": "TH",
+    "blurb": "ふわふわ雲ひつじと、大きな南京錠に住むヤドカリが、タイ語で返事します。「รับทราบ」「ขอบคุณ」「สู้ๆ」「เก็บตัว」など、タイ語のドット絵スタンプ32個。",
+    "line_url": "https://line.me/S/sticker/38601842",
+    "alt": "雲のような毛のヒツジと、南京錠に住むヤドカリが、「รับทราบ」「ขอบคุณ」「สู้ๆ」「เก็บตัว」などのタイ語の言葉で返事をする、ドット絵のスタンプ32個の一覧",
+    "visible": true,
+    "release_date": "2026-12-09",
+    "series": "ドット絵モンスター",
+    "short": "ヒツジ＆ヤドカリ タイ版"
   }
 ]
