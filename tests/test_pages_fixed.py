@@ -1,0 +1,216 @@
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import pytest
+
+import pages_about
+import pages_company
+import pages_profile
+import pages_stickers
+import pages_works
+import site_parts
+
+HI = "hitori-satsueijo"
+
+
+@pytest.fixture(autouse=True)
+def today(monkeypatch):
+    monkeypatch.setenv("LUBITA_TODAY", "2027-01-20")
+
+
+def app(slug, name=None, **kw):
+    d = {"slug": slug, "name": name or slug, "tagline": f"{slug}の一言", "apple_id": "1", "play_pkg": None}
+    d.update(kw)
+    return d
+
+
+def apps_set(with_nidone=False):
+    a = [app("zettai-lock", "絶対ロック"), app("gensyu-log", "減酒ログ", play_pkg="x.y"),
+         app("oyatsu-log", "おやつログ"), app("medaka-biyori", "めだかびより")]
+    if with_nidone:
+        a.append(app("nidone-lock", "二度寝ロック"))
+    return a
+
+
+def stk(slug, date="2026-11-01", **kw):
+    d = {"slug": slug, "name": f"名前{slug}", "chara": "キャラ", "count": 8, "price": 190, "blurb": "b",
+         "line_url": "https://line.me/x", "alt": "a", "visible": True, "release_date": date}
+    d.update(kw)
+    return d
+
+
+def order_file(tmp_path, stickers=(), apps=()):
+    p = tmp_path / "works_order.json"
+    p.write_text(json.dumps({"_comment": "x", "stickers": list(stickers), "apps": list(apps)}), encoding="utf-8")
+    return p
+
+
+def write_article(root, slug, app_slug, date="2027-01-10", program=HI):
+    d = root / "content" / "series" / program
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{slug}.md").write_text(f"---\ntitle: 企画の話{slug}\ndate: {date}\nkind: report\napp: {app_slug}\n---\n本文\n", encoding="utf-8")
+
+
+def works(tmp_path, stickers=None, apps=None, order=None):
+    return pages_works.build(tmp_path, apps=apps if apps is not None else apps_set(),
+                             stickers=stickers if stickers is not None else [stk("a")],
+                             order_path=order or order_file(tmp_path))["/works/"]
+
+
+# ---- /about/ ----
+def test_about_redirects_to_company():
+    h = pages_about.build()["/about/"]
+    assert 'http-equiv="refresh"' in h and "url=/company/" in h
+    assert '<link rel="canonical" href="https://lubitaworks.com/company/">' in h
+    assert h.count('rel="canonical"') == 1
+    assert 'href="/company/"' in h and "移動しました" in h
+    assert 'name="robots" content="noindex"' in h
+
+
+def test_about_forwards_hash_without_eval():
+    h = pages_about.build()["/about/"]
+    assert "location.hash" in h and "location.replace" in h
+    assert "eval(" not in h and "<script src" not in h
+
+
+# ---- /company/ ----
+def company_file(tmp_path, **kw):
+    d = {"brand": "LUBITA WORKS（ルビタワークス）", "operator": "", "address": "", "base": "鹿児島",
+         "contact": "info@lubitaworks.com", "since": ""}
+    d.update(kw)
+    p = tmp_path / "company.json"
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def test_company_hides_empty_fields(tmp_path):
+    h = pages_company.build(company_file(tmp_path))["/company/"]
+    assert "所在地" not in h and "運営者" not in h and "開始" not in h
+    assert "屋号" in h and "LUBITA WORKS（ルビタワークス）" in h and "info@lubitaworks.com" in h
+
+
+def test_company_shows_filled_fields_escaped(tmp_path):
+    h = pages_company.build(company_file(tmp_path, address="東京<b>1</b>", operator="山田"))["/company/"]
+    assert "所在地" in h and "運営者" in h and "東京&lt;b&gt;1&lt;/b&gt;" in h and "<b>1</b>" not in h
+
+
+def test_company_structure(tmp_path):
+    h = pages_company.build(company_file(tmp_path))["/company/"]
+    for sec in ("overview", "business", "work", "press", "usage", "site"):
+        assert f'href="#{sec}"' in h and f'id="{sec}"' in h
+    assert h.count('id="work"') == 1
+    assert "/tokushoho/" in h and "/support/" in h
+    assert "Cloudflare" not in h or pages_company.analytics_token()
+
+
+def test_real_company_json_has_no_unconfirmed_name_or_address():
+    d = json.loads((site_parts.DATA / "company.json").read_text(encoding="utf-8"))
+    assert d["operator"] == "" and d["address"] == ""
+
+
+# ---- /rubirubita/ ----
+def test_rubirubita_page():
+    h = pages_profile.build()["/rubirubita/"]
+    assert "るびるびたって？" in h
+    assert "mailto:info@lubitaworks.com" in h and "https://x.com/LUBITAWORKS" in h and "@LUBITAWORKS" in h
+    for p in site_parts.load_programs():
+        assert f'href="/series/{p.slug}/"' in h
+    assert 'href="/column/"' in h and 'href="/cut/"' in h
+    assert "/assets/img/rubita_normal_20.png" in h and 'alt="' in h
+    assert "お助け役のルビタ" in h
+
+
+# ---- /works/ ----
+def test_works_feature_two_apps(tmp_path):
+    h = works(tmp_path)
+    feat = h.split('class="works-feature"')[1].split("</section>")[0]
+    assert "絶対ロック" in feat and "二度寝ロック" in feat
+    rest = h.split('class="works-feature"')[1].split("</section>", 1)[1]
+    assert "絶対ロック" not in rest and "二度寝ロック" not in rest
+    assert "減酒ログ" in rest and "/apps/gensyu-log/" in rest
+
+
+def test_works_nidone_coming_soon_without_store(tmp_path):
+    h = works(tmp_path)
+    feat = h.split('class="works-feature"')[1].split("</section>")[0]
+    assert "近日公開" in feat
+    assert "/go/nidone-lock" not in h and "/apps/nidone-lock" not in h
+    assert "企画の話を読む" not in feat   # 該当記事なし
+
+
+def test_works_nidone_store_buttons_when_available(tmp_path):
+    h = works(tmp_path, apps=apps_set(with_nidone=True))
+    assert "/go/nidone-lock/ios/" in h and "近日公開" not in h
+
+
+def test_works_story_link_newest_published_only(tmp_path):
+    write_article(tmp_path, "old", "zettai-lock", "2027-01-05")
+    write_article(tmp_path, "new", "zettai-lock", "2027-01-15")
+    write_article(tmp_path, "future", "zettai-lock", "2027-03-01")
+    write_article(tmp_path, "other", "oyatsu-log", "2027-01-18")
+    write_article(tmp_path, "col", "zettai-lock", "2027-01-18", program="machikado-no-mise")
+    h = works(tmp_path)
+    feat = h.split('class="works-feature"')[1].split("</section>")[0]
+    assert feat.count("企画の話を読む") == 1
+    assert "/series/hitori-satsueijo/new/" in feat
+    assert "/old/" not in h and "future" not in h and "/machikado-no-mise/col/" not in h
+
+
+def test_works_order_respected(tmp_path):
+    sts = [stk("c", "2026-12-01"), stk("a", "2026-10-01"), stk("b", "2026-09-01")]
+    h = works(tmp_path, stickers=sts, order=order_file(tmp_path, stickers=["b", "a"]))
+    i = {s: h.index(f"/stickers/#{s}") for s in "abc"}
+    assert i["b"] < i["a"] < i["c"]
+
+
+def test_works_unlisted_newest_first(tmp_path):
+    sts = [stk("a", "2026-10-01"), stk("b", "2026-12-01"), stk("c", "2026-11-01")]
+    h = works(tmp_path, stickers=sts)
+    i = {s: h.index(f"/stickers/#{s}") for s in "abc"}
+    assert i["b"] < i["c"] < i["a"]
+
+
+def test_works_apps_order(tmp_path):
+    h = works(tmp_path, order=order_file(tmp_path, apps=["medaka-biyori", "gensyu-log"]))
+    rest = h.split('class="works-feature"')[1].split("</section>", 1)[1]
+    assert rest.index("めだかびより") < rest.index("減酒ログ") < rest.index("おやつログ")
+
+
+def test_works_order_unknown_slug_raises(tmp_path):
+    with pytest.raises(ValueError, match="works_order.json"):
+        works(tmp_path, order=order_file(tmp_path, stickers=["nope"]))
+    with pytest.raises(ValueError, match="works_order.json"):
+        works(tmp_path, order=order_file(tmp_path, apps=["nope"]))
+
+
+def test_works_order_ignores_underscore_keys(tmp_path):
+    o = site_parts.load_works_order(order_file(tmp_path, ["a"]), apps=apps_set(), stickers=[stk("a")])
+    assert o == {"stickers": ["a"], "apps": []}
+
+
+def test_works_has_no_zukan(tmp_path):
+    h = works(tmp_path)
+    assert "図鑑" not in h and "zukan" not in h and "そのほか" not in h
+
+
+def test_works_escapes(tmp_path):
+    a = apps_set()
+    a[1] = app("gensyu-log", "<i>x</i>", tagline="<script>1</script>")
+    h = works(tmp_path, apps=a, stickers=[stk("a", name="<u>s</u>", chara="<b>c</b>")])
+    assert "<i>x</i>" not in h and "<script>1</script>" not in h and "<u>s</u>" not in h
+
+
+def test_works_card_class_and_real_data_builds():
+    h = pages_works.build()["/works/"]
+    assert 'class="works-feature"' in h and "/stickers/#" in h and "図鑑" not in h
+
+
+# ---- /stickers/ follows works_order ----
+def test_stickers_page_follows_order(tmp_path, monkeypatch):
+    sts = [stk("c", "2026-12-01"), stk("a", "2026-10-01"), stk("b", "2026-09-01")]
+    monkeypatch.setattr(pages_stickers.parts, "load_stickers", lambda: sts)
+    h = pages_stickers.build(order_path=order_file(tmp_path, stickers=["b"]), all_stickers=sts)["/stickers/"]
+    i = {s: h.index(f'<article class="stk" id="{s}">') for s in "abc"}
+    assert i["b"] < i["c"] < i["a"]

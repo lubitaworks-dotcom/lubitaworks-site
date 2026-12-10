@@ -67,6 +67,45 @@ def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
     return d
 
 
+def load_works_order(path: Path | None = None, apps: list[dict] | None = None,
+                     stickers: list[dict] | None = None) -> dict[str, list[str]]:
+    """tools/data/works_order.json（つくったもの・スタンプ一覧の並び順）。_ で始まるキーは読み飛ばす。
+    apps / stickers には「存在するもの全部」（非公開含む）を渡す。省略時は apps.json / stickers.json から読む。
+    書かれた slug が存在しなければ、ファイル名つきの ValueError。"""
+    path = Path(path or DATA / "works_order.json")
+
+    def bad(msg: str):
+        return ValueError(f"{path.name}: {msg}")
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as ex:
+        raise bad(f"JSONが読めません ({ex})") from None
+    if not isinstance(raw, dict):
+        raise bad("オブジェクトにしてください")
+    if apps is None:
+        apps = json.loads((DATA / "apps.json").read_text(encoding="utf-8"))
+    if stickers is None:
+        stickers = json.loads((DATA / "stickers.json").read_text(encoding="utf-8"))
+    known = {"stickers": {x["slug"] for x in stickers}, "apps": {x["slug"] for x in apps}}
+    out: dict[str, list[str]] = {}
+    for key in ("stickers", "apps"):
+        slugs = raw.get(key, [])
+        if not isinstance(slugs, list) or not all(isinstance(s, str) for s in slugs):
+            raise bad(f"{key} は slug の配列にしてください")
+        for s in slugs:
+            if s not in known[key]:
+                raise bad(f"{key} に存在しない slug があります: {s}")
+        out[key] = slugs
+    return out
+
+
+def apply_order(items: list[dict], slugs: list[str]) -> list[dict]:
+    """書かれた順に先頭へ。書かれていないものは、元の順（新しい順）のまま最後に付ける。"""
+    by = {x["slug"]: x for x in items}
+    first = [by[s] for s in dict.fromkeys(slugs) if s in by]
+    return first + [x for x in items if x["slug"] not in set(slugs)]
+
+
 def home_href(a: Article) -> str:
     if a.section == "series":
         if not a.program:
@@ -92,8 +131,9 @@ def article_card(a: Article, today: datetime.date | None = None) -> str:
             f'<span class="acard-title">{e(a.title)}</span></a>')
 
 
-def app_card(app_slug: str) -> str:
-    apps = json.loads((DATA / "apps.json").read_text(encoding="utf-8"))
+def app_card(app_slug: str, apps: list[dict] | None = None) -> str:
+    if apps is None:
+        apps = json.loads((DATA / "apps.json").read_text(encoding="utf-8"))
     a = next((x for x in apps if x["slug"] == app_slug), None)
     if a is None:
         raise ValueError(f"apps.json に {app_slug!r} がありません")

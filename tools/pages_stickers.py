@@ -1,8 +1,10 @@
 """LINEスタンプ: /stickers/。データは tools/data/stickers.json（visible のものだけ載せる）。"""
+import json
 from html import escape as e
 
 import parts
 from lib import breadcrumb, page
+from site_parts import DATA, apply_order, load_works_order
 
 AUTHOR = "https://line.me/S/shop/sticker/author/6779143"
 
@@ -40,8 +42,12 @@ def _set(x):
   </article>"""
 
 
-def build():
+def build(order_path=None, all_stickers=None):
     sets = parts.load_stickers()
+    if all_stickers is None:
+        all_stickers = json.loads((DATA / "stickers.json").read_text(encoding="utf-8"))
+    # 並びは works_order.json（書かれた順→書かれていないものは新しい順）。日本向け・海外限定版それぞれに適用される
+    sets = apply_order(sets, load_works_order(order_path, stickers=all_stickers)["stickers"])
     jp, overseas = parts.jp_stickers(sets), parts.overseas_stickers(sets)
     # 海外限定版は、日本向けの下に、別の見出しで載せる（日本では購入できないことを明記）
     names = "・".join(dict.fromkeys(parts.REGIONS[x["region"]]["name"] for x in overseas))

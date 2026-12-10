@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lubitaworks.com/</loc></url>
-  <url><loc>https://lubitaworks.com/about/</loc></url>
   <url><loc>https://lubitaworks.com/apps/gensyu-log/</loc></url>
   <url><loc>https://lubitaworks.com/apps/hakko-biyori/</loc></url>
   <url><loc>https://lubitaworks.com/apps/medaka-biyori/</loc></url>
@@ -9,6 +8,7 @@
   <url><loc>https://lubitaworks.com/apps/plants-biyori/</loc></url>
   <url><loc>https://lubitaworks.com/apps/zettai-lock/</loc></url>
   <url><loc>https://lubitaworks.com/column/</loc></url>
+  <url><loc>https://lubitaworks.com/company/</loc></url>
   <url><loc>https://lubitaworks.com/cut/</loc></url>
   <url><loc>https://lubitaworks.com/en/privacy/zettai-lock/</loc></url>
   <url><loc>https://lubitaworks.com/en/support/</loc></url>
@@ -21,6 +21,7 @@
   <url><loc>https://lubitaworks.com/privacy/oyatsu-log/</loc></url>
   <url><loc>https://lubitaworks.com/privacy/plants-biyori/</loc></url>
   <url><loc>https://lubitaworks.com/privacy/zettai-lock/</loc></url>
+  <url><loc>https://lubitaworks.com/rubirubita/</loc></url>
   <url><loc>https://lubitaworks.com/series/</loc></url>
   <url><loc>https://lubitaworks.com/series/hitori-satsueijo/</loc></url>
   <url><loc>https://lubitaworks.com/series/machikado-no-mise/</loc></url>
@@ -29,6 +30,7 @@
   <url><loc>https://lubitaworks.com/stickers/</loc></url>
   <url><loc>https://lubitaworks.com/support/</loc></url>
   <url><loc>https://lubitaworks.com/tokushoho/</loc></url>
+  <url><loc>https://lubitaworks.com/works/</loc></url>
   <url><loc>https://lubitaworks.com/zh-hant/privacy/zettai-lock/</loc></url>
   <url><loc>https://lubitaworks.com/zh-hant/support/</loc></url>
   <url><loc>https://lubitaworks.com/zukan/</loc></url>

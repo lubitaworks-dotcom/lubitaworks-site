@@ -1,0 +1,5 @@
+{
+  "_comment": "つくったものページ（/works/）とスタンプ一覧（/stickers/）の並び順。stickers / apps に slug を書いた順に先頭から表示。書かれていないものは、最後に新しい順（スタンプは販売開始日、アプリは apps.json の順）で付く。存在しない slug はビルドが止まる。",
+  "stickers": [],
+  "apps": ["gensyu-log", "oyatsu-log", "plants-biyori", "medaka-biyori", "hakko-biyori"]
+}

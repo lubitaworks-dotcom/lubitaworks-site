@@ -1,0 +1,9 @@
+{
+  "_comment": "運営についてページ（/company/）の会社概要。空文字の項目は、行ごと表示しない。氏名・所在地は田代さんが載せる範囲を確認するまで空のまま（設計書8章4）。",
+  "brand": "LUBITA WORKS（ルビタワークス）",
+  "operator": "",
+  "address": "",
+  "base": "鹿児島",
+  "contact": "info@lubitaworks.com",
+  "since": ""
+}
