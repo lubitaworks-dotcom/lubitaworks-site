@@ -85,26 +85,60 @@ def stage_pages(pages, stage: Path):
     return written
 
 
+def _clean(path: Path):
+    """残っていたステージ用フォルダを消す。消せなければ原因を明示して止める（黙って進めない）。"""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        raise RuntimeError(f"前回の作業フォルダ {path.name} を消せません（開いているファイルを閉じてから消してください）: {e}") from e
+
+
 def swap_in(stage: Path, root: Path):
     """stage の中身を公開ルートへ入れ替える。GENERATED_DIRS は1つずつ丸ごと入れ替え（無くなったものは消える）、
-    それ以外（index.html・404.html・privacy/・sitemap.xml 等）は1ファイルずつ os.replace。"""
+    それ以外（index.html・404.html・privacy/・sitemap.xml 等）は1ファイルずつ入れ替える。
+    置き換わる旧物は先に .build_old へ退避し、途中で失敗したら退避したものを元に戻し、入れたものを取り除いて例外を再送出する
+    （.build_old は入れ替えが全部成功したか、巻き戻しが済んだ後に消す。OS が途中で止まった場合までの保証はしない）。"""
     old = root / OLD
-    shutil.rmtree(old, ignore_errors=True)
-    old.mkdir()
-    for d in GENERATED_DIRS:
-        cur, new = root / d, stage / d
-        if cur.exists():
-            os.replace(cur, old / d)
-        if new.exists():
-            os.replace(new, cur)
-    for f in sorted(p for p in stage.rglob("*") if p.is_file()):
-        rel = f.relative_to(stage)
-        if rel.parts[0] in GENERATED_DIRS:
-            continue
-        dst = root / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(f, dst)
-    shutil.rmtree(old)
+    _clean(old)
+    (old / "_files").mkdir(parents=True)
+    undo = []   # (種類, 公開側パス, 退避先 or None)。成功した操作だけ積む
+    try:
+        for d in GENERATED_DIRS:
+            cur, new = root / d, stage / d
+            moved = None
+            if cur.exists():
+                moved = old / d
+                os.replace(cur, moved)
+                undo.append(("moved", cur, moved))
+            if new.exists():
+                os.replace(new, cur)
+                undo.append(("placed_dir", cur, None))
+        for f in sorted(p for p in stage.rglob("*") if p.is_file()):
+            rel = f.relative_to(stage)
+            if rel.parts[0] in GENERATED_DIRS:
+                continue
+            dst = root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists():
+                bak = old / "_files" / rel
+                bak.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(dst, bak)
+                undo.append(("moved", dst, bak))
+            os.replace(f, dst)
+            undo.append(("placed_file", dst, None))
+    except BaseException:
+        for kind, path, bak in reversed(undo):
+            if kind == "placed_dir":
+                shutil.rmtree(path, ignore_errors=True)
+            elif kind == "placed_file":
+                path.unlink(missing_ok=True)
+            else:
+                os.replace(bak, path)
+        shutil.rmtree(old, ignore_errors=True)   # 戻し終えた後の空の退避フォルダ
+        raise
+    _clean(old)
 
 
 def write_seo(written, root: Path = ROOT, base: Path | None = None):
@@ -130,7 +164,7 @@ def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_fut
     validate(root)
     pages = generate()
     stage = root / STAGE
-    shutil.rmtree(stage, ignore_errors=True)
+    _clean(stage)
     stage.mkdir()
     try:
         written = stage_pages(pages, stage)

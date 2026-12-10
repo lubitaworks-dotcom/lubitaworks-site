@@ -126,3 +126,32 @@ def test_collect_chars_excludes_future_articles(tmp_path, monkeypatch):
     _article(tmp_path, "column/b.md", "2027-02-01", "t", body="鬱\n")
     chars = build.collect_chars(tmp_path)
     assert "瀧" in chars and "鬱" not in chars
+
+
+def _snapshot(root):
+    return {f.relative_to(root).as_posix(): f.read_bytes() for f in root.rglob("*") if f.is_file()}
+
+
+@pytest.mark.parametrize("fail_at", [1, 2, 3, 4, 5, 6])
+def test_swap_failure_rolls_back_completely(tmp_path, monkeypatch, fail_at):
+    for rel, txt in {"column/index.html": "OLDcol", "series/index.html": "OLDser", "index.html": "OLDtop",
+                     "sitemap.xml": "OLDmap", "privacy/a/index.html": "OLDpriv"}.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(txt, encoding="utf-8")
+    before = _snapshot(tmp_path)
+    pages = {"/column/": "N1", "/series/": "N2", "/works/": "N3", "/": "NT", "/privacy/a/": "NP"}
+    real, n = build.os.replace, {"i": 0}
+
+    def flaky(a, b):
+        n["i"] += 1
+        if n["i"] == fail_at:
+            raise OSError("注入した失敗")
+        return real(a, b)
+
+    monkeypatch.setattr(build.os, "replace", flaky)
+    with pytest.raises(OSError):
+        build.build_site(tmp_path, generate=lambda: pages, validate=lambda r: None)
+    monkeypatch.undo()
+    assert _snapshot(tmp_path) == before
+    assert not (tmp_path / ".build_tmp").exists() and not (tmp_path / ".build_old").exists()
