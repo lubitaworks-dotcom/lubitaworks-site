@@ -1,0 +1,237 @@
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import pytest
+
+import pages_news
+import pages_top
+from site_parts import load_programs
+
+TODAY = "2027-01-20"
+
+
+@pytest.fixture(autouse=True)
+def today(monkeypatch):
+    monkeypatch.setenv("LUBITA_TODAY", TODAY)
+
+
+def write(root: Path, rel: str, date: str, title="題", kind="column", body="本文です。", **fm):
+    p = root / "content" / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    head = f"---\ntitle: {title}\ndate: {date}\nkind: {kind}\n"
+    for k, v in fm.items():
+        head += f"{k}: {v}\n"
+    p.write_text(head + "---\n" + body + "\n", encoding="utf-8")
+
+
+def col(root, slug, date, title="コラム題", body="本文です。", **fm):
+    write(root, f"column/{slug}.md", date, title, "column", body, **fm)
+
+
+def ser(root, slug, date, prog="hitori-satsueijo", title="連載題", **fm):
+    write(root, f"series/{prog}/{slug}.md", date, title, "report", "本文です。", **fm)
+
+
+def cut(root, slug, date, title="カット題"):
+    write(root, f"cut/{slug}.md", date, title, "cut", "解説です。", film="（仮）作品", year="1950", director="（仮）監督")
+
+
+def top(root, **kw):
+    return pages_top.build(root, **kw)["/"]
+
+
+def pickup_file(root: Path, slides, autoplay=True, interval=6) -> Path:
+    for s in slides:
+        p = root / s["image"].lstrip("/")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"\x89PNG")
+    f = root / "pickup.json"
+    f.write_text(json.dumps({"autoplay": autoplay, "interval_seconds": interval, "slides": slides}), encoding="utf-8")
+    return f
+
+
+def slide(n):
+    return {"image": f"/assets/img/pickup/{n}.png", "href": f"/series/hitori-satsueijo/#{n}", "alt": f"バナー{n}"}
+
+
+# ---- Brief の5本 ----
+def test_top_with_no_articles(tmp_path):
+    h = top(tmp_path)
+    assert 'class="pk' in h                       # バナー（空のときは組み込みの代わり）
+    assert "企画からえらぶ" in h and "つくったもの" in h
+    assert "col-article" not in h and "top-cut" not in h   # 空の枠を出さない
+    assert "top-series" not in h
+
+
+def test_top_series_excludes_column_and_cut(tmp_path):
+    col(tmp_path, "2027-01-19-c", "2027-01-19", title="コラム一本目")
+    cut(tmp_path, "2027-01-19-k", "2027-01-19", title="カット一本目")
+    for i in range(1, 8):
+        ser(tmp_path, f"2027-01-{i:02d}-s", f"2027-01-{i:02d}", title=f"連載その{i}")
+    h = top(tmp_path)
+    block = h[h.index('class="top-series'):h.index('class="top-progs"')]
+    assert block.count('class="acard"') == 6
+    assert "カット一本目" not in block and "コラム一本目" not in block
+    assert block.index("連載その7") < block.index("連載その2") and "連載その1<" not in block   # 新しい順・6本まで
+
+
+def test_top_future_not_shown(tmp_path):
+    col(tmp_path, "2027-01-19-c", "2027-01-19")
+    col(tmp_path, "2099-01-01-f", "2099-01-01", title="未来のコラムXYZ")
+    cut(tmp_path, "2099-01-01-k", "2099-01-01", title="未来のカットXYZ")
+    ser(tmp_path, "2099-01-01-s", "2099-01-01", title="未来の連載XYZ")
+    h = top(tmp_path)
+    assert "XYZ" not in h and "2099" not in h and "2099-01-01-f" not in h
+
+
+def test_top_shows_latest_column_fulltext(tmp_path):
+    col(tmp_path, "2027-01-10-old", "2027-01-10", title="古いコラム", body="古い段落です。")
+    col(tmp_path, "2027-01-19-new", "2027-01-19", title="新しいコラム", body="第一段落です。\n\n第二段落です。\n\n第三段落です。")
+    h = top(tmp_path)
+    for t in ("第一段落です。", "第二段落です。", "第三段落です。"):
+        assert t in h
+    assert "古い段落です。" not in h
+    assert 'class="col-body prose"' in h and "新しいコラム" in h
+
+
+def test_top_has_four_banner_columns(tmp_path):
+    h = top(tmp_path)
+    progs = load_programs()
+    block = h[h.index('class="top-progs"'):]
+    block = block[:block.index("</ul>")]
+    assert block.count('class="top-prog"') == len(progs) >= 4
+
+
+# ---- 順番・前のコラム ----
+def test_top_order_and_prev_is_yesterdays_column(tmp_path):
+    col(tmp_path, "2027-01-18-a", "2027-01-18", title="昨日のコラム題")
+    col(tmp_path, "2027-01-19-b", "2027-01-19", title="今日のコラム題")
+    cut(tmp_path, "2027-01-19-k", "2027-01-19")
+    ser(tmp_path, "2027-01-19-s", "2027-01-19")
+    h = top(tmp_path)
+    pos = [h.index(k) for k in ('class="pk', "col-article", 'class="afoot"', "top-cut", "top-series", 'class="top-progs"',
+                                 "top-apps", "top-news")]
+    assert pos == sorted(pos)
+    m = re.search(r'<a class="afoot-prev" href="([^"]+)"><small>([^<]+)</small>([^<]+)</a>', h)
+    assert m and m.group(1) == "/column/2027-01-18-a/" and m.group(2) == "昨日のコラム" and m.group(3) == "昨日のコラム題"
+    assert "zukan" not in h and "図鑑" not in h
+
+
+def test_top_cut_block_uses_latest_cut(tmp_path):
+    cut(tmp_path, "2027-01-10-k", "2027-01-10", title="古いカット")
+    cut(tmp_path, "2027-01-19-k", "2027-01-19", title="新しいカット")
+    h = top(tmp_path)
+    block = h[h.index("top-cut"):h.index("top-progs") if "top-series" not in h else h.index("top-series")]
+    assert "新しいカット" in block and "古いカット" not in block and "（仮）作品" in block
+
+
+def test_top_apps_link_via_go(tmp_path):
+    h = top(tmp_path)
+    block = h[h.index('class="top-apps'):h.index("top-news")]
+    assert '/go/zettai-lock/ios/' in block
+    assert block.index("zettai-lock") < block.index("oyatsu-log")
+    assert 'href="/works/"' in block
+
+
+# ---- ピックアップ ----
+def test_pickup_two_slides(tmp_path):
+    f = pickup_file(tmp_path, [slide(1), slide(2)], autoplay=True, interval=7)
+    col(tmp_path, "2027-01-19-b", "2027-01-19")
+    h = top(tmp_path, pickup_path=f)
+    assert h.count('class="pk-slide') == 2
+    imgs = re.findall(r'<img[^>]*pickup/\d\.png[^>]*>', h)
+    assert len(imgs) == 2 and 'loading="lazy"' not in imgs[0] and 'loading="lazy"' in imgs[1]
+    assert h.count('aria-label="バナー ') == 2
+    assert 'aria-label="バナー 1 / 2"' in h and 'aria-label="バナー 2 / 2"' in h
+    assert re.search(r'<button type="button" class="pk-dot"', h)
+    assert 'data-autoplay="true"' in h and 'data-interval="7"' in h
+    # 最初の1枚だけ最初から表示（JSなしで見える）
+    assert h.count("is-active") >= 1 and h.index("is-active") < h.index("pickup/2.png")
+    assert 'eval(' not in h and "<script src" not in h
+
+
+def test_pickup_autoplay_off(tmp_path):
+    f = pickup_file(tmp_path, [slide(1)], autoplay=False, interval=9)
+    h = top(tmp_path, pickup_path=f)
+    assert 'data-autoplay="false"' in h and 'data-interval="9"' in h
+    assert 'class="pk-dots"' not in h     # 1枚なら丸印なし
+
+
+def test_pickup_empty_renders_fallback(tmp_path):
+    h = top(tmp_path)
+    assert "pk-fb" in h and "毎日ひとつ、うれしい発見。" in h and "/assets/img/logo-rubita" in h
+    assert 'class="pk-dots"' not in h
+
+
+def test_pickup_date_is_latest_column_date(tmp_path):
+    col(tmp_path, "2027-01-12-a", "2027-01-12")
+    col(tmp_path, "2027-01-19-b", "2027-01-19")        # 2027-01-19 は火曜日
+    col(tmp_path, "2027-02-01-f", "2027-02-01")        # 未来は無視
+    h = top(tmp_path)
+    m = re.search(r'<time class="pk-date" datetime="([^"]+)">(.*?)</time>', h, re.S)
+    assert m and m.group(1) == "2027-01-19"
+    txt = re.sub(r"<[^>]+>", " ", m.group(2))
+    assert "2027" in txt and "1月" in txt and ">19<" in m.group(2) and "火曜日" in txt
+
+
+def test_pickup_date_absent_without_column(tmp_path):
+    ser(tmp_path, "2027-01-19-s", "2027-01-19")
+    assert "pk-date" not in top(tmp_path)
+
+
+# ---- 安全性 ----
+def test_title_is_escaped(tmp_path):
+    col(tmp_path, "2027-01-19-b", "2027-01-19", title="<script>alert(1)</script>")
+    ser(tmp_path, "2027-01-19-s", "2027-01-19", title="<script>alert(2)</script>")
+    cut(tmp_path, "2027-01-19-k", "2027-01-19", title="<script>alert(3)</script>")
+    h = top(tmp_path)
+    assert "<script>alert" not in h and "&lt;script&gt;alert(1)" in h
+
+
+def test_no_fixed_widths_in_inline_styles(tmp_path):
+    col(tmp_path, "2027-01-19-b", "2027-01-19")
+    f = pickup_file(tmp_path, [slide(1), slide(2)])
+    h = top(tmp_path, pickup_path=f)
+    for style in re.findall(r'style="([^"]*)"', h):
+        assert not re.search(r"(^|;)\s*(min-)?width\s*:\s*\d+px", style), style
+
+
+def test_meta(tmp_path):
+    out = pages_top.build(tmp_path)["/"]
+    assert "<title>LUBITA WORKS｜毎日ひとつ、うれしい発見。</title>" in out
+    assert 'property="og:title" content="LUBITA WORKS｜毎日ひとつ、うれしい発見。"' in out
+    assert 'og:image" content="https://lubitaworks.com/assets/img/og.png"' in out
+
+
+# ---- NEWS ----
+APPS = [{"slug": "a-app", "name": "Aアプリ", "tagline": "ひとこと", "devlog": [{"date": f"2026-12-0{i}", "version": f"1.0.{i}", "note": f"更新{i}"} for i in range(1, 8)]}]
+STK = [{"slug": "s-one", "name": "スタンプ壱", "count": 24, "release_date": "2026-12-09", "visible": True}]
+
+
+def test_news_items_newest_first_and_links():
+    items = pages_news.news_items(APPS, STK)
+    assert items[0]["date"] == "2026-12-09" and items[0]["href"] == "/stickers/#s-one"
+    assert items[1]["href"] == "/apps/a-app/"
+    assert [i["date"] for i in items] == sorted((i["date"] for i in items), reverse=True)
+
+
+def test_top_news_latest_five_and_more_link(tmp_path):
+    h = top(tmp_path, apps=APPS, stickers=STK)
+    block = h[h.index('class="top-news'):]
+    assert block.count('class="news-item"') == 5
+    assert 'href="/news/"' in block and "更新7" in block and "更新1<" not in block and "更新2<" not in block
+
+
+def test_news_page_lists_all(tmp_path):
+    out = pages_news.build(apps=APPS, stickers=STK)
+    h = out["/news/"]
+    assert h.count('class="news-item"') == 8 and "更新1" in h and "スタンプ壱" in h
+    assert h.index("スタンプ壱") < h.index("更新7") < h.index("更新1")
+
+
+def test_news_hides_future_dates():
+    apps = [{"slug": "a", "name": "A", "devlog": [{"date": "2099-01-01", "version": "9", "note": "未来のメモXYZ"}]}]
+    assert pages_news.news_items(apps, []) == []

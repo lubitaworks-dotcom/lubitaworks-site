@@ -14,71 +14,6 @@ def load_apps():
     return json.loads((DATA / "apps.json").read_text(encoding="utf-8"))
 
 
-def platforms(app):
-    return "iOS / Android" if app.get("play_pkg") else "iOS"
-
-
-def app_rows(apps):
-    rows = []
-    for i, a in enumerate(apps, 1):
-        rows.append(
-            f'    <a class="row dot" href="/apps/{a["slug"]}/"><span class="no">{i:02d}</span>'
-            f'<img class="ic" src="/assets/img/icons/{a["slug"]}.png" alt="" width="48" height="48" loading="lazy">'
-            f'<span class="txt"><b>{e(a["name"])}</b><small>{e(a["tagline"])}</small></span>'
-            f'<span class="pf">{platforms(a)}</span><span class="go">&gt; open</span></a>')
-    return "\n".join(rows)
-
-
-def pickup(apps):
-    """トップの「注目アプリ」枠。apps.json で pickup を持つアプリだけ（無ければ空）。画像はアプリ詳細の1枚目（表紙）。"""
-    out = []
-    for a in apps:
-        p = a.get("pickup")
-        if not p:
-            continue
-        pts = "".join(f"<li>{e(x)}</li>" for x in p.get("points", []))
-        out.append(f"""<section id="pickup" class="blk">
-  <div class="tag">[ {e(p.get("label", "PICK UP"))} ] APP</div>
-  <div class="pick win">
-    <div class="win-bar dot"><i></i><i></i><i></i><span>{e(a["slug"])}.app</span></div>
-    <div class="pick-body">
-      <div class="pick-txt">
-        <div class="ident">
-          <img src="/assets/img/icons/{a["slug"]}.png" alt="{e(a["name"])}のアイコン" width="72" height="72">
-          <div><h2 class="hh">{e(a["name"])}</h2><span class="muted dot" style="font-size:14px">{platforms(a)}</span></div>
-        </div>
-        <p class="lead">{e(a["tagline"])}</p>
-        <p class="muted" style="margin:0">{e(p.get("lead", ""))}</p>
-        <ul class="pick-pts">{pts}</ul>
-        <div class="store">
-          <a href="/go/{a["slug"]}/ios/"><img src="/assets/img/badges/appstore-ja.svg" alt="App Storeでダウンロード" width="141" height="52"></a>
-          <a class="btn line" href="/apps/{a["slug"]}/">&gt; 詳しく見る</a>
-        </div>
-      </div>
-      <a class="pick-shot" href="/apps/{a["slug"]}/"><img src="/assets/img/apps/{a["slug"]}/shot1.webp" alt="{e(a["shots"][0]["alt"]) if a.get("shots") else ""}" width="440" height="952" loading="lazy"></a>
-    </div>
-  </div>
-</section>""")
-    return "\n\n".join(out)
-
-
-def devlog(apps, stickers=(), limit=10):
-    """NEWS（アプリの更新＋LINEスタンプの発売）を日付の新しい順に。日付が確認できていない項目は載せない。
-    スタンプは stickers.json の release_date があるものだけ（公開表示にするときに発売日を入れる）。"""
-    # 同じ日付なら、スタンプ（先に並べる）→アプリの更新の順（日付だけで時刻は持たないため、sort は安定ソートで先に入れた方が上）
-    # 海外限定版（region あり）は、日本では買えないので、見出しに国名を明記し、注記を添える
-    items = [(s["release_date"],
-               f'<span class="t"><a href="/stickers/#{s["slug"]}">LINEスタンプ{region_tag(s)}</a></span>',
-               (f'「{e(s["name"])}」を{REGIONS[s["region"]]["name"]}で発売（{s["count"]}個入り。日本では購入できません）'
-                if s.get("region") else f'「{e(s["name"])}」を発売（{s["count"]}個入り）'))
-              for s in stickers if s.get("release_date")]
-    items += [(d["date"], f'<span class="t">{e(a["name"])} {e(d["version"])}</span>', e(d["note"]))
-             for a in apps for d in a.get("devlog", []) if d.get("date")]
-    items.sort(key=lambda x: x[0], reverse=True)
-    return "\n".join(f'    <div><span class="d">[{dt}]</span>{label}<span>{note}</span></div>'
-                     for dt, label, note in items[:limit])
-
-
 # 海外限定版。stickers.json の region に入れるコード。販売国はこの1か国のみ（日本では購入できない）
 REGIONS = {
     "TW": {"name": "台湾", "lang": "zh-Hant", "price_unit": "NT$"},
@@ -144,16 +79,6 @@ def seasonal(stickers):
         if sets:
             return {**c, "sets": sets}
     return None
-
-
-def season_banner(stickers):
-    """トップの細い1行バナー（特集が有効なときだけ）。1行・ボタン1つに絞る。"""
-    c = seasonal(stickers)
-    if not c:
-        return ""
-    return f'''<section class="blk seasonwrap">
-  <a class="seasonbar" href="/stickers/#{e(c["feature"])}"><span class="sb-tag dot">{e(c["label"])}</span><span class="sb-tx">{e(c["text"])}</span><span class="sb-go dot">&gt; 特集を見る</span></a>
-</section>'''
 
 
 def nb(name):

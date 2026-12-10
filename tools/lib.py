@@ -77,10 +77,11 @@ def _footer(lang, f):
             f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
 
 
-def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png", lang="ja"):
+def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png", lang="ja", full_title=None):
     """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。
     lang は ja（既定）・en・zh-Hant・ko。日本語以外はフッターの文言とサポートのリンク先が変わる。"""
-    full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
+    if full_title is None:   # full_title を渡すと、そのままタイトルにする（トップ用）
+        full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
     f = FOOTER_TEXT[lang]
     return f"""<!doctype html>
 <html lang="{lang}">
