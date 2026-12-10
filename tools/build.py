@@ -128,17 +128,28 @@ def swap_in(stage: Path, root: Path):
                 undo.append(("moved", dst, bak))
             os.replace(f, dst)
             undo.append(("placed_file", dst, None))
-    except BaseException:
-        for kind, path, bak in reversed(undo):
-            if kind == "placed_dir":
-                shutil.rmtree(path, ignore_errors=True)
-            elif kind == "placed_file":
-                path.unlink(missing_ok=True)
-            else:
-                os.replace(bak, path)
+    except BaseException as cause:
+        failed = []
+        for kind, path, bak in reversed(undo):   # 1つ失敗しても残りは戻し続ける
+            try:
+                if kind == "placed_dir":
+                    shutil.rmtree(path)
+                elif kind == "placed_file":
+                    path.unlink(missing_ok=True)
+                else:
+                    os.replace(bak, path)
+            except OSError as e:
+                failed.append(f"{kind}: {path} ({e})")
+        if failed:
+            raise RuntimeError(
+                f"入れ替えの巻き戻しに失敗しました。公開側が不整合です。退避した旧物は {old} に残っています。"
+                f"失敗した操作: {'; '.join(failed)}") from cause
         shutil.rmtree(old, ignore_errors=True)   # 戻し終えた後の空の退避フォルダ
         raise
-    _clean(old)
+    try:
+        _clean(old)
+    except RuntimeError as e:   # 公開の入れ替えは完了済み。後片付けの失敗では落とさない
+        print(f"警告: 入れ替えは完了しましたが、退避フォルダを消せませんでした（次回ビルド前に手で消してください）: {e}", file=sys.stderr)
 
 
 def write_seo(written, root: Path = ROOT, base: Path | None = None):

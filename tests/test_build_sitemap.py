@@ -132,15 +132,35 @@ def _snapshot(root):
     return {f.relative_to(root).as_posix(): f.read_bytes() for f in root.rglob("*") if f.is_file()}
 
 
-@pytest.mark.parametrize("fail_at", [1, 2, 3, 4, 5, 6])
-def test_swap_failure_rolls_back_completely(tmp_path, monkeypatch, fail_at):
+def _prepare(root):
     for rel, txt in {"column/index.html": "OLDcol", "series/index.html": "OLDser", "index.html": "OLDtop",
                      "sitemap.xml": "OLDmap", "privacy/a/index.html": "OLDpriv"}.items():
-        p = tmp_path / rel
+        p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(txt, encoding="utf-8")
+    return {"/column/": "N1", "/series/": "N2", "/works/": "N3", "/": "NT", "/privacy/a/": "NP"}
+
+
+SWAP_REPLACES = 12   # 成功経路の os.replace 回数（下のテストで検算）
+
+
+def test_swap_replace_count(tmp_path, monkeypatch):
+    pages = _prepare(tmp_path)
+    real, n = build.os.replace, {"i": 0}
+
+    def counting(a, b):
+        n["i"] += 1
+        return real(a, b)
+
+    monkeypatch.setattr(build.os, "replace", counting)
+    build.build_site(tmp_path, generate=lambda: pages, validate=lambda r: None)
+    assert n["i"] == SWAP_REPLACES
+
+
+@pytest.mark.parametrize("fail_at", range(1, SWAP_REPLACES + 1))
+def test_swap_failure_rolls_back_completely(tmp_path, monkeypatch, fail_at):
+    pages = _prepare(tmp_path)
     before = _snapshot(tmp_path)
-    pages = {"/column/": "N1", "/series/": "N2", "/works/": "N3", "/": "NT", "/privacy/a/": "NP"}
     real, n = build.os.replace, {"i": 0}
 
     def flaky(a, b):
@@ -150,8 +170,44 @@ def test_swap_failure_rolls_back_completely(tmp_path, monkeypatch, fail_at):
         return real(a, b)
 
     monkeypatch.setattr(build.os, "replace", flaky)
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match="注入した失敗"):
         build.build_site(tmp_path, generate=lambda: pages, validate=lambda r: None)
     monkeypatch.undo()
     assert _snapshot(tmp_path) == before
     assert not (tmp_path / ".build_tmp").exists() and not (tmp_path / ".build_old").exists()
+
+
+def test_rollback_failure_is_reported_and_continues(tmp_path, monkeypatch):
+    pages = _prepare(tmp_path)
+    real, n = build.os.replace, {"i": 0}
+
+    def flaky(a, b):
+        n["i"] += 1
+        if n["i"] in (6, 7):   # 6回目で本処理が失敗、7回目＝最初の巻き戻しも失敗
+            raise OSError("注入した失敗")
+        return real(a, b)
+
+    monkeypatch.setattr(build.os, "replace", flaky)
+    with pytest.raises(RuntimeError, match="不整合") as ei:
+        build.build_site(tmp_path, generate=lambda: pages, validate=lambda r: None)
+    assert isinstance(ei.value.__cause__, OSError)
+    assert ".build_old" in str(ei.value)
+    assert (tmp_path / ".build_old").exists()
+
+
+def test_cleanup_failure_after_success_only_warns(tmp_path, monkeypatch, capsys):
+    pages = _prepare(tmp_path)
+    real = build._clean
+
+    calls = {"n": 0}
+
+    def clean2(path):
+        calls["n"] += 1
+        if path.name == ".build_old" and calls["n"] >= 3:   # stage, old(最初), old(末尾)
+            raise RuntimeError("消せない")
+        return real(path)
+
+    monkeypatch.setattr(build, "_clean", clean2)
+    build.build_site(tmp_path, generate=lambda: pages, validate=lambda r: None)
+    assert (tmp_path / "column" / "index.html").read_text(encoding="utf-8") == "N1"
+    assert "警告" in capsys.readouterr().err
