@@ -55,7 +55,7 @@ LANG_LINKS = [("English", "/en/support/"), ("한국어", "/ko/support/"), ("繁�
 def _header(lang, f):
     brand = ('<a class="logo" href="/" aria-label="LUBITA WORKS">'
              '<img src="/assets/img/logo-rubita.png" srcset="/assets/img/logo-rubita.png 1x, /assets/img/logo-rubita@2x.png 2x" '
-             'width="48" height="60" alt="" aria-hidden="true"><span class="logo-t">LUBITA WORKS</span></a>')
+             'width="24" height="30" alt="" aria-hidden="true"><span class="logo-t">LUBITA WORKS</span></a>')
     if lang != "ja":  # 多言語ページ: ロゴだけ（日本語のメニュー・ひとことは出さない）
         return f'<header class="site"><div class="brand">{brand}</div></header>'
     items = "".join(f'<a class="m{cls}" href="{href}">{label}</a>' for label, href, cls in MENU)
