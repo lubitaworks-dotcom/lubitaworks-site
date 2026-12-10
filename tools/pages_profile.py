@@ -16,8 +16,13 @@ def build(programs_path: Path | None = None) -> dict[str, str]:
     body = f"""<article class="prof">
   <div class="tag">ABOUT</div>
   <h1 class="hh">るびるびたって？</h1>
-  <p class="prof-lead">このサイトで、読みものを書いている人です。アプリやLINEスタンプをつくりながら、コラムや連載を、すこしずつ綴っています。</p>
-  <p>名前は、映画手法の”ルビッチタッチ”のように、ちょっとしたひと工夫で、ふっと笑顔になれるような読みものを、ひとつずつ届けたいと思っています。</p>
+  <div class="prof-top">
+    <img class="prof-img" src="/assets/img/rubirubita.jpg" alt="ランプの灯りの下、開いたノートの上に置かれた万年筆とルビー色の宝石" width="240" height="240">
+    <div>
+      <p class="prof-lead">このサイトで、読みものを書いている人です。アプリやLINEスタンプをつくりながら、コラムや連載を、すこしずつ綴っています。</p>
+      <p>名前は、映画手法の”ルビッチタッチ”のように、ちょっとしたひと工夫で、ふっと笑顔になれるような読みものを、ひとつずつ届けたいと思っています。</p>
+    </div>
+  </div>
 
   <h2 class="prof-h">お助け役のルビタ</h2>
   <div class="prof-rubita">
