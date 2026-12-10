@@ -2,6 +2,7 @@
 - app-ads.txt、CNAME、.nojekyll は「最後のコミットから1バイトも変わっていない」こと
 - /privacy/{アプリ名}/ ×6 は存在し、本文が tools/data/privacy/{アプリ名}.html（原稿）と一致していること（URLと本文を守る）
 - 404.html は存在すること（見た目の作り直しは可）
+- tools/data/legacy_urls.txt の全URLに対応するファイルが存在すること
 """
 import subprocess
 import sys
@@ -24,6 +25,11 @@ for a in APPS:
     src = (ROOT / f"tools/data/privacy/{a}.html").read_text(encoding="utf-8").rstrip(chr(10))
     if page_file.is_file() and src not in page_file.read_text(encoding="utf-8"):
         ng.append(f"privacy の本文が原稿と一致しない: {a}")
+legacy = [l.strip() for l in (ROOT / "tools/data/legacy_urls.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+for url in legacy:
+    rel = url.lstrip("/") + "index.html" if url.endswith("/") else url.lstrip("/")
+    if not (ROOT / rel).is_file():
+        ng.append(f"旧URLに対応するファイルがない: {url}")
 cname = (ROOT / "CNAME").read_bytes()
 if cname != b"lubitaworks.com":
     ng.append(f"CNAME が想定と違う: {cname!r}")
@@ -31,4 +37,4 @@ if cname != b"lubitaworks.com":
 if ng:
     print("NG\n" + "\n".join(ng))
     sys.exit(1)
-print(f"OK: 保護対象 {len(MUST_EXIST)} 件は無事")
+print(f"OK: 保護対象 {len(MUST_EXIST)} 件・旧URL {len(legacy)} 件は無事")
