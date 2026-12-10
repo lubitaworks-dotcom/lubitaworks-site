@@ -40,17 +40,15 @@ def _support():
 
 
 def _not_found():
-    body = """<section class="blk" style="padding-top:32px">
-  <div class="win">
-    <div class="win-bar dot"><i></i><i></i><i></i><span>rubita@lubitaworks:~</span></div>
-    <div class="win-body dot">
-      <div class="muted">&gt; open ?</div>
-      <h1><span class="ph">ページが見つかりません</span></h1>
-      <div class="say"><img class="say-r" src="/assets/img/rubita_surprised_20.png" alt="ルビタ"><div class="muted">&gt; あれれ、迷子になっちゃった？ トップに戻ろう。</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
-        <a class="btn" href="/">&gt; トップへ戻る</a>
-      </div>
-    </div>
+    body = """<section class="blk" style="padding-top:24px;align-items:center;text-align:center">
+  <img src="/assets/img/404.jpg" width="960" height="540" alt="本棚が続く夜の図書室で、ランタンを持って迷子になっているルビタ" style="width:100%;max-width:640px;height:auto">
+  <h1 class="hh">ページが見つかりません</h1>
+  <p class="muted">あれれ、迷子になっちゃった？ お探しのページは、移動したか、なくなったのかもしれません。</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px">
+    <a class="btn" href="/">トップへ戻る</a>
+    <a class="btn line" href="/column/">コラム</a>
+    <a class="btn line" href="/series/">連載</a>
+    <a class="btn line" href="/cut/">今日の1カット</a>
   </div>
 </section>"""
     return page(title="ページが見つかりません", path="/404.html", desc="お探しのページは見つかりませんでした。", body=body)
