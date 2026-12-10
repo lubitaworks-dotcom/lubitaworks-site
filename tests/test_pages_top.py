@@ -235,3 +235,25 @@ def test_news_page_lists_all(tmp_path):
 def test_news_hides_future_dates():
     apps = [{"slug": "a", "name": "A", "devlog": [{"date": "2099-01-01", "version": "9", "note": "未来のメモXYZ"}]}]
     assert pages_news.news_items(apps, []) == []
+
+
+# ---- 見本への寄せ（第2ラウンド） ----
+def test_series_card_has_program_label(tmp_path):
+    ser(tmp_path, "2027-01-19-s", "2027-01-19", title="連載ラベル")
+    h = top(tmp_path)
+    assert '<span class="acard-prog">ひとり撮影所</span>' in h
+
+
+def test_app_tile_black_store_buttons_via_go(tmp_path):
+    h = top(tmp_path)
+    block = h[h.index('class="top-apps'):h.index("top-news")]
+    assert block.count('class="top-app"') == 4
+    assert '<a href="/go/oyatsu-log/ios/">App Store</a>' in block and '<a href="/go/oyatsu-log/android/">Google Play</a>' in block
+
+
+def test_column_caption_optional(tmp_path):
+    p = tmp_path / "assets/img/column/a.png"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(b"\x89PNG")
+    col(tmp_path, "2027-01-19-c", "2027-01-19", image="/assets/img/column/a.png", caption="画像の説明です")
+    assert '<p class="col-cap">画像の説明です</p>' in top(tmp_path)

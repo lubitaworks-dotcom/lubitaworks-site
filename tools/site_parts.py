@@ -118,7 +118,7 @@ def _ymd(d: datetime.date) -> str:
     return d.strftime("%Y.%m.%d")
 
 
-def article_card(a: Article, today: datetime.date | None = None) -> str:
+def article_card(a: Article, today: datetime.date | None = None, label: str | None = None) -> str:
     today = today or today_jst()
     days = (today - a.date).days
     badge = '<span class="acard-new">NEW</span>' if 0 <= days <= NEW_DAYS else ""
@@ -126,8 +126,13 @@ def article_card(a: Article, today: datetime.date | None = None) -> str:
         thumb = f'<img src="{e(a.image)}" alt="" width="640" height="360" loading="lazy">'
     else:
         thumb = '<span class="acard-ph" aria-hidden="true"></span>'
+    date = f'<time class="acard-date" datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>'
+    if label:   # 企画名つき（トップの連載欄）: NEW・企画名・日付の順
+        meta = f'{badge}<span class="acard-prog">{e(label)}</span>{date}'
+    else:
+        meta = f'{date}{badge}'
     return (f'<a class="acard" href="{e(home_href(a))}"><span class="acard-img">{thumb}</span>'
-            f'<span class="acard-meta"><time class="acard-date" datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>{badge}</span>'
+            f'<span class="acard-meta">{meta}</span>'
             f'<span class="acard-title">{e(a.title)}</span></a>')
 
 

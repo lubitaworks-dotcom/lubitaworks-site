@@ -13,7 +13,7 @@ from lib import SITE, TAGLINE, X_URL, page
 from pages_column import WEEK
 from pages_works import FEATURE
 from render import render_body
-from site_parts import (NEW_DAYS, app_card, apply_order, article_card, article_footer, home_href,
+from site_parts import (NEW_DAYS, apply_order, article_card, article_footer, home_href,
                         load_programs, load_pickup, load_works_order, todays_cut)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,15 +93,18 @@ def _pickup(pk: dict, latest_col: Article | None) -> str:
 # ---------- コラム全文（コラムの個別ページと同じ部品・クラス） ----------
 def _column(a: Article, cols: list[Article], root: Path, today) -> str:
     prev, _ = neighbors(cols, a)
-    new = '<span class="acard-new">NEW</span> ' if 0 <= (today - a.date).days <= NEW_DAYS else ""
+    new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
     if a.image:
-        fig = f'<div class="col-image"><img src="{e(a.image)}" alt="{e(a.title)}" width="780" height="1040" loading="lazy"></div>'
+        cap = a.meta.get("caption", "").strip()   # 画像の説明（任意）。frontmatter の caption:
+        capx = f'<p class="col-cap">{e(cap)}</p>' if cap else ""
+        fig = (f'<div class="col-image"><img src="{e(a.image)}" alt="{e(a.title)}" width="780" height="1040" loading="lazy">'
+               f'{capx}</div>')
         cls = "col-wrap"
     else:
         fig, cls = "", "col-wrap no-image"
     return (f'<section class="top-column" aria-label="コラム"><article class="col-article"><header class="col-head">'
-            f'<p class="col-meta">{new}<a href="/column/">コラム</a> · <span>るびるびた</span> · '
-            f'<time datetime="{a.date.isoformat()}">{_date_ja(a.date)}</time></p>'
+            f'<p class="col-meta">{new}<a class="col-meta-k" href="/column/">コラム</a><a href="/rubirubita/">るびるびた</a>'
+            f'<time datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time></p>'
             f'<h2><a href="{e(home_href(a))}">{e(a.title)}</a></h2></header>'
             f'<div class="{cls}"><div class="col-body prose">{render_body(a, root)}'
             f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>{fig}</div>'
@@ -110,10 +113,10 @@ def _column(a: Article, cols: list[Article], root: Path, today) -> str:
 
 # ---------- 今日の1カット ----------
 def _cut(a: Article, today) -> str:
-    new = '<span class="acard-new">NEW</span> ' if 0 <= (today - a.date).days <= NEW_DAYS else ""
+    new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
     img = (f'<img src="{e(a.image)}" alt="" width="1280" height="720" loading="lazy">' if a.image
            else '<span class="acard-ph" aria-hidden="true"></span>')
-    credit = f'{a.meta["film"]}（{a.meta["year"]}）／監督：{a.meta["director"]}'
+    credit = f'『{a.meta["film"]}』（{a.meta["year"]}）　{a.meta["director"]}監督'
     one = f'<span class="top-cut-sum">{e(a.summary)}</span>' if a.summary else ""
     return (f'<section class="top-cut top-sec" aria-label="今日の1カット">{_head("今日の1カット", "/cut/")}'
             f'<a class="top-cutcard" href="{e(home_href(a))}"><span class="top-cutimg">{img}</span>'
@@ -126,17 +129,28 @@ def _series(arts: list[Article], names: dict[str, str], today) -> str:
     rows = [a for a in arts if a.section == "series"][:SERIES_COUNT]   # 新しい順。コラム・1カットは入れない
     if not rows:
         return ""
-    lis = "".join(f'<li>{article_card(a, today)}'
-                  f'{f"<p class=top-sprog>{e(names[a.program])}</p>" if a.program in names else ""}</li>' for a in rows)
+    lis = "".join(f'<li>{article_card(a, today, names.get(a.program))}</li>' for a in rows)
     return (f'<section class="top-series top-sec">{_head("連載", "/series/")}'
             f'<ul class="series-grid">{lis}</ul></section>')
 
 
 def _programs() -> str:
     lis = "".join(f'<li class="top-prog"><a href="/series/{e(p.slug)}/"><span class="top-prog-img">'
-                  f'<img src="{e(p.banner)}" alt="" width="1280" height="720" loading="lazy"></span>'
-                  f'<span class="top-prog-name">{e(p.name)}</span></a></li>' for p in load_programs())
+                  f'<img src="{e(p.banner)}" alt="{e(p.name)}" width="1280" height="720" loading="lazy"></span></a></li>'
+                  for p in load_programs())
     return f'<section class="top-progs-sec top-sec">{_head("企画からえらぶ")}<ul class="top-progs">{lis}</ul></section>'
+
+
+def _app_tile(a: dict) -> str:
+    """つくったものの1枚（見本どおり: アイコン・名前・一言・黒い App Store ボタン）。ストアへは計測つきの /go/<slug>/ の仕組み。"""
+    s = e(a["slug"])
+    btns = f'<a href="/go/{s}/ios/">App Store</a>'
+    if a.get("play_pkg"):
+        btns += f'<a href="/go/{s}/android/">Google Play</a>'
+    return (f'<div class="top-app"><a class="top-app-ic" href="/apps/{s}/">'
+            f'<img src="/assets/img/icons/{s}.png" alt="" width="44" height="44" loading="lazy"></a>'
+            f'<a class="top-app-nm" href="/apps/{s}/">{e(a["name"])}</a><span class="top-app-tg">{e(a["tagline"])}</span>'
+            f'<div class="top-app-btn">{btns}</div></div>')
 
 
 def _apps(apps: list[dict]) -> str:
@@ -146,7 +160,7 @@ def _apps(apps: list[dict]) -> str:
     by = {a["slug"]: a for a in apps}
     first = [by[s] for s in feat if s in by]
     rest = apply_order([a for a in apps if a["slug"] not in feat], order["apps"])
-    lis = "".join(f'<li>{app_card(a["slug"], apps)}</li>' for a in (first + rest)[:TOP_APPS])
+    lis = "".join(f'<li>{_app_tile(a)}</li>' for a in (first + rest)[:TOP_APPS])
     return (f'<section class="top-apps top-sec">{_head("つくったもの", "/works/")}'
             f'<ul class="top-appgrid">{lis}</ul></section>')
 
