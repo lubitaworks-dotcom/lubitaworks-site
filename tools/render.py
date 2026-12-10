@@ -13,7 +13,7 @@ from content import Article, resolve_in_root
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = {"column", "note", "cut", "script", "report"}
 
-_LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]*)\)")
+_LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]*)\)")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _YT = re.compile(
     r"^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,})")
@@ -25,8 +25,10 @@ def _esc(s: str) -> str:
 
 
 def _check_url(url: str) -> None:
-    """http(s):// またはサイト内の / パスだけを許す。"""
-    u = html.unescape(url).strip()
+    """http(s):// またはサイト内の / パスだけを許す。空白・制御文字・バックスラッシュは拒否。"""
+    u = html.unescape(url)
+    if re.search(r"[\x00-\x20\x7f\\]", u):
+        raise ValueError(f"許可されないURLです(空白・制御文字・バックスラッシュ): {u!r}")
     if u.startswith(("http://", "https://")) or (u.startswith("/") and not u.startswith("//")):
         return
     raise ValueError(f"許可されないURLです: {u}")
@@ -96,10 +98,22 @@ def _render_common(lines: list[tuple[int, str]], root: Path) -> list[str]:
     return out
 
 
-_DIALOGUE = re.compile(r"^([^\s「」（）：:_*#■]{1,20})(「.*」|[：:].*)$")
+_PUNCT = "。、！？!?,.，．"
+_NAME = rf"[^\s「」（）：:_*#■{_PUNCT}]{{1,12}}(?:（[^（）]{{1,10}}）)?"
+_QUOTED = re.compile(rf"^({_NAME})(「.*」)$")
+_COLON = re.compile(rf"^({_NAME})[：:](.*)$")
 
 
 def _render_script(lines: list[tuple[int, str]], root: Path) -> list[str]:
+    for n, raw in lines:
+        if raw.strip().startswith(":::"):
+            raise _where(n, "このkindではブロック記法は使えません")
+    # 「名前：台詞」形式は、同じ名前が2回以上出る話者だけ台詞とみなす（「注意：…」等の誤判定を避ける）
+    seen: dict[str, int] = {}
+    for _, raw in lines:
+        m = _COLON.match(raw.strip())
+        if m:
+            seen[m.group(1)] = seen.get(m.group(1), 0) + 1
     out = []
     for n, raw in lines:
         line = raw.strip()
@@ -115,11 +129,15 @@ def _render_script(lines: list[tuple[int, str]], root: Path) -> list[str]:
             txt = line[1:-1] if line.startswith("_") else line
             out.append(f'<p class="sc-dir">{_inline(txt, root)}</p>')
         else:
-            m = _DIALOGUE.match(line)
+            who = say = None
+            m = _QUOTED.match(line)
             if m:
                 who, say = m.groups()
-                if not say.startswith("「"):
-                    say = "「" + say[1:].strip() + "」"
+            else:
+                m = _COLON.match(line)
+                if m and seen.get(m.group(1), 0) >= 2:
+                    who, say = m.group(1), "「" + m.group(2).strip() + "」"
+            if who is not None:
                 out.append(f'<p class="sc-line"><span class="sc-who">{_esc(who)}</span>'
                            f'<span class="sc-say">{_inline(say, root)}</span></p>')
             else:
@@ -137,7 +155,7 @@ def _fig(root: Path, cls: str, spec: str, n: int, zoom: bool = False) -> str:
 
 
 def _video(arg: str, n: int) -> str:
-    url = arg.strip()
+    url = arg
     try:
         _check_url(url)
     except ValueError as e:

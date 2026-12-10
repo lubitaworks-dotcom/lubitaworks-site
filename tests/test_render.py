@@ -124,3 +124,40 @@ def test_gallery_empty_raises():
 def test_unknown_kind_raises():
     with pytest.raises(ValueError):
         render_body(art("a", "nonsense"))
+
+
+# --- Fix round 1 ---
+@pytest.mark.parametrize("url", ["/\\evil.com", "/\t/evil.com", "JavaScript:alert(1)",
+                                 " https://a.com", "https://a.com/ x"])
+def test_link_bypass_raises(url):
+    with pytest.raises(ValueError):
+        render_body(art(f"[x]({url})"))
+
+
+def test_video_bypass_raises():
+    with pytest.raises(ValueError):
+        render_body(art(":::video /\\evil.com/x.mp4", "report"))
+    with pytest.raises(ValueError):
+        render_body(art(":::video /\t/evil.com/x.mp4", "report"))
+
+
+def test_script_narration_not_dialogue():
+    out = render_body(art("彼女は笑った。「ありがとう」\n注意：集合", "script"))
+    assert "sc-line" not in out
+    assert "<p>彼女は笑った。「ありがとう」</p>" in out
+    assert "<p>注意：集合</p>" in out
+
+
+def test_script_name_annotation():
+    out = render_body(art("永井（小声）「ええ」", "script"))
+    assert '<span class="sc-who">永井（小声）</span><span class="sc-say">「ええ」</span>' in out
+
+
+def test_script_colon_form_needs_repeat_speaker():
+    out = render_body(art("千鶴：はい。\n柏木：ええ。\n千鶴：そう。", "script"))
+    assert out.count('class="sc-line"') == 2  # 柏木は1回だけなので地の文
+
+
+def test_script_block_raises():
+    with pytest.raises(ValueError, match="2"):
+        render_body(art("a\n:::photo-wide x | y", "script"))
