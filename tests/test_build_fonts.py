@@ -9,7 +9,7 @@ import build
 def test_collect_chars_includes_content(tmp_path):
     p = tmp_path / "content" / "column" / "x.md"
     p.parent.mkdir(parents=True)
-    p.write_text("---\ntitle: t\n---\n瀧\n", encoding="utf-8")
+    p.write_text("---\ntitle: t\ndate: 2020-01-01\n---\n瀧\n", encoding="utf-8")
     assert "瀧" in build.collect_chars(tmp_path)
 
 

@@ -42,6 +42,9 @@ jobs:
       - run: pip install pillow fonttools brotli pytest
       - name: テスト（落ちたら公開しない）
         working-directory: site
+        env:
+          LUBITA_MONSTERS: ${{ github.workspace }}/autopost/monsters
+          LUBITA_FONT_SRC: ${{ runner.temp }}/fonts_src
         run: python -m pytest -q
       - name: build
         working-directory: site
@@ -63,7 +66,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "build: 図鑑の解放状況・データを反映（自動）"
+            git commit -m "build: 図鑑の解放状況・記事の公開・データを反映（自動）"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

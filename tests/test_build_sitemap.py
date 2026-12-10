@@ -88,15 +88,41 @@ def test_validate_future_ok_when_valid(tmp_path):
     build.validate_future(tmp_path, TODAY)
 
 
-def test_future_article_not_leaked_in_real_build(monkeypatch):
-    """2099年のサンプル記事（未来）のタイトル等が、生成されるHTMLにもsitemapにも出ない。"""
-    monkeypatch.delenv("LUBITA_TODAY", raising=False)
-    pages = build.generate_pages()
-    blob = "\n".join(pages.values())
-    for f in (build.ROOT / "content").rglob("*.md"):
-        text = f.read_text(encoding="utf-8")
-        if "date: 2099" not in text:
-            continue
-        title = next(l for l in text.splitlines() if l.startswith("title:")).split(":", 1)[1].strip()
-        assert title not in blob, f
-        assert f.stem not in "".join(pages.keys())
+def test_future_article_not_leaked_anywhere(tmp_path, monkeypatch):
+    """未来日の記事のタイトル・slugが、出力のどのテキストファイル（sitemap等も）にも出ない。公開済みの記事は出る（空振り防止）。"""
+    import pages_column, pages_cut, pages_series, pages_top, pages_works
+    monkeypatch.setenv("LUBITA_TODAY", "2027-01-10")
+    _article(tmp_path, "column/pub-now.md", "2027-01-05", "公開済みコラム題")
+    _article(tmp_path, "column/future-zzcol.md", "2027-02-01", "未来コラム秘密題")
+    _article(tmp_path, "series/hitori-satsueijo/future-zzser.md", "2027-02-02", "未来連載秘密題", extra="episode: 9\n")
+    _article(tmp_path, "cut/future-zzcut.md", "2027-02-03", "未来カット秘密題",
+             extra="film: 作品\nyear: 1950\ndirector: 監督\n")
+
+    def gen():
+        pages = {}
+        for m in (pages_column, pages_cut, pages_series, pages_top, pages_works):
+            pages.update(m.build(tmp_path))
+        return pages
+
+    build.build_site(tmp_path, generate=gen, validate=lambda r: None)
+    texts = {}
+    for f in tmp_path.rglob("*"):
+        if f.is_file() and "content" not in f.relative_to(tmp_path).parts and f.suffix != ".woff2":
+            try:
+                texts[f] = f.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+    blob = "\n".join(texts.values())
+    assert "公開済みコラム題" in blob and "pub-now" in blob
+    assert any(f.name == "sitemap.xml" for f in texts)
+    for needle in ("未来コラム秘密題", "未来連載秘密題", "未来カット秘密題", "future-zzcol", "future-zzser", "future-zzcut"):
+        assert needle not in blob, needle
+    assert not (tmp_path / ".build_tmp").exists() and not (tmp_path / ".build_old").exists()
+
+
+def test_collect_chars_excludes_future_articles(tmp_path, monkeypatch):
+    monkeypatch.setenv("LUBITA_TODAY", "2027-01-10")
+    _article(tmp_path, "column/a.md", "2027-01-05", "t", body="瀧\n")
+    _article(tmp_path, "column/b.md", "2027-02-01", "t", body="鬱\n")
+    chars = build.collect_chars(tmp_path)
+    assert "瀧" in chars and "鬱" not in chars

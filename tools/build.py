@@ -33,7 +33,7 @@ FONTS = {  # 出力名: (原本ファイル, 取得URL[, 使う文字を限る�
 BASE_RANGES = [(0x20, 0x7E), (0x3000, 0x303F), (0x3041, 0x3096), (0x30A0, 0x30FF), (0xFF01, 0xFF5E), (0x2190, 0x2193), (0x25A0, 0x25CF), (0x2605, 0x2606)]
 # 公開物の走査から外すもの
 GENERATED_DIRS = ["go", "apps", "zukan", "stickers", "en", "zh-hant", "ko", "column", "series", "cut", "works", "rubirubita", "company", "news"]  # build が全部作り直すディレクトリ（手で置かない）
-SKIP_DIRS = {".git", ".superpowers", "tools", "assets", "tests", "content", "node_modules"}
+SKIP_DIRS = {".build_tmp", ".build_old", ".git", ".superpowers", "tools", "assets", "tests", "content", "node_modules"}
 INTL_DIRS = {"en", "zh-hant", "ko"}  # 日本語以外のページ（pages_intl.py）
 
 
@@ -70,41 +70,92 @@ def validate_future(root: Path = ROOT, today=None):
         raise ValueError("記事の検証に失敗:\n" + "\n".join(errors))
 
 
-def write_pages(pages, root: Path = ROOT):
-    """生成が全部成功した後でだけ呼ぶ。前回の生成物を消してから書き出す（階層が減る・名前が変わったときに古いHTMLを残さない）。"""
+STAGE = ".build_tmp"   # 出力を一旦ここへ全部書いてから入れ替える（.gitignore 対象）
+OLD = ".build_old"
+
+
+def stage_pages(pages, stage: Path):
+    """pages を stage の下に書き出す（公開ルートはまだ触らない）。stage 内のパスを返す。"""
     written = []
-    for d in GENERATED_DIRS:
-        shutil.rmtree(root / d, ignore_errors=True)
     for url_path, html in pages.items():
-        out = root / (url_path.lstrip("/") + ("index.html" if url_path.endswith("/") else ""))
+        out = stage / (url_path.lstrip("/") + ("index.html" if url_path.endswith("/") else ""))
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8", newline="\n")
         written.append(out)
     return written
 
 
-def write_seo(written, root: Path = ROOT):
-    """sitemap.xml と robots.txt。404 は載せない。privacy は既存ページなので、あるものだけ載せる。"""
+def swap_in(stage: Path, root: Path):
+    """stage の中身を公開ルートへ入れ替える。GENERATED_DIRS は1つずつ丸ごと入れ替え（無くなったものは消える）、
+    それ以外（index.html・404.html・privacy/・sitemap.xml 等）は1ファイルずつ os.replace。"""
+    old = root / OLD
+    shutil.rmtree(old, ignore_errors=True)
+    old.mkdir()
+    for d in GENERATED_DIRS:
+        cur, new = root / d, stage / d
+        if cur.exists():
+            os.replace(cur, old / d)
+        if new.exists():
+            os.replace(new, cur)
+    for f in sorted(p for p in stage.rglob("*") if p.is_file()):
+        rel = f.relative_to(stage)
+        if rel.parts[0] in GENERATED_DIRS:
+            continue
+        dst = root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(f, dst)
+    shutil.rmtree(old)
+
+
+def write_seo(written, root: Path = ROOT, base: Path | None = None):
+    """sitemap.xml と robots.txt を base（既定は root）に書く。404 は載せない。privacy は既存ページなので、あるものだけ載せる。"""
     from lib import SITE
-    urls = ["/" if p == root / "index.html" else "/" + p.parent.relative_to(root).as_posix() + "/"
-            for p in written if p.name == "index.html" and p.relative_to(root).parts[0] not in ("x", "go", "about")]  # /x/・/go/ は計測用の転送ページ、/about/ は /company/ への転送ページ
-    urls += ["/privacy/" + d.name + "/" for d in sorted((root / "privacy").glob("*/")) if (d / "index.html").exists()]
+    base = base or root
+    urls = ["/" if p == base / "index.html" else "/" + p.parent.relative_to(base).as_posix() + "/"
+            for p in written if p.name == "index.html" and p.relative_to(base).parts[0] not in ("x", "go", "about")]  # /x/・/go/ は計測用の転送ページ、/about/ は /company/ への転送ページ
+    for b in {root, base}:
+        urls += ["/privacy/" + d.name + "/" for d in sorted((b / "privacy").glob("*/")) if (d / "index.html").exists()]
     nl = chr(10)
     rows = "".join(f"  <url><loc>{SITE}{u}</loc></url>{nl}" for u in sorted(set(urls)))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>' + nl
            + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + nl + rows + "</urlset>" + nl)
-    (root / "sitemap.xml").write_text(xml, encoding="utf-8", newline=nl)
+    (base / "sitemap.xml").write_text(xml, encoding="utf-8", newline=nl)
     robots = f"User-agent: *{nl}Allow: /{nl}{nl}Sitemap: {SITE}/sitemap.xml{nl}"
-    (root / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
+    (base / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
 
 
 def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_future):
-    """検証と生成を先に全部終えてから、出力を入れ替える。失敗したら例外のまま（既存の出力は残る）。"""
+    """検証・生成・sitemap を全部 stage に書いて成功してから、公開ルートへ入れ替える。
+    途中で失敗したら例外のまま（既存の出力は残る）。"""
     validate(root)
     pages = generate()
-    written = write_pages(pages, root)
-    write_seo(written, root)
-    return written
+    stage = root / STAGE
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir()
+    try:
+        written = stage_pages(pages, stage)
+        write_seo(written, root, base=stage)
+        swap_in(stage, root)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return [root / p.relative_to(stage) for p in written]
+
+
+def _published_md(root: Path):
+    """content/ の md のうち、公開済み（date <= today）のものだけ。未来日の記事の文字はフォントに入れない。"""
+    from content import parse_frontmatter, today_jst
+    import datetime
+    today = today_jst()
+    out = []
+    for p in sorted((root / "content").rglob("*.md")):
+        try:
+            meta, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
+            if datetime.date.fromisoformat(meta["date"]) > today:
+                continue
+        except (ValueError, KeyError):
+            pass  # 読めないものは入れる側に倒す（記事の検証は validate_future が別に落とす）
+        out.append(p)
+    return out
 
 
 def collect_chars(root: Path = ROOT):
@@ -120,7 +171,7 @@ def collect_chars(root: Path = ROOT):
         if not set(rel[:-1]) & SKIP_DIRS and rel[0] not in INTL_DIRS:
             sources.append(p)
     sources += list((root / "tools" / "data").glob("*.json"))
-    sources += list((root / "content").rglob("*.md"))
+    sources += _published_md(root)
     for p in sources:
         if p.is_file():
             chars.update(p.read_text(encoding="utf-8"))
