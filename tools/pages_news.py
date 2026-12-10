@@ -35,12 +35,19 @@ def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
     return items
 
 
-def news_list(items: list[dict]) -> str:
+def news_list(items: list[dict], *, fold: int = 0, uid: str = "news") -> str:
+    """fold>0: スマホ(幅640px以下)では先頭 fold 件だけ見せ、残りは「もっと見る」（CSSだけのチェックボックス）で開く。
+    PCでは全件を今までどおり見せる（チェックボックスとボタンはCSSで隠す）。"""
     rows = "".join(
-        f'<li class="news-item"><time class="news-d" datetime="{e(i["date"])}">{e(i["date"].replace("-", "."))}</time>'
+        f'<li class="news-item{" nx" if fold and n >= fold else ""}"><time class="news-d" datetime="{e(i["date"])}">{e(i["date"].replace("-", "."))}</time>'
         f'<a class="news-t" href="{e(i["href"])}">{e(i["label"])}</a><span class="news-n">{e(i["note"])}</span></li>'
-        for i in items)
-    return f'<ul class="news-list">{rows}</ul>'
+        for n, i in enumerate(items))
+    ul = f'<ul class="news-list">{rows}</ul>'
+    if not fold or len(items) <= fold:
+        return ul
+    return (f'<div class="news-fold"><input type="checkbox" class="nm-chk" id="nm-{e(uid)}" aria-label="お知らせをすべて表示">'
+            f'{ul}<label class="nm-btn" for="nm-{e(uid)}"><span class="nm-open">もっと見る（残り{len(items) - fold}件）</span>'
+            f'<span class="nm-close">閉じる</span></label></div>')
 
 
 def load_data(apps=None, stickers=None) -> tuple[list[dict], list[dict]]:
@@ -54,7 +61,7 @@ def load_data(apps=None, stickers=None) -> tuple[list[dict], list[dict]]:
 def build(*, apps: list[dict] | None = None, stickers: list[dict] | None = None) -> dict[str, str]:
     apps, stickers = load_data(apps, stickers)
     items = news_items(apps, stickers)
-    inner = news_list(items) if items else '<p class="muted">お知らせは、まだありません。</p>'
+    inner = news_list(items, fold=5) if items else '<p class="muted">お知らせは、まだありません。</p>'
     body = (f'<section class="blk"><div class="tag">NEWS</div><h1 class="hh">お知らせ</h1>'
             f'<p class="muted">アプリの更新と、LINEスタンプの発売を、新しい順に。</p>{inner}</section>')
     return {"/news/": page(title="お知らせ", path="/news/", body=body, crumb=breadcrumb(("お知らせ", None)),

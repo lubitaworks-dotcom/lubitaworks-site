@@ -167,7 +167,7 @@ def _apps(apps: list[dict]) -> str:
 
 
 def _news(items: list[dict]) -> str:
-    inner = (pages_news.news_list(items[:TOP_NEWS]) if items else '<p class="muted">お知らせは、まだありません。</p>')
+    inner = (pages_news.news_list(items[:TOP_NEWS], fold=3, uid="top") if items else '<p class="muted">お知らせは、まだありません。</p>')
     return f'<section class="top-news top-sec">{_head("お知らせ", "/news/")}{inner}</section>'
 
 

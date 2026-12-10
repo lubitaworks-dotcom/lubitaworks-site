@@ -647,15 +647,20 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 
 /* ============ スマホ整理（2026-12-10。幅640px以下だけ。PC表示は変えない） ============ */
 .col-more { display: none; }   /* 「続きを読む」はスマホのトップだけ */
+.nm-chk { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }   /* お知らせの「もっと見る」（スマホだけ） */
+.nm-btn { display: none; }
 @media (max-width: 640px) {
-  body { font-size: 14.5px; line-height: 1.75; }
+  body { font-size: 14px; line-height: 1.7; }
   .wrap { padding: 0 14px; }
-  .prose { font-size: 14.5px; line-height: 1.85; }
+  .prose { font-size: 14px; line-height: 1.8; }
   h1.hh { font-size: 22px; }
   h2.hh { font-size: 19px; }
   section.blk, section.works-feature { padding: 8px 0 32px; gap: 12px; }
-  footer.site { margin-top: 24px; font-size: 11.5px; line-height: 1.8; }
-  footer.site .fl a + a::before { margin: 0 .6em; }
+  footer.site { margin-top: 20px; padding-top: 8px; font-size: 11.5px; line-height: 1.5; }
+  footer.site a { min-height: 44px; margin: -8px 0; line-height: 1.5; }   /* 見た目の行間は詰め、タップ領域は44pxのまま（上下に重ねる） */
+  footer.site .fl { padding: 4px 0; }
+  footer.site .fl a + a::before { margin: 0 .5em; }
+  footer.site .copy { margin-top: 2px; font-size: 10.5px; line-height: 1.5; }
   /* コラム */
   .col-head h1, .col-head h2 { font-size: 20px; margin: 4px 0 16px; line-height: 1.45; }
   .col-body h2 { font-size: 16.5px; margin: 1.6em 0 .3em; }
@@ -679,7 +684,7 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
   .top-sec { margin-top: 22px; }
   .top-cutcard { flex-direction: row; gap: 10px; padding: 10px; }
   .top-cutimg { width: 112px; }
-  .top-cuttx { font-size: 12px; line-height: 1.65; }
+  .top-cuttx { font-size: 12px; line-height: 1.6; }
   .top-cuttx b { font-size: 14px; }
   .pk { margin-top: 12px; }
   /* 連載・1カット */
@@ -699,26 +704,45 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
   .prof-lead { font-size: 15px; }
   .prof-img { width: 120px; height: 120px; }
   .rubi-pix { width: 72px; height: 72px; }
-  .co-table { font-size: 14px; }
+  .co-table { font-size: 13px; }
   .wf-list { gap: 12px; }
   .wf-card { flex-direction: row; align-items: flex-start; gap: 12px; padding: 12px; border-width: 2px; }
   .wf-ic img, .wf-ph { width: 60px; height: 60px; border-radius: 14px; }
   .wf-tx { gap: 4px; }
   .wf-tx h3 { font-size: 17px; }
-  .wf-tx p { font-size: 13px; }
+  .wf-tx p { font-size: 12.5px; }
   .works-list { gap: 10px; }
   .app-card { padding: 10px; gap: 10px; }
   .app-card-ic img { width: 48px; height: 48px; border-radius: 11px; }
-  .app-card-tx { font-size: 13px; }
+  .app-card-tx { font-size: 12.5px; }
   .app-card-tx b { font-size: 15px; }
   .app-card-btn { margin-top: 2px; }
   .works-stickers .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .works-stickers .card .cap { font-size: 9.5px; padding: 3px 5px; }
-  .works-stickers .card .nm { font-size: 11px; padding: 5px 6px 6px; line-height: 1.45; }
+  .works-stickers .card .cap { font-size: 8.5px; line-height: 1.3; padding: 3px 5px; }
+  .works-stickers .card .nm { font-size: 10px; padding: 4px 6px 5px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   /* お知らせ */
   .news-item { grid-template-columns: 5.2em minmax(0, 1fr); gap: 0 8px; padding: 6px 0; line-height: 1.6; }
   .news-n { grid-column: 2; font-size: 12px; color: var(--mu); }
-  .tbl, .stoc { font-size: 14px; }
+  .tbl, .stoc { font-size: 13px; }
+  .news-item { font-size: 12.5px; }
+  .news-fold .nx { display: none; }
+  .news-fold .nm-chk:checked ~ .news-list .nx { display: grid; }
+  .nm-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 6px; border: 1.5px solid var(--ac); background: var(--pn); color: var(--ac); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .nm-chk:focus-visible ~ .nm-btn { outline: 3px solid var(--amf); outline-offset: 2px; }
+  .nm-close, .nm-chk:checked ~ .nm-btn .nm-open { display: none; }
+  .nm-chk:checked ~ .nm-btn .nm-close { display: inline; }
+  /* 運営について: 文字・行間・余白を詰める */
+  .toc { gap: 6px; }
+  .toc-btn { padding: 4px 12px; font-size: 13px; }
+  .about { padding: 4px 14px 14px; }
+  .about h2 { font-size: 15.5px; margin: 16px 0 4px; padding-left: 10px; border-left-width: 4px; }
+  .about > h2:first-child { margin-top: 10px; }
+  .about h3 { font-size: 14px; margin: 12px 0 2px; }
+  .about ul { font-size: 13px; line-height: 1.65; }
+  .about li { margin: 2px 0; }
+  .about li a { padding: 0; }
+  .co-table th, .co-table td { padding: 6px 6px; line-height: 1.5; }
+  .co-table th { width: 5.5em; }
 }
 @media (max-width: 640px) {
   .works-stickers .card { min-width: 0; }

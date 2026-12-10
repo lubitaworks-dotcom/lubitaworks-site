@@ -221,14 +221,14 @@ def test_news_items_newest_first_and_links():
 def test_top_news_latest_five_and_more_link(tmp_path):
     h = top(tmp_path, apps=APPS, stickers=STK)
     block = h[h.index('class="top-news'):]
-    assert block.count('class="news-item"') == 5
+    assert block.count('class="news-item') == 5
     assert 'href="/news/"' in block and "更新7" in block and "更新1<" not in block and "更新2<" not in block
 
 
 def test_news_page_lists_all(tmp_path):
     out = pages_news.build(apps=APPS, stickers=STK)
     h = out["/news/"]
-    assert h.count('class="news-item"') == 8 and "更新1" in h and "スタンプ壱" in h
+    assert h.count('class="news-item') == 8 and "更新1" in h and "スタンプ壱" in h
     assert h.index("スタンプ壱") < h.index("更新7") < h.index("更新1")
 
 
