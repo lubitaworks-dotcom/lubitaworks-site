@@ -347,3 +347,30 @@ footer.site .copy { margin-top: 6px; font-size: 11px; }
 .faq summary { cursor: pointer; padding: 14px 18px; min-height: 44px; font-weight: 700; color: var(--hd); display: flex; align-items: center; }
 .faq summary:focus-visible { outline: 3px solid var(--amf); outline-offset: -3px; }
 .faq details p { margin: 0; padding: 0 18px 16px; color: var(--mu); font-size: 15px; }
+/* 記事カード・記事末の3点セット・アプリカード（site_parts.py） */
+.acard { display: flex; flex-direction: column; gap: 8px; min-width: 0; text-decoration: none; color: var(--tx); }
+.acard:hover .acard-title { color: var(--ach); text-decoration: underline; }
+.acard:focus-visible { outline: 3px solid var(--amf); outline-offset: 3px; }
+.acard-img { display: block; aspect-ratio: 16 / 9; background: var(--grid); border: 1px solid var(--ln); overflow: hidden; }
+.acard-img img, .acard-ph { width: 100%; height: 100%; display: block; object-fit: cover; }
+.acard-ph { background: repeating-linear-gradient(135deg, var(--grid) 0 8px, transparent 8px 16px); }
+.acard-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.acard-date { color: var(--am); font-weight: 700; letter-spacing: .04em; }
+.acard-new { background: var(--amf); color: var(--onam); font-size: 11px; font-weight: 700; padding: 1px 6px; }
+.acard-title { font-weight: 700; line-height: 1.5; color: var(--hd); overflow-wrap: anywhere; }
+.afoot { margin: 40px 0 0; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
+.afoot-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; border-top: 2px solid var(--ac); padding-top: 16px; }
+.afoot-row > a, .share-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ac); background: var(--pn); color: var(--ac); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.afoot-row > a:hover, .share-btn:hover { background: var(--ac); color: var(--onac); }
+.afoot-row > a:focus-visible, .share-btn:focus-visible { outline: 3px solid var(--amf); outline-offset: 2px; }
+.afoot-prev { flex: 1 1 100%; justify-content: flex-start !important; flex-direction: column; align-items: flex-start !important; gap: 2px; text-align: left; }
+.afoot-prev small { font-size: 12px; color: var(--mu); font-weight: 400; }
+.afoot-x { min-width: 44px; padding: 8px 12px !important; }
+.app-card { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--pn); border: 2px solid var(--ac); box-shadow: var(--sd) var(--sd) 0 var(--sh); }
+.app-card-ic { flex: none; line-height: 0; }
+.app-card-ic img { width: 64px; height: 64px; border-radius: 15px; }
+.app-card-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; }
+.app-card-tx b { font-size: 16px; color: var(--hd); }
+.app-card-tx span { color: var(--mu); overflow-wrap: anywhere; }
+.app-card-btn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.app-card-btn .btn { padding: 6px 14px; font-size: 14px; }

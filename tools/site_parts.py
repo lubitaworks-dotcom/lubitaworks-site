@@ -1,0 +1,131 @@
+"""新サイトの共通部品（記事カード・記事末の3点セット・アプリカード）と企画/ピックアップのデータ。
+ページは作らない。HTML文字列を返す関数とJSONローダーだけ。"""
+from __future__ import annotations
+
+import datetime
+import json
+from dataclasses import dataclass
+from html import escape as e
+from pathlib import Path
+
+from content import Article, today_jst
+from lib import MAIL, SITE, X_URL
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(__file__).resolve().parent / "data"
+NEW_DAYS = 3
+
+
+@dataclass(frozen=True)
+class Program:
+    slug: str
+    name: str
+    lead: str
+    banner: str
+    order: int
+    tags: tuple[str, ...]
+
+
+def load_programs(path: Path | None = None) -> list[Program]:
+    path = path or DATA / "programs.json"
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"])) for r in rows]
+    except (KeyError, TypeError, ValueError) as ex:
+        raise ValueError(f"{path.name}: {ex!r}") from None
+    return sorted(progs, key=lambda p: p.order)
+
+
+def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
+    """tools/data/pickup.json（編集部が管理するトップの大バナー設定）を検証して返す。"""
+    path = Path(path or DATA / "pickup.json")
+    root = Path(root or ROOT)
+
+    def bad(msg: str):
+        return ValueError(f"{path.name}: {msg}")
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as ex:
+        raise bad(f"JSONが読めません ({ex})") from None
+    if not isinstance(d, dict) or not isinstance(d.get("autoplay"), bool):
+        raise bad("autoplay は true/false にしてください")
+    iv = d.get("interval_seconds")
+    if isinstance(iv, bool) or not isinstance(iv, int) or not 3 <= iv <= 30:
+        raise bad("interval_seconds は3〜30の整数にしてください")
+    if not isinstance(d.get("slides"), list):
+        raise bad("slides は配列にしてください")
+    for i, s in enumerate(d["slides"], 1):
+        if not isinstance(s, dict):
+            raise bad(f"slides[{i}] がオブジェクトではありません")
+        img, href, alt = s.get("image"), s.get("href"), s.get("alt")
+        if not isinstance(img, str) or not (root / img.lstrip("/")).is_file():
+            raise bad(f"slides[{i}] の image が見つかりません: {img}")
+        if not isinstance(href, str) or not (href.startswith("/") or href.startswith("https://")):
+            raise bad(f"slides[{i}] の href は / か https:// で始めてください")
+        if not isinstance(alt, str) or not alt.strip():
+            raise bad(f"slides[{i}] の alt が空です")
+    return d
+
+
+def home_href(a: Article) -> str:
+    if a.section == "series":
+        return f"/series/{a.program}/{a.slug}/"
+    return f"/{a.section}/{a.slug}/"
+
+
+def _ymd(d: datetime.date) -> str:
+    return d.strftime("%Y.%m.%d")
+
+
+def article_card(a: Article, today: datetime.date | None = None) -> str:
+    today = today or today_jst()
+    days = (today - a.date).days
+    badge = '<span class="acard-new">NEW</span>' if 0 <= days <= NEW_DAYS else ""
+    if a.image:
+        thumb = f'<img src="{e(a.image)}" alt="" width="640" height="360" loading="lazy">'
+    else:
+        thumb = '<span class="acard-ph" aria-hidden="true"></span>'
+    return (f'<a class="acard" href="{e(home_href(a))}"><span class="acard-img">{thumb}</span>'
+            f'<span class="acard-meta"><time class="acard-date" datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>{badge}</span>'
+            f'<span class="acard-title">{e(a.title)}</span></a>')
+
+
+def app_card(app_slug: str) -> str:
+    apps = json.loads((DATA / "apps.json").read_text(encoding="utf-8"))
+    a = next((x for x in apps if x["slug"] == app_slug), None)
+    if a is None:
+        raise ValueError(f"apps.json に {app_slug!r} がありません")
+    # ストアへは計測つきの /go/<slug>/ios/ を使う（アプリ詳細ページと同じ。Androidがあるときだけ併記）
+    btns = f'<a class="btn" href="/go/{e(a["slug"])}/ios/">App Store</a>'
+    if a.get("play_pkg"):
+        btns += f'<a class="btn line" href="/go/{e(a["slug"])}/android/">Google Play</a>'
+    return (f'<div class="app-card"><a class="app-card-ic" href="/apps/{e(a["slug"])}/">'
+            f'<img src="/assets/img/icons/{e(a["slug"])}.png" alt="" width="64" height="64" loading="lazy"></a>'
+            f'<div class="app-card-tx"><b>{e(a["name"])}</b><span>{e(a["tagline"])}</span>'
+            f'<div class="app-card-btn">{btns}</div></div></div>')
+
+
+X_ICON = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
+          '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
+
+# CSP対応のためイベント属性は使わず、ボタンに data 属性を付けて小さなスクリプトで結線する（eval・外部読み込みなし）
+SHARE_JS = ("<script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){"
+            "el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');"
+            "if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}"
+            "var done=function(){el.textContent='URLをコピーしました'};"
+            "if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}"
+            "else{window.prompt('URLをコピーしてください',u)}})})})();</script>")
+
+
+def article_footer(a: Article, prev: Article | None = None) -> str:
+    """記事末の3点セット（昨日のコラム／前の話・おたより・X・共有）。app指定があればアプリカードを足す。"""
+    url = SITE + home_href(a)
+    items = []
+    if prev is not None:
+        label = "前の話" if a.section == "series" else "昨日のコラム"
+        items.append(f'<a class="afoot-prev" href="{e(home_href(prev))}"><small>{label}</small>{e(prev.title)}</a>')
+    items.append(f'<a class="afoot-mail" href="mailto:{MAIL}">おたよりを送る</a>')
+    items.append(f'<a class="afoot-x" href="{X_URL}" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener">{X_ICON}</a>')
+    items.append(f'<button type="button" class="share-btn" data-url="{e(url)}" data-title="{e(a.title)}">共有する</button>')
+    card = app_card(a.app) if a.app else ""
+    return f'<aside class="afoot">{card}<div class="afoot-row">{"".join(items)}</div></aside>{SHARE_JS}'

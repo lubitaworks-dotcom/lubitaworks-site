@@ -1,0 +1,99 @@
+import datetime
+import json
+
+import pytest
+
+import site_parts
+from content import Article
+from site_parts import (X_URL, app_card, article_card, article_footer, home_href,
+                        load_pickup, load_programs)
+
+D = datetime.date
+TODAY = D(2027, 1, 20)
+
+
+def art(**kw):
+    base = dict(section="column", program=None, slug="s1", title="題", date=D(2027, 1, 19),
+                kind="column", body="本文")
+    base.update(kw)
+    return Article(**base)
+
+
+def test_new_badge_within_3_days():
+    assert "NEW" in article_card(art(date=TODAY - datetime.timedelta(days=3)), today=TODAY)
+    assert "NEW" not in article_card(art(date=TODAY - datetime.timedelta(days=4)), today=TODAY)
+    assert "NEW" not in article_card(art(date=TODAY + datetime.timedelta(days=1)), today=TODAY)
+
+
+def test_article_footer_has_mailto_and_x_but_no_ad():
+    h = article_footer(art())
+    assert "mailto:info@lubitaworks.com" in h
+    assert "https://x.com/LUBITAWORKS" in h and X_URL in h
+    assert "<script src" not in h and "adsbygoogle" not in h
+
+
+def test_app_card_only_when_app_set():
+    assert "app-card" not in article_footer(art(app=None))
+    h = article_footer(art(app="oyatsu-log"))
+    assert "app-card" in h and "/go/oyatsu-log/ios/" in h
+    assert "app-card" not in article_card(art(app="oyatsu-log"), today=TODAY)
+    with pytest.raises(ValueError):
+        app_card("nope")
+
+
+def test_programs_have_banner_files():
+    progs = load_programs()
+    for p in progs:
+        assert (site_parts.ROOT / p.banner.lstrip("/")).is_file()
+
+
+def test_programs_four_sorted_by_order():
+    progs = load_programs()
+    assert [p.slug for p in progs] == ["hitori-satsueijo", "machikado-no-mise", "tsumazuki-memo", "rokehan-nikki"]
+    assert [p.order for p in progs] == sorted(p.order for p in progs)
+    assert progs[1].name == "街角の店～全5話完結のショートストーリー～"
+
+
+def test_home_href():
+    assert home_href(art()) == "/column/s1/"
+    assert home_href(art(section="series", program="rokehan-nikki")) == "/series/rokehan-nikki/s1/"
+    assert home_href(art(section="cut")) == "/cut/s1/"
+
+
+def test_footer_prev_entry():
+    p = art(slug="prev1", title="前の題")
+    assert "/column/prev1/" not in article_footer(art())
+    assert "/column/prev1/" in article_footer(art(), prev=p)
+    assert "navigator.share" in article_footer(art())
+    assert "https://lubitaworks.com/column/s1/" in article_footer(art())
+
+
+def test_escape_title():
+    h = article_card(art(title="<script>alert(1)</script>"), today=TODAY)
+    assert "<script>" not in h and "&lt;script&gt;" in h
+
+
+def test_load_pickup_default_empty_ok():
+    assert load_pickup()["slides"] == []
+
+
+def _pick(tmp_path, **over):
+    d = {"autoplay": True, "interval_seconds": 6, "slides": []}
+    d.update(over)
+    p = tmp_path / "pickup.json"
+    p.write_text(json.dumps(d), encoding="utf-8")
+    return p
+
+
+def test_load_pickup_validation(tmp_path):
+    with pytest.raises(ValueError, match="pickup.json"):
+        load_pickup(_pick(tmp_path, interval_seconds=1), root=tmp_path)
+    bad = {"image": "/assets/img/pickup/none.png", "href": "/column/x/", "alt": "a"}
+    with pytest.raises(ValueError, match="pickup.json"):
+        load_pickup(_pick(tmp_path, slides=[bad]), root=tmp_path)
+    (tmp_path / "assets/img/pickup").mkdir(parents=True)
+    (tmp_path / "assets/img/pickup/a.png").write_bytes(b"x")
+    ok = {"image": "/assets/img/pickup/a.png", "href": "/column/x/", "alt": "a"}
+    assert load_pickup(_pick(tmp_path, slides=[ok]), root=tmp_path)["slides"] == [ok]
+    with pytest.raises(ValueError, match="pickup.json"):
+        load_pickup(_pick(tmp_path, slides=[{**ok, "href": "javascript:x"}]), root=tmp_path)
