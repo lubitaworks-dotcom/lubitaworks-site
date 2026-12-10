@@ -113,6 +113,29 @@ def load_articles(root: Path, today: datetime.date | None = None) -> list[Articl
     return arts
 
 
+@dataclass(frozen=True)
+class Upcoming:
+    """予約公開（未来日付）の連載の話。公開予定の表示専用。タイトル・本文・slug・画像は持たない。"""
+    program: str | None
+    season: str | None
+    episode: int | None
+    date: datetime.date
+
+
+def load_upcoming(root: Path, today: datetime.date | None = None) -> list[Upcoming]:
+    """連載(content/series/)の未来日付の話を、公開予定日の情報だけにして返す（検証は load_articles と同じ）。"""
+    root = Path(root)
+    today = today or today_jst()
+    content_dir = root / "content"
+    out = []
+    for p in sorted(content_dir.rglob("*.md")):
+        a = _load_one(p, root, content_dir)
+        if a.section == "series" and a.date > today:
+            out.append(Upcoming(a.program, a.meta.get("season") or None, a.episode, a.date))
+    out.sort(key=lambda u: (u.date, u.episode or 0))
+    return out
+
+
 def neighbors(articles: list[Article], a: Article) -> tuple[Article | None, Article | None]:
     def group(x: Article) -> tuple[str, str | None]:
         return (x.section, x.program)

@@ -69,6 +69,8 @@ def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
 
 def home_href(a: Article) -> str:
     if a.section == "series":
+        if not a.program:
+            raise ValueError(f"連載の記事 {a.slug} が企画のフォルダ(content/series/<企画>/)に入っていません")
         return f"/series/{a.program}/{a.slug}/"
     return f"/{a.section}/{a.slug}/"
 

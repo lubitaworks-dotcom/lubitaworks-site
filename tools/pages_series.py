@@ -1,0 +1,261 @@
+"""連載: 一覧 /series/、企画ページ /series/<企画>/、各話 /series/<企画>/<slug>/。
+
+frontmatter（連載の記事）: season（弾の番号）・season_title（弾のタイトル）・episode（弾の中の話数）。
+備忘録(kind: note)は env（確認した環境）・checked（確認した日）。未来日付の話は /series/<企画>/ に
+「公開予定」の日付だけ出し、個別ページは作らない（content.load_upcoming）。"""
+from __future__ import annotations
+
+from html import escape as e
+from pathlib import Path
+
+from content import Article, Upcoming, load_articles, load_upcoming, today_jst
+from lib import breadcrumb, page
+from pages_column import _plain
+from render import render_body
+from site_parts import Program, article_card, article_footer, home_href, load_programs
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXED_TAG_PROGRAMS = {"tsumazuki-memo"}   # 絞り込みのタグを programs.json の tags に固定する企画
+FILTER_PROGRAMS = {"hitori-satsueijo", "tsumazuki-memo"}
+
+# JSは表示の出し分けだけ。JSが無いときは絞り込みの帯が出ず、全件が見える。外部読み込みなし
+FILTER_JS = ("<script>(function(){var bar=document.querySelector('.tagfilter');if(!bar)return;bar.hidden=false;"
+             "var items=document.querySelectorAll('[data-tags]');"
+             "bar.addEventListener('click',function(ev){var b=ev.target.closest('button[data-tag]');if(!b)return;"
+             "var t=b.getAttribute('data-tag');"
+             "bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});"
+             "items.forEach(function(li){li.hidden=t!==''&&li.getAttribute('data-tags').indexOf('|'+t+'|')<0})})})();</script>")
+
+
+def _where(a: Article) -> str:
+    return f"content/series/{a.program or ''}/{a.slug}.md".replace("//", "/")
+
+
+def _season(a: Article | Upcoming) -> int:
+    raw = a.meta.get("season") if isinstance(a, Article) else a.season
+    if not raw:
+        return 0
+    try:
+        return int(raw)
+    except ValueError:
+        raise ValueError(f"{_where(a) if isinstance(a, Article) else a.program}: season が整数ではありません: {raw!r}") from None
+
+
+def _ymd_ja(d) -> str:
+    return f"{d.year}年{d.month}月{d.day}日"
+
+
+def _order_key(a: Article):
+    return (_season(a), a.episode or 0, a.date, a.slug)
+
+
+def _check(arts: list[Article], ups: list[Upcoming], progs: list[Program]) -> None:
+    known = {p.slug for p in progs}
+    for a in arts:
+        if a.program is None:
+            raise ValueError(f"{_where(a)}: 連載の記事は content/series/<企画>/ の中に置いてください")
+        if a.program not in known:
+            raise ValueError(f"{_where(a)}: 企画 {a.program!r} が tools/data/programs.json にありません")
+        if a.kind == "script" and a.app:
+            raise ValueError(f"{_where(a)}: 脚本(script)には app を指定できません")
+    for u in ups:
+        if u.program not in known:
+            raise ValueError(f"content/series/{u.program}/: 企画 {u.program!r} が tools/data/programs.json にありません")
+
+
+def _banner(p: Program, lazy: bool = True) -> str:
+    return (f'<img src="{e(p.banner)}" alt="" width="1280" height="720"'
+            f'{" loading=\"lazy\"" if lazy else ""}>')
+
+
+# ---------- /series/ ----------
+def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
+    rows = []
+    for p in progs:
+        pub = by_prog.get(p.slug, [])
+        if pub:
+            a = pub[0]  # 新しい順
+            latest = (f'<p class="ser-latest"><small>最新</small> <a href="{e(home_href(a))}">{e(a.title)}</a> '
+                      f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time></p>')
+        else:
+            latest = '<p class="ser-latest muted">準備中</p>'
+        href = f"/series/{p.slug}/"
+        rows.append(f'<li class="ser-row"><a class="ser-banner" href="{e(href)}">{_banner(p)}</a>'
+                    f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}</a></h2>'
+                    f'<p class="ser-lead">{e(p.lead)}</p>{latest}</div></li>')
+    body = (f'<section class="blk"><div class="tag">SERIES</div><h1 class="hh">連載</h1>'
+            f'<p class="muted">毎日ひとつ、うれしい発見。続きものの読みものを、企画ごとに。</p>'
+            f'<ul class="ser-rows">{"".join(rows)}</ul></section>')
+    return page(title="連載", desc="ひとり撮影所・街角の店・制作のつまずき備忘録・ロケハン日記。企画ごとの連載の入口です。",
+                path="/series/", body=body, crumb=breadcrumb(("連載", None)))
+
+
+# ---------- /series/<企画>/ ----------
+def _filter_tags(p: Program, arts: list[Article]) -> list[str]:
+    if p.slug in FIXED_TAG_PROGRAMS:
+        return list(p.tags)
+    seen: list[str] = []
+    for a in arts:
+        for t in a.tags:
+            if t not in seen:
+                seen.append(t)
+    return seen
+
+
+def _filter_bar(tags: list[str]) -> str:
+    if not tags:
+        return ""
+    btns = '<button type="button" data-tag="" aria-pressed="true">すべて</button>'
+    btns += "".join(f'<button type="button" data-tag="{e(t)}" aria-pressed="false">{e(t)}</button>' for t in tags)
+    return f'<div class="tagfilter" role="group" aria-label="タグで絞り込む" hidden>{btns}</div>'
+
+
+def _data_tags(a: Article) -> str:
+    return e("|" + "|".join(a.tags) + "|") if a.tags else "|"
+
+
+def _cards(arts, today, cls: str, filtered: bool) -> str:
+    lis = "".join(f'<li data-tags="{_data_tags(a)}">{article_card(a, today)}</li>' if filtered
+                  else f"<li>{article_card(a, today)}</li>" for a in arts)
+    return f'<ul class="series-grid {cls}">{lis}</ul>'
+
+
+def _rows(arts, filtered: bool) -> str:
+    lis = []
+    for a in arts:
+        tags = f'<span class="muted ser-tags">{e("・".join(a.tags))}</span>' if a.tags else ""
+        lis.append(f'<li data-tags="{_data_tags(a)}"><a href="{e(home_href(a))}">'
+                   f'<time class="acard-date" datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time>'
+                   f'<span class="col-list-title">{e(a.title)}</span>{tags}</a></li>')
+    return f'<ul class="col-list">{"".join(lis)}</ul>'
+
+
+def _seasons(arts: list[Article], ups: list[Upcoming]) -> str:
+    seasons: dict[int, list] = {}
+    for a in arts:
+        seasons.setdefault(_season(a), []).append(("pub", a.episode or 0, a))
+    for u in ups:
+        seasons.setdefault(_season(u), []).append(("up", u.episode or 0, u))
+    parts = []
+    for s in sorted(seasons):
+        items = sorted(seasons[s], key=lambda t: (t[1], t[2].date))
+        title = next((a.meta.get("season_title") for k, _, a in items if k == "pub" and a.meta.get("season_title")), "")
+        head = f"第{s}弾 {title}".strip() if s else (title or "")
+        lis = []
+        for kind, ep, x in items:
+            label = f"第{ep}話" if ep else ""
+            if kind == "pub":
+                lis.append(f'<li><a href="{e(home_href(x))}"><span class="ep-no">{label}</span>'
+                           f'<span class="col-list-title">{e(x.title)}</span>'
+                           f'<time class="acard-date" datetime="{x.date.isoformat()}">{x.date.strftime("%Y.%m.%d")}</time></a></li>')
+            else:
+                lis.append(f'<li class="ep-upcoming"><span class="ep-no">{label}</span>'
+                           f'<span class="muted">公開予定 {_ymd_ja(x.date)}</span></li>')
+        h2 = f'<h2 class="ser-season">{e(head)}</h2>' if head else ""
+        parts.append(f'{h2}<ol class="ep-list">{"".join(lis)}</ol>')
+    return "".join(parts)
+
+
+def _program_page(p: Program, arts: list[Article], ups: list[Upcoming], today) -> str:
+    pub = sorted(arts, key=lambda a: (a.date, a.slug), reverse=True)   # 新しい順
+    extra = ""
+    if p.slug == "machikado-no-mise":
+        inner = _seasons(arts, ups) if (arts or ups) else ""
+    elif not arts:
+        inner = ""
+    elif p.slug in FILTER_PROGRAMS:
+        bar = _filter_bar(_filter_tags(p, arts))
+        extra = FILTER_JS if bar else ""
+        inner = bar + (_rows(pub, True) if p.slug == "tsumazuki-memo" else _cards(pub, today, "", True))
+    elif p.slug == "rokehan-nikki":
+        inner = _cards(pub, today, "big", False)
+    else:
+        inner = _cards(pub, today, "", False)
+    if not inner:
+        inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
+    body = (f'<section class="blk"><div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False)}</div>'
+            f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>'
+            f'{inner}</section>{extra}')
+    return page(title=f"{p.name}｜連載", desc=p.lead, path=f"/series/{p.slug}/", body=body,
+                crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)
+
+
+# ---------- 各話 ----------
+def _kicker(a: Article, p: Program) -> str:
+    name = f'<a href="/series/{e(p.slug)}/">{e(p.name)}</a>'
+    s = _season(a)
+    parts = [name]
+    if s:
+        t = a.meta.get("season_title")
+        parts.append(f"第{s}弾（{e(t)}）" if t else f"第{s}弾")
+        if a.episode:
+            parts.append(f"第{a.episode}話")
+    elif a.episode:
+        parts.append(f"第{a.episode}回")
+    return f'<p class="ser-kicker">{" ＞ ".join(parts)}</p>'
+
+
+def _env_box(a: Article) -> str:
+    env, checked = a.meta.get("env"), a.meta.get("checked")
+    if not env and not checked:
+        return ""
+    rows = ""
+    if env:
+        rows += f"<dt>環境</dt><dd>{e(env)}</dd>"
+    if checked:
+        rows += f"<dt>確認した日</dt><dd>{e(checked)}</dd>"
+    return f'<dl class="note-env" aria-label="確認した環境と日付">{rows}</dl>'
+
+
+def _detail(a: Article, p: Program, same: list[Article], root: Path) -> str:
+    i = same.index(a)
+    prev = same[i - 1] if i > 0 else None
+    nxt = same[i + 1] if i + 1 < len(same) else None
+    text = render_body(a, root)
+    prog_href = f"/series/{p.slug}/"
+    nav = ""
+    if prev:
+        nav += f'<a class="colnav-prev" href="{e(home_href(prev))}"><small>&larr; 前の話</small>{e(prev.title)}</a>'
+    nav += f'<a class="colnav-list" href="{prog_href}"><small>&uarr;</small>連載の一覧</a>'
+    if nxt:
+        nav += f'<a class="colnav-next" href="{e(home_href(nxt))}"><small>次の話 &rarr;</small>{e(nxt.title)}</a>'
+    nav_html = f'<nav class="colnav" aria-label="前後の話">{nav}</nav>'
+    date = f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time>'
+    head = f'<header class="col-head">{_kicker(a, p)}<h1>{e(a.title)}</h1></header>'
+    foot = article_footer(a, prev=prev)
+    if a.kind == "script":
+        body = (f'<article class="series-single">{head}<div class="prose sc-body">{text}</div>'
+                f'<p class="ser-date">{date}</p>{nav_html}{foot}</article>')
+    elif a.kind == "report":
+        body = (f'<article class="series-wide">{head}<p class="ser-date">{date}</p>'
+                f'<div class="prose rp-body">{text}</div>{nav_html}{foot}</article>')
+    else:  # column / note: コラムと同じ本文＋画像の並び
+        if a.image:
+            fig = f'<div class="col-image"><img src="{e(a.image)}" alt="{e(a.title)}" width="780" height="1040"></div>'
+            cls = "col-wrap"
+        else:
+            fig, cls = "", "col-wrap no-image"
+        env = _env_box(a) if a.kind == "note" else ""
+        body = (f'<article class="col-article">{head}<p class="ser-date">{date}</p>'
+                f'<div class="{cls}"><div class="col-body prose">{text}{env}</div>{fig}</div>{nav_html}{foot}</article>')
+    return page(title=f"{a.title}｜連載", desc=a.summary or _plain(a.body), path=home_href(a), body=body,
+                crumb=breadcrumb(("連載", "/series/"), (p.name, prog_href), (a.title, None)),
+                og_image=a.image or p.banner)
+
+
+def build(root: Path = ROOT) -> dict[str, str]:
+    root = Path(root)
+    today = today_jst()
+    progs = load_programs()
+    arts = [a for a in load_articles(root, today) if a.section == "series"]
+    ups = load_upcoming(root, today)
+    _check(arts, ups, progs)
+    by_prog = {p.slug: [a for a in arts if a.program == p.slug] for p in progs}   # 新しい順
+    out = {"/series/": _index(progs, by_prog)}
+    for p in progs:
+        mine = by_prog[p.slug]
+        out[f"/series/{p.slug}/"] = _program_page(p, mine, [u for u in ups if u.program == p.slug and p.slug == "machikado-no-mise"], today)
+        same = sorted(mine, key=_order_key)
+        for a in mine:
+            out[home_href(a)] = _detail(a, p, same, root)
+    return out

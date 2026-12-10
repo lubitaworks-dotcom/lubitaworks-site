@@ -1,6 +1,6 @@
 [
   {"slug": "hitori-satsueijo", "name": "ひとり撮影所", "lead": "たった一人で映画をつくる人の、撮影の裏側とひらめきを綴る連載。", "banner": "/assets/img/banner/hitori-satsueijo.png", "order": 1, "tags": ["映画", "制作"]},
   {"slug": "machikado-no-mise", "name": "街角の店～全5話完結のショートストーリー～", "lead": "ふと立ち寄った街角の店で起きる、5話で完結する小さな物語。", "banner": "/assets/img/banner/machikado-no-mise.png", "order": 2, "tags": ["物語", "ショートストーリー"]},
-  {"slug": "tsumazuki-memo", "name": "制作のつまずき備忘録", "lead": "アプリや絵づくりでつまずいたところと、抜け出した方法の記録。", "banner": "/assets/img/banner/tsumazuki-memo.png", "order": 3, "tags": ["制作", "備忘録"]},
+  {"slug": "tsumazuki-memo", "name": "制作のつまずき備忘録", "lead": "アプリや絵づくりでつまずいたところと、抜け出した方法の記録。", "banner": "/assets/img/banner/tsumazuki-memo.png", "order": 3, "tags": ["アプリ開発", "LINEスタンプ", "画像生成", "映像"]},
   {"slug": "rokehan-nikki", "name": "ロケハン日記", "lead": "撮影場所を探して歩いた街の発見を、写真とひとことで。", "banner": "/assets/img/banner/rokehan-nikki.png", "order": 4, "tags": ["街歩き", "ロケハン"]}
 ]
