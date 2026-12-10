@@ -97,3 +97,14 @@ def test_load_pickup_validation(tmp_path):
     assert load_pickup(_pick(tmp_path, slides=[ok]), root=tmp_path)["slides"] == [ok]
     with pytest.raises(ValueError, match="pickup.json"):
         load_pickup(_pick(tmp_path, slides=[{**ok, "href": "javascript:x"}]), root=tmp_path)
+
+
+@pytest.mark.parametrize("section,program,label", [
+    ("column", None, "昨日のコラム"), ("series", "rokehan-nikki", "前の話"), ("cut", None, "昨日の1カット")])
+def test_footer_prev_label_per_section(section, program, label):
+    a = art(section=section, program=program)
+    p = art(section=section, program=program, slug="p0")
+    h = article_footer(a, prev=p)
+    assert f"<small>{label}</small>" in h
+    assert "app-card" not in h
+    assert "<small>" not in article_footer(a)

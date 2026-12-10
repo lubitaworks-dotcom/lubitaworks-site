@@ -105,10 +105,11 @@ def app_card(app_slug: str) -> str:
             f'<div class="app-card-btn">{btns}</div></div></div>')
 
 
+PREV_LABEL = {"column": "昨日のコラム", "series": "前の話", "cut": "昨日の1カット"}
 X_ICON = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
           '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
 
-# CSP対応のためイベント属性は使わず、ボタンに data 属性を付けて小さなスクリプトで結線する（eval・外部読み込みなし）
+# 外部読み込み・eval・インラインのイベント属性なし（ボタンのdata属性をaddEventListenerで結線）。サイトはCSP未設定
 SHARE_JS = ("<script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){"
             "el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');"
             "if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}"
@@ -122,7 +123,7 @@ def article_footer(a: Article, prev: Article | None = None) -> str:
     url = SITE + home_href(a)
     items = []
     if prev is not None:
-        label = "前の話" if a.section == "series" else "昨日のコラム"
+        label = PREV_LABEL[a.section]
         items.append(f'<a class="afoot-prev" href="{e(home_href(prev))}"><small>{label}</small>{e(prev.title)}</a>')
     items.append(f'<a class="afoot-mail" href="mailto:{MAIL}">おたよりを送る</a>')
     items.append(f'<a class="afoot-x" href="{X_URL}" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener">{X_ICON}</a>')
