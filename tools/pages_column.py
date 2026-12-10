@@ -1,0 +1,82 @@
+"""コラム: 一覧 /column/（月ごと・新しい順）と個別 /column/<slug>/。"""
+from __future__ import annotations
+
+import re
+from html import escape as e
+from pathlib import Path
+
+from content import load_articles, neighbors, today_jst
+from lib import breadcrumb, page
+from render import render_body
+from site_parts import NEW_DAYS, article_footer, home_href
+
+ROOT = Path(__file__).resolve().parent.parent
+WEEK = "月火水木金土日"
+
+
+def _plain(body: str, n: int = 80) -> str:
+    t = re.sub(r"^\s*(:::.*|#+\s*)", "", body, flags=re.M)
+    t = re.sub(r"[*_`>\[\]()!]|\s+", "", t)
+    return t[:n]
+
+
+def _list(arts, today) -> str:
+    if not arts:
+        inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
+    else:
+        months: dict[tuple[int, int], list] = {}
+        for a in arts:  # load_articles は新しい順
+            months.setdefault((a.date.year, a.date.month), []).append(a)
+        parts = []
+        for (y, m), rows in months.items():
+            lis = []
+            for a in rows:
+                new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
+                lis.append(
+                    f'<li><a href="{e(home_href(a))}"><time class="acard-date" datetime="{a.date.isoformat()}">'
+                    f'{a.date.month:02d}.{a.date.day:02d} ({WEEK[a.date.weekday()]})</time>{new}'
+                    f'<span class="col-list-title">{e(a.title)}</span></a></li>')
+            parts.append(f'<h2 class="col-month">{y}年{m}月</h2><ul class="col-list">{"".join(lis)}</ul>')
+        inner = "".join(parts)
+    body = (f'<section class="blk"><div class="tag">COLUMN</div><h1 class="hh">コラム</h1>'
+            f'<p class="muted">るびるびたが、毎日ひとつ書いている小さな読みもの。</p>{inner}</section>')
+    return page(title="コラム", desc="るびるびたが毎日ひとつ書く、小さな読みもの。バックナンバーを月ごとに並べています。",
+                path="/column/", body=body, crumb=breadcrumb(("コラム", None)))
+
+
+def _detail(a, arts, root: Path) -> str:
+    prev, nxt = neighbors(arts, a)
+    text = render_body(a, root)
+    d = a.date
+    date_ja = f"{d.year}年{d.month}月{d.day}日"
+    if a.image:
+        fig = f'<div class="col-image"><img src="{e(a.image)}" alt="{e(a.title)}" width="780" height="1040"></div>'
+        cls = "col-wrap"
+    else:
+        fig, cls = "", "col-wrap no-image"
+    nav = ""
+    if prev:
+        nav += f'<a class="colnav-prev" href="{e(home_href(prev))}"><small>&larr; 前のコラム</small>{e(prev.title)}</a>'
+    if nxt:
+        nav += f'<a class="colnav-next" href="{e(home_href(nxt))}"><small>次のコラム &rarr;</small>{e(nxt.title)}</a>'
+    body = (f'<article class="col-article"><header class="col-head">'
+            f'<p class="col-meta"><span>コラム</span> · <span>るびるびた</span> · '
+            f'<time datetime="{d.isoformat()}">{date_ja}</time></p><h1>{e(a.title)}</h1></header>'
+            f'<div class="{cls}"><div class="col-body prose">{text}'
+            f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>{fig}</div>'
+            f'<nav class="colnav" aria-label="前後のコラム">{nav}</nav>'
+            f'{article_footer(a, prev=prev)}</article>')
+    desc = a.summary or _plain(a.body)
+    return page(title=f"{a.title}｜コラム", desc=desc, path=home_href(a), body=body,
+                crumb=breadcrumb(("コラム", "/column/"), (a.title, None)),
+                og_image=a.image or "/assets/img/og.png")
+
+
+def build(root: Path = ROOT) -> dict[str, str]:
+    root = Path(root)
+    today = today_jst()
+    arts = [a for a in load_articles(root, today) if a.section == "column"]
+    out = {"/column/": _list(arts, today)}
+    for a in arts:
+        out[home_href(a)] = _detail(a, arts, root)
+    return out
