@@ -9,7 +9,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONTENT_REPO = Path("C:/dev/lubita-content")
-ASSET_RE = re.compile(r"/assets/[A-Za-z0-9_./-]+")
+# 原稿リポジトリから公開側へコピーしてよい画像のパス（記事画像の置き場だけ。css・fonts・og.png 等の既存アセットは含まない）
+COPYABLE_IMAGE_RE = re.compile(r"/assets/img/(column|cut|series)/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+")
 # 原稿は非公開リポジトリ(lubita-content)にだけ置く。公開側に追跡されていたら本番前に止める対象。
 # 記事画像は公開済みのものだけが自動でコピーされ公開側に入るので、画像は「サンプル画像」だけを対象にする
 MANUSCRIPT_PREFIXES = ("content/", "assets/img/column/sample.", "assets/img/cut/sample.", "assets/img/series/sample.")
@@ -77,6 +78,8 @@ def content_root(root: Path) -> Path:
         return root
     env = os.environ.get("LUBITA_CONTENT")
     if env:
+        if not Path(env).is_dir():
+            raise ValueError(f"環境変数 LUBITA_CONTENT が指すフォルダがありません: {env}")
         return Path(env)
     return DEFAULT_CONTENT_REPO if DEFAULT_CONTENT_REPO.is_dir() else root
 

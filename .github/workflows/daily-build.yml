@@ -60,6 +60,10 @@ jobs:
           LUBITA_MONSTERS: ${{ github.workspace }}/autopost/monsters
           LUBITA_CONTENT: ${{ github.workspace }}/content-repo
           LUBITA_FONT_SRC: ${{ runner.temp }}/fonts_src
+          # 開設後に有効化する: 下の行のコメントを外すと、公開済み記事が0件のときビルドが失敗する
+          # （lubita-content の取得失敗・空チェックアウトで、記事ページを空にして公開するのを防ぐ）。
+          # 開設前（公開済み記事が0件の状態）は外したままにする。手順は docs/superpowers/plans/lubita-content-setup.md
+          # LUBITA_REQUIRE_CONTENT: "1"
         run: |
           python tools/build.py
       - name: 守るものが壊れていないか確認

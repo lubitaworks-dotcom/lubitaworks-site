@@ -45,6 +45,9 @@ if os.environ.get("LUBITA_PRELAUNCH") == "1":
     from content import tracked_manuscripts
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
     ng += [f"原稿・記事画像が公開リポジトリに入っている（lubita-content にだけ置く）: {p}" for p in tracked_manuscripts(tracked)]
+    from render import published_images, unreferenced
+    for p in unreferenced([t for t in tracked if t], published_images(ROOT)):
+        print(f"警告: 公開側で追跡されている記事画像を、公開済みの記事が参照していません: {p}", file=sys.stderr)
 
 if ng:
     print("NG\n" + "\n".join(ng))

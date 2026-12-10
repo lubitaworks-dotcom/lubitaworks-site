@@ -89,12 +89,6 @@ def test_empty_content_root_does_not_fail(sites):
     assert (pub / "column" / "index.html").exists()
 
 
-def test_missing_content_root_does_not_fail(sites, monkeypatch, tmp_path):
-    pub, _ = sites
-    monkeypatch.setenv("LUBITA_CONTENT", str(tmp_path / "nonexistent"))
-    run(pub)
-
-
 def test_missing_published_image_keeps_existing(sites):
     pub, cdir = sites
     art(cdir, "now", "2027-01-05")
@@ -118,3 +112,111 @@ def test_collect_chars_uses_content_root(sites):
 def test_prelaunch_check_flags_tracked_content(monkeypatch):
     assert content.tracked_manuscripts(["content/column/a.md", "assets/img/column/sample.png", "assets/img/column/pub.png",
                                    "assets/img/og.png", "tools/x.py"]) == ["content/column/a.md", "assets/img/column/sample.png"]
+
+
+# ---- レビュー対応 ----
+def sart(cdir, sec, rel, slug, date, img_rel, extra="", body="本文\n"):
+    p = cdir / "content" / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(f"---\ntitle: T{slug}\ndate: {date}\nkind: {'cut' if sec == 'cut' else 'report'}\nimage: {img_rel}\n{extra}---\n{body}", encoding="utf-8")
+    im = cdir / img_rel.lstrip("/")
+    im.parent.mkdir(parents=True, exist_ok=True)
+    im.write_bytes(b"IMG-" + slug.encode())
+
+
+def test_series_and_cut_images_staged(sites):
+    pub, cdir = sites
+    sart(cdir, "series", "series/p/ep1.md", "ep1", "2027-01-05", "/assets/img/series/p/ep1.png")
+    sart(cdir, "cut", "cut/c1.md", "c1", "2027-01-05", "/assets/img/cut/c1.png", "film: f\nyear: 1950\ndirector: d\n")
+    sart(cdir, "series", "series/p/ep2.md", "ep2", "2027-03-05", "/assets/img/series/p/ep2.png")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    assert (stage / "assets/img/series/p/ep1.png").read_bytes() == b"IMG-ep1"
+    assert (stage / "assets/img/cut/c1.png").exists()
+    assert not (stage / "assets/img/series/p/ep2.png").exists()
+
+
+def test_only_rendered_image_urls_are_copied(sites):
+    """本文に書かれただけの /assets/ パス（画像記法でないもの）はコピー対象にしない。"""
+    pub, cdir = sites
+    (cdir / "assets/img/column").mkdir(parents=True)
+    (cdir / "assets/img/column/secret.png").write_bytes(b"S")
+    art(cdir, "now", "2027-01-05", img=False, body="コードの話 /assets/img/column/secret.png とだけ書く\n")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    assert not (stage / "assets/img/column/secret.png").exists()
+
+
+@pytest.mark.parametrize("rel", ["/assets/css/site.css", "/assets/fonts/NotoSansJP.woff2", "/assets/img/og.png",
+                                 "/assets/img/badges/x.png", "/assets/img/column/../og.png", "/assets/img/column/a."])
+def test_non_allowlisted_or_odd_paths_refused(sites, rel):
+    pub, cdir = sites
+    f = cdir / rel.lstrip("/")
+    try:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"EVIL")
+    except OSError:
+        pass
+    art(cdir, "now", "2027-01-05", img=False, body=f"![x]({rel})\n")
+    stage = pub / ".stg"
+    stage.mkdir()
+    with pytest.raises(ValueError):
+        build.stage_assets(pub, stage, TODAY)
+    assert not any(stage.rglob("*.css")) and not (stage / "assets/img/og.png").exists()
+
+
+def test_public_asset_may_be_referenced_not_copied(sites):
+    pub, cdir = sites
+    (pub / "assets/img").mkdir(parents=True)
+    (pub / "assets/img/og.png").write_bytes(b"PUB")
+    art(cdir, "now", "2027-01-05", img=False, body="![x](/assets/img/og.png)\n")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    assert not (stage / "assets/img/og.png").exists()
+
+
+def test_env_dir_missing_raises(sites, monkeypatch, tmp_path):
+    pub, _ = sites
+    monkeypatch.setenv("LUBITA_CONTENT", str(tmp_path / "nonexistent"))
+    with pytest.raises(ValueError, match="LUBITA_CONTENT"):
+        content.content_root(pub)
+
+
+def test_require_content_fails_when_no_published(sites, monkeypatch):
+    pub, cdir = sites
+    art(cdir, "later", "2027-02-01")
+    monkeypatch.setenv("LUBITA_REQUIRE_CONTENT", "1")
+    with pytest.raises(ValueError, match="公開済みの記事が0件"):
+        run(pub)
+    monkeypatch.delenv("LUBITA_REQUIRE_CONTENT")
+    run(pub)   # 通常実行（開設前の空状態）は通る
+
+
+def test_require_content_ok_with_published(sites, monkeypatch):
+    pub, cdir = sites
+    art(cdir, "now", "2027-01-05")
+    monkeypatch.setenv("LUBITA_REQUIRE_CONTENT", "1")
+    run(pub)
+
+
+def test_sitemap_has_no_future_article(sites):
+    pub, cdir = sites
+    art(cdir, "now", "2027-01-05")
+    art(cdir, "later", "2027-02-01")
+
+    def gen():
+        pages = dict(pages_column.build(pub))
+        return pages
+
+    build.build_site(pub, generate=gen, validate=lambda r: None)
+    xml = (pub / "sitemap.xml").read_text(encoding="utf-8")
+    assert "/column/now/" in xml and "later" not in xml
+
+
+def test_unreferenced_public_images_warning():
+    import render
+    assert render.unreferenced(["assets/img/column/a.png", "assets/img/column/b.png", "assets/img/og.png"],
+                               {"/assets/img/column/a.png"}) == ["assets/img/column/b.png"]

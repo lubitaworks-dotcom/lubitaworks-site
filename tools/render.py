@@ -38,9 +38,14 @@ def _bold(escaped: str) -> str:
     return _BOLD.sub(r"<strong>\1</strong>", escaped)
 
 
+_COLLECT: list[str] | None = None   # render_body が通った画像URLの記録（article_images 用）
+
+
 def _img(root: Path, path_esc: str, alt_esc: str, extra: str = "") -> str:
     path = html.unescape(path_esc)
     resolve_in_root(root, path)
+    if _COLLECT is not None:
+        _COLLECT.append(path)
     return f'<img src="{path_esc}" alt="{alt_esc}" loading="lazy"{extra}>'
 
 
@@ -240,3 +245,29 @@ def render_body(article: Article, root: Path | None = None) -> str:
                 raise _where(n, "このkindではブロック記法は使えません")
         parts = _render_common(lines, root)
     return "\n".join(parts)
+
+
+def article_images(article: Article, root: Path | None = None) -> list[str]:
+    """記事が使う画像URL（frontmatter の image ＋ 本文のレンダラが検証して通した画像）だけを返す。本文の文字列は拾わない。"""
+    global _COLLECT
+    _COLLECT = []
+    try:
+        render_body(article, root)
+        found = list(_COLLECT)
+    finally:
+        _COLLECT = None
+    return ([article.image] if article.image else []) + found
+
+
+def published_images(root: Path, today=None) -> set[str]:
+    from content import load_articles
+    out: set[str] = set()
+    for a in load_articles(root, today):
+        out.update(article_images(a, root))
+    return out
+
+
+def unreferenced(tracked: list[str], used: set[str]) -> list[str]:
+    """公開側で追跡されている記事画像(assets/img/{column,cut,series}/)のうち、公開済み記事が参照しないもの。"""
+    return [p for p in tracked
+            if p.startswith(("assets/img/column/", "assets/img/cut/", "assets/img/series/")) and "/" + p not in used]

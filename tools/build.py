@@ -104,26 +104,46 @@ def _clean(path: Path):
 
 
 def stage_assets(root: Path, stage: Path, today=None):
-    """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/... へコピーする。
-    未来日の記事の画像はコピーしない（公開側に出さない）。原稿リポジトリが別の場所のときだけ動く。
-    使う画像が原稿側にも公開側にも無ければ ValueError（stage までなので既存の出力は残る）。"""
-    from content import ASSET_RE, content_root, load_articles
+    """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/img/... へコピーする。
+    対象はレンダラ・frontmatter が検証して通した画像URLだけ（本文の文字列は拾わない）。
+    コピーしてよいのは /assets/img/(column|cut|series)/ 配下だけ。css・fonts・og.png などの既存アセットを
+    原稿リポジトリから上書きしようとしたらエラー（公開側にあるものを参照するだけなら可）。未来日の記事の画像はコピーしない。
+    原稿ルート＝本リポジトリのときは何もしない。失敗は ValueError（stage までなので既存の出力は残る）。"""
+    from content import COPYABLE_IMAGE_RE, content_root, load_articles
+    from render import article_images
     croot = content_root(root)
     if croot.resolve() == root.resolve():
         return []
+    img_base = (stage / "assets" / "img").resolve()
     copied = []
     for a in load_articles(root, today):
-        for rel in sorted(set(ASSET_RE.findall((a.image or "") + "\n" + a.body))):
+        for rel in sorted(set(article_images(a, root))):
             src = croot / rel.lstrip("/")
+            if not COPYABLE_IMAGE_RE.fullmatch(rel):
+                if src.is_file():
+                    raise ValueError(f"{a.slug}: 原稿リポジトリから公開側へコピーできない場所の画像です（/assets/img/column|cut|series/ 配下のみ）: {rel}")
+                continue   # 公開側にある共通の素材を参照するだけ（resolve 済み）
             if not src.is_file():
                 if (root / rel.lstrip("/")).is_file():
-                    continue   # 公開側に既にある画像（サイト共通の素材）
+                    continue
                 raise ValueError(f"{a.slug}: 画像が見つかりません: {rel}")
-            dst = stage / rel.lstrip("/")
+            dst = (stage / rel.lstrip("/")).resolve()
+            if not dst.is_relative_to(img_base):
+                raise ValueError(f"{a.slug}: コピー先が想定の場所の外です: {rel}")
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
             copied.append(dst)
     return copied
+
+
+def require_published(root: Path, today=None):
+    """LUBITA_REQUIRE_CONTENT=1 のとき、公開済み記事が0件ならエラー（原稿リポジトリの取得失敗・空チェックアウトで
+    記事ページを空にして公開してしまうのを防ぐ）。開設前の空状態は、この変数を付けない通常実行で維持する。"""
+    if os.environ.get("LUBITA_REQUIRE_CONTENT") != "1":
+        return
+    from content import load_articles
+    if not load_articles(root, today):
+        raise ValueError("LUBITA_REQUIRE_CONTENT=1 ですが、公開済みの記事が0件です（原稿リポジトリが読めていない可能性があります）")
 
 
 def swap_in(stage: Path, root: Path):
@@ -200,17 +220,18 @@ def write_seo(written, root: Path = ROOT, base: Path | None = None):
     (base / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
 
 
-def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_future):
+def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_future, today=None):
     """検証・生成・sitemap を全部 stage に書いて成功してから、公開ルートへ入れ替える。
     途中で失敗したら例外のまま（既存の出力は残る）。"""
     validate(root)
+    require_published(root, today)
     pages = generate()
     stage = root / STAGE
     _clean(stage)
     stage.mkdir()
     try:
         written = stage_pages(pages, stage)
-        stage_assets(root, stage)
+        stage_assets(root, stage, today)
         write_seo(written, root, base=stage)
         swap_in(stage, root)
     finally:

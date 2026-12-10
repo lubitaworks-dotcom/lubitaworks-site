@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 .build_tmp/
 .build_old/
-content/
+/content/
