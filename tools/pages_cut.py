@@ -9,7 +9,7 @@ import re
 from html import escape as e
 from pathlib import Path
 
-from content import Article, load_articles, today_jst
+from content import Article, check_article, load_articles, today_jst
 from lib import breadcrumb, page
 from pages_column import _plain
 from render import render_body
@@ -26,14 +26,7 @@ def _where(a: Article) -> str:
 
 def _check(arts: list[Article]) -> None:
     for a in arts:
-        for k in a.meta:
-            if any(d in k.lower() for d in DENY_KEYS):
-                raise ValueError(f"{_where(a)}: 権利に関する項目 {k!r} は frontmatter に書けません（編集部の内部表にだけ書く）")
-        for key, label in REQUIRED:
-            if not a.meta.get(key, "").strip():
-                raise ValueError(f"{_where(a)}: 今日の1カットには {key}（{label}）が必要です")
-        if not re.fullmatch(r"\d{4}", a.meta["year"].strip()):
-            raise ValueError(f"{_where(a)}: year は西暦4桁の数字にしてください: {a.meta['year']!r}")
+        check_article(a)
 
 
 def _film(a: Article) -> str:

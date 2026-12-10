@@ -3,10 +3,15 @@ from __future__ import annotations
 
 import datetime
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
+SECTIONS = ("column", "series", "cut")
+SLUG_RE = re.compile(r"[a-z0-9-]+")
+# 権利に関するキーは、全section・全日付で frontmatter に書けない（編集部の内部表にだけ書く）
+DENY_KEYS = ("rights", "right", "copyright", "cleared", "clear", "license", "licence", "still_ok", "権利", "著作", "確認済")
 KNOWN = {"title", "date", "kind", "image", "summary", "episode", "tags", "app"}
 
 
@@ -43,7 +48,10 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
         key, sep, value = line.partition(":")
         if not sep:
             raise ValueError(f"frontmatterの行が読めません: {line!r}")
-        meta[key.strip()] = value.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":   # YAML風の引用符つきの書き方を許す
+            value = value[1:-1]
+        meta[key.strip()] = value
     return meta, "\n".join(lines[end + 1:])
 
 
@@ -56,6 +64,8 @@ def today_jst() -> datetime.date:
 
 def resolve_in_root(root: Path, rel: str) -> Path:
     """サイト内パス(/assets/..)をrootの下の実ファイルに解決する。外・不在はValueError。"""
+    if not rel.startswith("/assets/"):
+        raise ValueError(f"画像は /assets/ の下だけ指定できます: {rel}")
     base = Path(root).resolve()
     target = (base / rel.lstrip("/")).resolve()
     if not target.is_relative_to(base):
@@ -91,7 +101,19 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
             raise ValueError(f"{path}: {e}") from None
     parts = path.relative_to(content_dir).parts
     section = parts[0]
-    program = parts[1] if len(parts) > 2 else None
+    if len(parts) < 2 or section not in SECTIONS:
+        raise ValueError(f"{path}: content/ の直下は {'・'.join(SECTIONS)} のフォルダだけです（{'/'.join(parts)}）")
+    if section == "series":
+        if len(parts) != 3:
+            raise ValueError(f"{path}: 連載の記事は content/series/<企画>/<記事>.md の形に置いてください")
+    elif len(parts) != 2:
+        raise ValueError(f"{path}: {section} の記事は content/{section}/ の直下に置いてください（サブフォルダ不可）")
+    if not SLUG_RE.fullmatch(path.stem):
+        raise ValueError(f"{path}: ファイル名(slug)は半角の小文字英数字とハイフンだけにしてください: {path.stem!r}")
+    program = parts[1] if section == "series" else None
+    for k in meta:
+        if any(d in k.lower() for d in DENY_KEYS):
+            raise ValueError(f"{path}: 権利に関する項目 {k!r} は frontmatter に書けません（編集部の内部表にだけ書く）")
     tags = tuple(t.strip() for t in meta.get("tags", "").split(",") if t.strip())
     return Article(
         section=section, program=program, slug=path.stem, title=meta["title"],
@@ -102,11 +124,36 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
     )
 
 
+def check_duplicates(arts: list[Article]) -> None:
+    seen: dict[tuple, Article] = {}
+    for a in arts:
+        key = (a.section, a.program, a.slug)
+        if key in seen:
+            raise ValueError(f"同じURLの記事が2つあります: {'/'.join(str(k) for k in key if k)}")
+        seen[key] = a
+
+
+def check_article(a: Article, known_apps: set[str] | None = None) -> None:
+    """記事1本の内容検査（日付に関係なく全記事に効く）。1カットの必須項目、app の存在、脚本への app 指定。"""
+    where = f"content/{a.section}/{(a.program + '/') if a.program else ''}{a.slug}.md"
+    if a.section == "cut":
+        for key, label in (("film", "作品名"), ("year", "公開年"), ("director", "監督")):
+            if not a.meta.get(key, "").strip():
+                raise ValueError(f"{where}: 今日の1カットには {key}（{label}）が必要です")
+        if not re.fullmatch(r"\d{4}", a.meta["year"].strip()):
+            raise ValueError(f"{where}: year は西暦4桁の数字にしてください: {a.meta['year']!r}")
+    if a.kind == "script" and a.app:
+        raise ValueError(f"{where}: 脚本(script)には app を指定できません")
+    if a.app and known_apps is not None and a.app not in known_apps:
+        raise ValueError(f"{where}: app {a.app!r} が apps.json にありません")
+
+
 def load_articles(root: Path, today: datetime.date | None = None) -> list[Article]:
     root = Path(root)
     today = today or today_jst()
     content_dir = root / "content"
     arts = [_load_one(p, root, content_dir) for p in sorted(content_dir.rglob("*.md"))]
+    check_duplicates(arts)
     arts = [a for a in arts if a.date <= today]
     arts.sort(key=lambda a: a.slug)
     arts.sort(key=lambda a: a.date, reverse=True)

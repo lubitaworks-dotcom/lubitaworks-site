@@ -95,7 +95,7 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{SITE}{og_image}">
+<meta property="og:image" content="{SITE}{escape(og_image)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/img/favicon-64.png">

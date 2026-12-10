@@ -1,4 +1,5 @@
 import datetime
+import os
 import re
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 from content import Article
 from render import render_body
 
-SAMPLE = Path("C:/dev/lubitaworks_site/docs/superpowers/specs/sample-machikado-ep1.md")
+SAMPLE = Path(os.environ.get("LUBITA_SAMPLE_MD", "sample-machikado-ep1.md"))   # 無ければスキップ
 
 
 def art(body, kind="column"):

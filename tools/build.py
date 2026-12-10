@@ -51,21 +51,29 @@ def generate_pages():
     return pages
 
 
-def validate_future(root: Path = ROOT, today=None):
+def validate_future(root: Path = ROOT, today=None, apps=None):
     """未来日（date > today）の記事も、frontmatter・画像の存在・本文の書式を検証だけする（何も出力しない）。
     日付が来て初めてビルドが落ちるのを防ぐ。問題があれば ValueError。"""
-    from content import _load_one, today_jst
+    from content import _load_one, check_article, check_duplicates, today_jst
     from render import render_body
     today = today or today_jst()
     content_dir = root / "content"
-    errors = []
+    if apps is None:
+        apps = {x["slug"] for x in json.loads((TOOLS / "data" / "apps.json").read_text(encoding="utf-8"))}
+    errors, arts = [], []
     for p in sorted(content_dir.rglob("*.md")):
         try:
             a = _load_one(p, root, content_dir)
+            arts.append(a)
+            check_article(a, apps)
             if a.date > today:
                 render_body(a, root)
         except ValueError as e:
             errors.append(f"{p.relative_to(root).as_posix()}: {e}")
+    try:
+        check_duplicates(arts)
+    except ValueError as e:
+        errors.append(str(e))
     if errors:
         raise ValueError("記事の検証に失敗:\n" + "\n".join(errors))
 
@@ -165,7 +173,7 @@ def write_seo(written, root: Path = ROOT, base: Path | None = None):
     xml = ('<?xml version="1.0" encoding="UTF-8"?>' + nl
            + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + nl + rows + "</urlset>" + nl)
     (base / "sitemap.xml").write_text(xml, encoding="utf-8", newline=nl)
-    robots = f"User-agent: *{nl}Allow: /{nl}{nl}Sitemap: {SITE}/sitemap.xml{nl}"
+    robots = f"User-agent: *{nl}Allow: /{nl}" + "".join(f"Disallow: /{d}/{nl}" for d in ("content", "tools", "tests", "docs")) + f"{nl}Sitemap: {SITE}/sitemap.xml{nl}"
     (base / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
 
 

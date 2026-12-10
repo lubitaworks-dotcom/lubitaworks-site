@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /content/
+Disallow: /tools/
+Disallow: /tests/
+Disallow: /docs/
 
 Sitemap: https://lubitaworks.com/sitemap.xml
