@@ -132,3 +132,13 @@ def article_footer(a: Article, prev: Article | None = None) -> str:
     items.append(f'<button type="button" class="share-btn" data-url="{e(url)}" data-title="{e(a.title)}">共有する</button>')
     card = app_card(a.app) if a.app else ""
     return f'<aside class="afoot">{card}<div class="afoot-row">{"".join(items)}</div></aside>{SHARE_JS}'
+
+
+def todays_cut(articles: list[Article], today: datetime.date | None = None) -> Article | None:
+    """今日の1カット: 公開日が今日の cut があればそれ、無ければ直近の公開済み。1本も無ければ None。
+    権利の確認状況は扱わない（編集部の内部表にだけある）。"""
+    today = today or today_jst()
+    cuts = [a for a in articles if a.section == "cut" and a.date <= today]
+    if not cuts:
+        return None
+    return max(cuts, key=lambda a: (a.date, a.slug))
