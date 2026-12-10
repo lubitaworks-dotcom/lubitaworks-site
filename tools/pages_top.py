@@ -107,7 +107,8 @@ def _column(a: Article, cols: list[Article], root: Path, today) -> str:
             f'<time datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time></p>'
             f'<h2><a href="{e(home_href(a))}">{e(a.title)}</a></h2></header>'
             f'<div class="{cls}"><div class="col-body prose">{render_body(a, root)}'
-            f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>{fig}</div>'
+            f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>'
+            f'<p class="col-more"><a href="{e(home_href(a))}">続きを読む</a></p>{fig}</div>'
             f'{article_footer(a, prev=prev)}</article></section>')
 
 
