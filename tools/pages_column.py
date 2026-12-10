@@ -39,8 +39,8 @@ def _list(arts, today) -> str:
             parts.append(f'<h2 class="col-month">{y}年{m}月</h2><ul class="col-list">{"".join(lis)}</ul>')
         inner = "".join(parts)
     body = (f'<section class="blk"><div class="tag">COLUMN</div><h1 class="hh">コラム</h1>'
-            f'<p class="muted">るびるびたが、毎日ひとつ書いている小さな読みもの。</p>{inner}</section>')
-    return page(title="コラム", desc="るびるびたが毎日ひとつ書く、小さな読みもの。バックナンバーを月ごとに並べています。",
+            f'<p class="muted">るびるびたが、思いついたときに書いている小さな読みもの。</p>{inner}</section>')
+    return page(title="コラム", desc="るびるびたが思いついたときに書く、小さな読みもの。バックナンバーを月ごとに並べています。",
                 path="/column/", body=body, crumb=breadcrumb(("コラム", None)))
 
 

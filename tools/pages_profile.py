@@ -17,17 +17,17 @@ def build(programs_path: Path | None = None) -> dict[str, str]:
   <div class="tag">ABOUT</div>
   <h1 class="hh">るびるびたって？</h1>
   <p class="prof-lead">このサイトで、毎日の読みものを書いている人です。アプリやLINEスタンプをつくりながら、コラムや連載を、すこしずつ綴っています。</p>
-  <p>名前は、映画の“ルビッチ・タッチ”が好きで。ちょっとしたひと工夫で、ふっと笑顔になれるような読みものを、毎日ひとつ届けたいと思っています。</p>
+  <p>名前は、映画手法の”ルビッチタッチ”のように、ちょっとしたひと工夫で、ふっと笑顔になれるような読みものを、毎日ひとつ届けたいと思っています。</p>
 
   <h2 class="prof-h">お助け役のルビタ</h2>
   <div class="prof-rubita">
     <img class="rubi-pix" src="/assets/img/rubita_normal_20.png" alt="ロボのキャラクター「ルビタ」" width="100" height="100">
-    <p>ルビタは、このサイトのお助けキャラです。書き手のるびるびたとは別の存在で、サイトの案内や、自動で出るお知らせなどを手伝っています。</p>
+    <p>ルビタは、このサイトのお助けキャラです。サイトの案内や、自動で出るお知らせなどを手伝っています。</p>
   </div>
 
   <h2 class="prof-h">このサイトの読み方</h2>
   <ul class="prof-read">
-    <li><a href="/column/"><b>コラム</b><span>毎日ひとつ、るびるびたが書く小さな読みもの。</span></a></li>
+    <li><a href="/column/"><b>コラム</b><span>るびるびたが、思いついたときに書く小さな読みもの。</span></a></li>
     <li><a href="/cut/"><b>今日の1カット</b><span>映画のワンシーンを、ひとことと一枚の絵で。</span></a></li>
     {progs}
   </ul>
