@@ -54,6 +54,17 @@ def today_jst() -> datetime.date:
     return datetime.datetime.now(JST).date()
 
 
+def resolve_in_root(root: Path, rel: str) -> Path:
+    """サイト内パス(/assets/..)をrootの下の実ファイルに解決する。外・不在はValueError。"""
+    base = Path(root).resolve()
+    target = (base / rel.lstrip("/")).resolve()
+    if not target.is_relative_to(base):
+        raise ValueError(f"image がサイトのルート外を指しています: {rel}")
+    if not target.is_file():
+        raise ValueError(f"image が見つかりません: {rel}")
+    return target
+
+
 def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
     try:
         meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
@@ -74,12 +85,10 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
             raise ValueError(f"{path}: episode が整数ではありません: {meta['episode']!r}") from None
     image = meta.get("image") or None
     if image:
-        base = root.resolve()
-        target = (base / image.lstrip("/")).resolve()
-        if not target.is_relative_to(base):
-            raise ValueError(f"{path}: image がサイトのルート外を指しています: {image}")
-        if not target.is_file():
-            raise ValueError(f"{path}: image が見つかりません: {image}")
+        try:
+            resolve_in_root(root, image)
+        except ValueError as e:
+            raise ValueError(f"{path}: {e}") from None
     parts = path.relative_to(content_dir).parts
     section = parts[0]
     program = parts[1] if len(parts) > 2 else None

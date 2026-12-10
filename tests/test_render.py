@@ -1,0 +1,126 @@
+import datetime
+import re
+from pathlib import Path
+
+import pytest
+
+from content import Article
+from render import render_body
+
+SAMPLE = Path("C:/dev/lubitaworks_site/docs/superpowers/specs/sample-machikado-ep1.md")
+
+
+def art(body, kind="column"):
+    return Article(section="column", program=None, slug="x", title="t",
+                   date=datetime.date(2027, 1, 1), kind=kind, body=body)
+
+
+def squash(h):
+    return re.sub(r">\s+<", "><", h.strip())
+
+
+@pytest.fixture
+def root(tmp_path):
+    img = tmp_path / "assets" / "img"
+    img.mkdir(parents=True)
+    for n in ("a.png", "b.png", "c.png"):
+        (img / n).write_bytes(b"x")
+    return tmp_path
+
+
+def test_escape():
+    out = render_body(art("<script>alert(1)</script>"))
+    assert "<script>" not in out and "&lt;script&gt;" in out
+
+
+def test_paragraphs_and_heading():
+    assert squash(render_body(art("A\n\nB\n\n## C"))) == "<p>A</p><p>B</p><h2>C</h2>"
+
+
+def test_soft_break_bold_link():
+    out = render_body(art("a\nb **強** [x](https://e.com/?a=1&b=2) [y](/about/)"))
+    assert "<p>a<br>b <strong>強</strong>" in out
+    assert 'href="https://e.com/?a=1&amp;b=2" rel="noopener"' in out
+    assert '<a href="/about/">y</a>' in out
+
+
+@pytest.mark.parametrize("url", ["javascript:alert(1)", "//evil.com", "data:text/html,x"])
+def test_bad_link_raises(url):
+    with pytest.raises(ValueError):
+        render_body(art(f"[x]({url})"))
+
+
+def test_image_ok_and_missing(root):
+    out = render_body(art("![絵](/assets/img/a.png)"), root)
+    assert '<img src="/assets/img/a.png" alt="絵" loading="lazy">' in out
+    assert str(root) not in out
+
+
+def test_missing_image_raises(root):
+    with pytest.raises(ValueError, match="nope.png"):
+        render_body(art("![絵](/assets/img/nope.png)"), root)
+
+
+def test_image_escape_raises(root):
+    with pytest.raises(ValueError, match="etc"):
+        render_body(art("![絵](/../../etc/passwd)"), root)
+
+
+def test_script_lines():
+    body = "■ 喫茶店・三時\n（ベルが鳴る）\n永井「見ている暇があったら、豆を挽きなさい。」\n独り言です"
+    out = render_body(art(body, "script"))
+    assert '<p class="sc-slug">■ 喫茶店・三時</p>' in out
+    assert '<p class="sc-dir">（ベルが鳴る）</p>' in out
+    assert ('<p class="sc-line"><span class="sc-who">永井</span>'
+            '<span class="sc-say">「見ている暇があったら、豆を挽きなさい。」</span></p>') in out
+    assert "<p>独り言です</p>" in out
+
+
+@pytest.mark.skipif(not SAMPLE.exists(), reason="sample not available")
+def test_script_sample():
+    text = SAMPLE.read_text(encoding="utf-8")
+    out = render_body(art(text, "script"))
+    n = len([l for l in text.splitlines() if re.match(r"^[^\s_*#]+：", l)])
+    assert n > 10
+    assert out.count('class="sc-line"') == n
+    assert out.count('class="sc-slug"') == 3
+
+
+def test_report_blocks(root):
+    body = (":::photo-wide /assets/img/a.png | 全景\n\n"
+            ":::photo-tall /assets/img/b.png | 縦\n\n"
+            ":::gallery\n/assets/img/a.png | 一\n/assets/img/b.png | 二\n/assets/img/c.png | 三\n\n"
+            ":::video https://youtu.be/dQw4w9WgXcQ\n\n"
+            ":::video /assets/v/x.mp4\n\n"
+            ":::place\n場所: 駅前\n時間: 10時\n休み: 水\n撮影: 12/1\n\n"
+            "本文です")
+    out = render_body(art(body, "report"), root)
+    assert out.count("<figure") == 5
+    assert out.count("data-zoom") == 3
+    assert 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ' in out
+    assert '<iframe' in out and 'loading="lazy"' in out
+    assert '<video controls preload="none"' in out
+    assert '<dl class="place">' in out and "<dt>休み</dt><dd>水</dd>" in out
+    assert "<p>本文です</p>" in out
+
+
+def test_video_bad():
+    with pytest.raises(ValueError):
+        render_body(art(":::video https://www.youtube.com/watch?v=", "report"))
+    with pytest.raises(ValueError):
+        render_body(art(":::video javascript:x.mp4", "report"))
+
+
+def test_unknown_block_raises():
+    with pytest.raises(ValueError, match="1"):
+        render_body(art(":::unknown", "report"))
+
+
+def test_gallery_empty_raises():
+    with pytest.raises(ValueError, match="3"):
+        render_body(art("a\n\n:::gallery\n\nb", "report"))
+
+
+def test_unknown_kind_raises():
+    with pytest.raises(ValueError):
+        render_body(art("a", "nonsense"))
