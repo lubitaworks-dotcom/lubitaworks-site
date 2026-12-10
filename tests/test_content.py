@@ -84,3 +84,28 @@ def test_missing_required_and_bad_date(tmp_path):
     write(tmp_path, "column/x.md", "2027-13-99")
     with pytest.raises(ValueError):
         load_articles(tmp_path, D(2027, 2, 1))
+
+
+def test_image_outside_root_raises(tmp_path):
+    root = tmp_path / "site"
+    root.mkdir()
+    (tmp_path / "outside.png").write_bytes(b"x")
+    p = write(root, "column/a.md", "2027-01-01", extra="image: /../outside.png\n")
+    with pytest.raises(ValueError) as e:
+        load_articles(root, D(2027, 2, 1))
+    assert str(p) in str(e.value)
+
+
+def test_image_drive_path_raises(tmp_path):
+    p = write(tmp_path, "column/a.md", "2027-01-01", extra="image: C:/Windows/win.ini\n")
+    with pytest.raises(ValueError) as e:
+        load_articles(tmp_path, D(2027, 2, 1))
+    assert str(p) in str(e.value)
+
+
+def test_image_normal_ok(tmp_path):
+    img = tmp_path / "assets/img/x.png"
+    img.parent.mkdir(parents=True)
+    img.write_bytes(b"x")
+    write(tmp_path, "column/a.md", "2027-01-01", extra="image: /assets/img/x.png\n")
+    assert load_articles(tmp_path, D(2027, 2, 1))[0].image == "/assets/img/x.png"

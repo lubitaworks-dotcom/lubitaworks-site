@@ -73,8 +73,13 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
         except ValueError:
             raise ValueError(f"{path}: episode が整数ではありません: {meta['episode']!r}") from None
     image = meta.get("image") or None
-    if image and not (root / image.lstrip("/")).is_file():
-        raise ValueError(f"{path}: image が見つかりません: {image}")
+    if image:
+        base = root.resolve()
+        target = (base / image.lstrip("/")).resolve()
+        if not target.is_relative_to(base):
+            raise ValueError(f"{path}: image がサイトのルート外を指しています: {image}")
+        if not target.is_file():
+            raise ValueError(f"{path}: image が見つかりません: {image}")
     parts = path.relative_to(content_dir).parts
     section = parts[0]
     program = parts[1] if len(parts) > 2 else None
