@@ -54,10 +54,10 @@ def generate_pages():
 def validate_future(root: Path = ROOT, today=None, apps=None):
     """未来日（date > today）の記事も、frontmatter・画像の存在・本文の書式を検証だけする（何も出力しない）。
     日付が来て初めてビルドが落ちるのを防ぐ。問題があれば ValueError。"""
-    from content import _load_one, check_article, check_duplicates, today_jst
+    from content import _load_one, check_article, check_duplicates, content_root, today_jst
     from render import render_body
     today = today or today_jst()
-    content_dir = root / "content"
+    content_dir = content_root(root) / "content"
     if apps is None:
         apps = {x["slug"] for x in json.loads((TOOLS / "data" / "apps.json").read_text(encoding="utf-8"))}
     errors, arts = [], []
@@ -101,6 +101,29 @@ def _clean(path: Path):
         pass
     except OSError as e:
         raise RuntimeError(f"前回の作業フォルダ {path.name} を消せません（開いているファイルを閉じてから消してください）: {e}") from e
+
+
+def stage_assets(root: Path, stage: Path, today=None):
+    """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/... へコピーする。
+    未来日の記事の画像はコピーしない（公開側に出さない）。原稿リポジトリが別の場所のときだけ動く。
+    使う画像が原稿側にも公開側にも無ければ ValueError（stage までなので既存の出力は残る）。"""
+    from content import ASSET_RE, content_root, load_articles
+    croot = content_root(root)
+    if croot.resolve() == root.resolve():
+        return []
+    copied = []
+    for a in load_articles(root, today):
+        for rel in sorted(set(ASSET_RE.findall((a.image or "") + "\n" + a.body))):
+            src = croot / rel.lstrip("/")
+            if not src.is_file():
+                if (root / rel.lstrip("/")).is_file():
+                    continue   # 公開側に既にある画像（サイト共通の素材）
+                raise ValueError(f"{a.slug}: 画像が見つかりません: {rel}")
+            dst = stage / rel.lstrip("/")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            copied.append(dst)
+    return copied
 
 
 def swap_in(stage: Path, root: Path):
@@ -187,6 +210,7 @@ def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_fut
     stage.mkdir()
     try:
         written = stage_pages(pages, stage)
+        stage_assets(root, stage)
         write_seo(written, root, base=stage)
         swap_in(stage, root)
     finally:
@@ -196,11 +220,11 @@ def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_fut
 
 def _published_md(root: Path):
     """content/ の md のうち、公開済み（date <= today）のものだけ。未来日の記事の文字はフォントに入れない。"""
-    from content import parse_frontmatter, today_jst
+    from content import content_root, parse_frontmatter, today_jst
     import datetime
     today = today_jst()
     out = []
-    for p in sorted((root / "content").rglob("*.md")):
+    for p in sorted((content_root(root) / "content").rglob("*.md")):
         try:
             meta, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
             if datetime.date.fromisoformat(meta["date"]) > today:

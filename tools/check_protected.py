@@ -2,9 +2,11 @@
 - app-ads.txt、CNAME、.nojekyll は「最後のコミットから1バイトも変わっていない」こと
 - /privacy/{アプリ名}/ ×6 は存在し、本文が tools/data/privacy/{アプリ名}.html（原稿）と一致していること（URLと本文を守る）
 - robots.txt と新ページ（/company/ /works/ /rubirubita/ /column/ /series/）は存在すること
-- 404.html は存在すること（見た目の作り直しは可）
+- 404.html は存在すること
+- 環境変数 LUBITA_PRELAUNCH=1 のときだけ、content/ と assets/img/{column,cut,series}/ が git で追跡されていないこと（本番前チェック）（見た目の作り直しは可）
 - tools/data/legacy_urls.txt の全URLに対応するファイルが存在すること
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -35,6 +37,14 @@ for url in legacy:
 cname = (ROOT / "CNAME").read_bytes()
 if cname != b"lubitaworks.com":
     ng.append(f"CNAME が想定と違う: {cname!r}")
+
+# 本番前チェック（LUBITA_PRELAUNCH=1 のとき）: 原稿・記事画像が公開リポジトリに追跡されていないこと。
+# サンプルを確認用に置いている間は通常の実行では検査しない。
+if os.environ.get("LUBITA_PRELAUNCH") == "1":
+    sys.path.insert(0, str(ROOT / "tools"))
+    from content import tracked_manuscripts
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+    ng += [f"原稿・記事画像が公開リポジトリに入っている（lubita-content にだけ置く）: {p}" for p in tracked_manuscripts(tracked)]
 
 if ng:
     print("NG\n" + "\n".join(ng))

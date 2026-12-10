@@ -7,6 +7,13 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_CONTENT_REPO = Path("C:/dev/lubita-content")
+ASSET_RE = re.compile(r"/assets/[A-Za-z0-9_./-]+")
+# 原稿は非公開リポジトリ(lubita-content)にだけ置く。公開側に追跡されていたら本番前に止める対象。
+# 記事画像は公開済みのものだけが自動でコピーされ公開側に入るので、画像は「サンプル画像」だけを対象にする
+MANUSCRIPT_PREFIXES = ("content/", "assets/img/column/sample.", "assets/img/cut/sample.", "assets/img/series/sample.")
+
 JST = datetime.timezone(datetime.timedelta(hours=9))
 SECTIONS = ("column", "series", "cut")
 SLUG_RE = re.compile(r"[a-z0-9-]+")
@@ -62,17 +69,36 @@ def today_jst() -> datetime.date:
     return datetime.datetime.now(JST).date()
 
 
+def content_root(root: Path) -> Path:
+    """原稿(content/・記事画像)を読む場所。本リポジトリ(REPO_ROOT)のときだけ、環境変数 LUBITA_CONTENT、
+    無ければ C:/dev/lubita-content（あれば）、さらに無ければ本リポジトリ直下。それ以外のroot（テスト用の一時フォルダ等）はそのまま。"""
+    root = Path(root)
+    if root.resolve() != REPO_ROOT.resolve():
+        return root
+    env = os.environ.get("LUBITA_CONTENT")
+    if env:
+        return Path(env)
+    return DEFAULT_CONTENT_REPO if DEFAULT_CONTENT_REPO.is_dir() else root
+
+
+def tracked_manuscripts(paths) -> list[str]:
+    """git で追跡されているパスのうち、原稿・記事画像（公開リポジトリに置いてはいけないもの）。"""
+    return [p for p in paths if p.startswith(MANUSCRIPT_PREFIXES)]
+
+
 def resolve_in_root(root: Path, rel: str) -> Path:
     """サイト内パス(/assets/..)をrootの下の実ファイルに解決する。外・不在はValueError。"""
     if not rel.startswith("/assets/"):
         raise ValueError(f"画像は /assets/ の下だけ指定できます: {rel}")
-    base = Path(root).resolve()
-    target = (base / rel.lstrip("/")).resolve()
-    if not target.is_relative_to(base):
-        raise ValueError(f"image がサイトのルート外を指しています: {rel}")
-    if not target.is_file():
-        raise ValueError(f"image が見つかりません: {rel}")
-    return target
+    croot = content_root(root)
+    for r in dict.fromkeys([croot, Path(root)]):   # 原稿側 → 公開側の順に探す
+        base = r.resolve()
+        target = (base / rel.lstrip("/")).resolve()
+        if not target.is_relative_to(base):
+            raise ValueError(f"image がサイトのルート外を指しています: {rel}")
+        if target.is_file():
+            return target
+    raise ValueError(f"image が見つかりません: {rel}")
 
 
 def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
@@ -151,7 +177,7 @@ def check_article(a: Article, known_apps: set[str] | None = None) -> None:
 def load_articles(root: Path, today: datetime.date | None = None) -> list[Article]:
     root = Path(root)
     today = today or today_jst()
-    content_dir = root / "content"
+    content_dir = content_root(root) / "content"
     arts = [_load_one(p, root, content_dir) for p in sorted(content_dir.rglob("*.md"))]
     check_duplicates(arts)
     arts = [a for a in arts if a.date <= today]
@@ -173,7 +199,7 @@ def load_upcoming(root: Path, today: datetime.date | None = None) -> list[Upcomi
     """連載(content/series/)の未来日付の話を、公開予定日の情報だけにして返す（検証は load_articles と同じ）。"""
     root = Path(root)
     today = today or today_jst()
-    content_dir = root / "content"
+    content_dir = content_root(root) / "content"
     out = []
     for p in sorted(content_dir.rglob("*.md")):
         a = _load_one(p, root, content_dir)
