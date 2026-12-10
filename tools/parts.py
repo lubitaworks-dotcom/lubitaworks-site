@@ -24,7 +24,7 @@ def app_rows(apps):
         rows.append(
             f'    <a class="row dot" href="/apps/{a["slug"]}/"><span class="no">{i:02d}</span>'
             f'<img class="ic" src="/assets/img/icons/{a["slug"]}.png" alt="" width="48" height="48" loading="lazy">'
-            f'<span class="txt" style="font-family:\'Zen Kaku Gothic New\',sans-serif"><b>{e(a["name"])}</b><small>{e(a["tagline"])}</small></span>'
+            f'<span class="txt"><b>{e(a["name"])}</b><small>{e(a["tagline"])}</small></span>'
             f'<span class="pf">{platforms(a)}</span><span class="go">&gt; open</span></a>')
     return "\n".join(rows)
 

@@ -28,7 +28,7 @@ def _support():
   <div class="support">
     <div class="muted" style="font-size:14px">テレビ番組・企業SNS動画などの映像制作のご依頼・ご相談も、同じメールアドレスで受け付けています。内容と、ご希望の時期をお書きください。<a href="/about/#work">事業内容はこちら</a></div>
   </div>
-  <h2 class="hh" style="margin-top:12px">プライバシーポリシー</h2>
+  <h2 class="hh" id="privacy" style="margin-top:12px">プライバシーポリシー</h2>
   <div class="support">
     <div style="display:flex;flex-wrap:wrap;gap:8px 28px;font-weight:700;font-size:15px">
 {policies}

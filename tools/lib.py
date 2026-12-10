@@ -47,12 +47,41 @@ FOOTER_TEXT = {
 SUPPORT_PATH = {"ja": "/support/", "en": "/en/support/", "zh-Hant": "/zh-hant/support/", "ko": "/ko/support/"}
 
 
+TAGLINE = "毎日ひとつ、うれしい発見。"
+MENU = [("コラム", "/column/", ""), ("連載", "/series/", ""), ("つくったもの", "/works/", " am"), ("るびるびた", "/rubirubita/", "")]
+LANG_LINKS = [("English", "/en/support/"), ("한국어", "/ko/support/"), ("繁體中文", "/zh-hant/support/")]
+
+
+def _header(lang, f):
+    brand = ('<a class="logo" href="/" aria-label="LUBITA WORKS">'
+             '<img src="/assets/img/logo-rubita.png" srcset="/assets/img/logo-rubita.png 1x, /assets/img/logo-rubita@2x.png 2x" '
+             'width="48" height="60" alt="" aria-hidden="true"><span class="logo-t">LUBITA WORKS</span></a>')
+    if lang != "ja":  # 多言語ページ: ロゴだけ（日本語のメニュー・ひとことは出さない）
+        return f'<header class="site"><div class="brand">{brand}</div></header>'
+    items = "".join(f'<a class="m{cls}" href="{href}">{label}</a>' for label, href, cls in MENU)
+    return (f'<header class="site"><div class="brand">{brand}<span class="tagline">{TAGLINE}</span></div>'
+            f'<nav class="site" aria-label="{f["nav"]}">{items}</nav></header>')
+
+
+def _footer(lang, f):
+    if lang == "ja":
+        links = (f'<a href="/company/">運営について</a><a href="mailto:{MAIL}">お問い合わせ</a>'
+                 '<a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a>'
+                 '<a href="/support/">アプリのサポート</a>')
+        langs = "".join(f'<a href="{h}" hreflang="{h.strip("/").split("/")[0]}">{n}</a>' for n, h in LANG_LINKS)
+        return (f'<footer class="site"><div class="fl">{links}</div><div class="fl fl-lang">{langs}</div>'
+                f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
+    tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""
+    return (f'<footer class="site"><div class="fl"><a href="/about/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</div>'
+            f'<div class="fl">{f["contact"]}<a href="mailto:{MAIL}">{MAIL}</a></div>'
+            f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
+
+
 def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png", lang="ja"):
     """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。
     lang は ja（既定）・en・zh-Hant・ko。日本語以外はフッターの文言とサポートのリンク先が変わる。"""
     full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
     f = FOOTER_TEXT[lang]
-    tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -75,21 +104,11 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 <body>
 <div class="wrap">
 
-<header class="site">
-  <a class="logo" href="/">LUBITA WORKS<span class="cur" aria-hidden="true">_</span></a>
-  <nav class="site" aria-label="{f["nav"]}">
-    <a href="/#apps">/apps</a><a href="/zukan/">/zukan</a><a href="/stickers/">/stickers</a><a href="/#news">/news</a><a href="{X_URL}">/x</a>
-  </nav>
-</header>
+{_header(lang, f)}
 {crumb}
 {body}
 
-<img class="motif" src="/assets/img/sakurajima_motif_teal.png" alt="" aria-hidden="true">
-<footer class="site">
-  <span>© {_years()} LUBITA WORKS</span>
-  <span class="fl"><a href="/about/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</span>
-  <span>{f["contact"]}<a href="mailto:{MAIL}">{MAIL}</a></span>
-</footer>
+{_footer(lang, f)}
 <p class="legal">{f["legal"]}</p>
 
 </div>

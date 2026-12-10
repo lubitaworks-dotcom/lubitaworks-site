@@ -58,7 +58,7 @@ def build():
 {analytics}
     <h3>使用しているフォント</h3>
     <ul>
-      <li>Archivo Black、DotGothic16、Zen Kaku Gothic New（いずれも SIL Open Font License 1.1）。ライセンス文は <a href="/assets/fonts/OFL.txt">OFL.txt</a> をご覧ください。</li>
+      <li>Archivo Black、Noto Sans JP、Noto Sans（いずれも SIL Open Font License 1.1）。ライセンス文は <a href="/assets/fonts/OFL.txt">OFL.txt</a> をご覧ください。</li>
     </ul>
 
     <h3>商標</h3>

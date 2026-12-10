@@ -20,18 +20,20 @@ sys.path.insert(0, str(TOOLS))
 # フォント原本（OFL。リポジトリには入れず、無ければ取得する）
 FONT_SRC = Path(os.environ.get("LUBITA_FONT_SRC", r"C:\dev\fonts_src"))
 GF = "https://raw.githubusercontent.com/google/fonts/main/ofl"
-FONTS = {  # 出力名: (原本ファイル, 取得URL)
-    "ArchivoBlack": ("ArchivoBlack-Regular.ttf", f"{GF}/archivoblack/ArchivoBlack-Regular.ttf"),
+FONTS = {  # 出力名: (原本ファイル, 取得URL[, 使う文字を限る場合の文字])
+    # ロゴ専用: ASCIIだけ（ロゴの英字しか使わない）
+    "ArchivoBlack": ("ArchivoBlack-Regular.ttf", f"{GF}/archivoblack/ArchivoBlack-Regular.ttf", "".join(chr(c) for c in range(0x20, 0x7F))),
+    # 本文: 可変フォント（wght軸を残す）。日本語はNoto Sans JP、英数字はNoto Sans
+    "NotoSansJP": ("NotoSansJP[wght].ttf", f"{GF}/notosansjp/NotoSansJP%5Bwght%5D.ttf"),
+    "NotoSans": ("NotoSans[wdth,wght].ttf", f"{GF}/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf", "".join(chr(c) for c in range(0x20, 0x7F)) + "–—‘’“”…·•©®™×→←↑↓"),
+    # CSSでは読み込まない。make_og_*.py（OGP画像の生成）が使う
     "DotGothic16": ("DotGothic16-Regular.ttf", f"{GF}/dotgothic16/DotGothic16-Regular.ttf"),
-    "ZenKakuGothicNew-500": ("ZenKakuGothicNew-Medium.ttf", f"{GF}/zenkakugothicnew/ZenKakuGothicNew-Medium.ttf"),
-    "ZenKakuGothicNew-700": ("ZenKakuGothicNew-Bold.ttf", f"{GF}/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf"),
-    "ZenKakuGothicNew-900": ("ZenKakuGothicNew-Black.ttf", f"{GF}/zenkakugothicnew/ZenKakuGothicNew-Black.ttf"),
 }
 # 常に含める文字: ASCII・ひらがな・カタカナ・全角記号。新しい文字は build のたびに自動で追加される
 BASE_RANGES = [(0x20, 0x7E), (0x3000, 0x303F), (0x3041, 0x3096), (0x30A0, 0x30FF), (0xFF01, 0xFF5E), (0x2190, 0x2193), (0x25A0, 0x25CF), (0x2605, 0x2606)]
 # 公開物の走査から外すもの
 GENERATED_DIRS = ["go", "apps", "zukan", "stickers", "en", "zh-hant", "ko"]  # build が全部作り直すディレクトリ（手で置かない）
-SKIP_DIRS = {".git", "tools", "assets"}
+SKIP_DIRS = {".git", ".superpowers", "tools", "assets", "tests", "content", "node_modules"}
 INTL_DIRS = {"en", "zh-hant", "ko"}  # 日本語以外のページ（pages_intl.py）
 
 
@@ -65,20 +67,23 @@ def write_seo(written):
     (ROOT / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
 
 
-def collect_chars():
+def collect_chars(root: Path = ROOT):
+    """フォントに入れる文字を集める。ASCII等の基本文字＋公開HTML・CSS・tools/data/*.json・content/**/*.md の全文字。"""
     chars = set()
     for lo, hi in BASE_RANGES:
         chars.update(chr(c) for c in range(lo, hi + 1))
-    sources = [ROOT / "assets/css/site.css"]
-    for p in ROOT.rglob("*.html"):
-        rel = p.relative_to(ROOT).parts
+    sources = [root / "assets/css/site.css"]
+    for p in root.rglob("*.html"):
+        rel = p.relative_to(root).parts
         # 多言語ページ（/en/・/zh-hant/・/ko/）は端末の書体で表示するので、和文フォントの文字集めに入れない
         # （繁体字の漢字まで入ると、日本語ページのフォントが約22KB重くなる）
         if not set(rel[:-1]) & SKIP_DIRS and rel[0] not in INTL_DIRS:
             sources.append(p)
-    sources += list((TOOLS / "data").glob("*.json"))
+    sources += list((root / "tools" / "data").glob("*.json"))
+    sources += list((root / "content").rglob("*.md"))
     for p in sources:
-        chars.update(p.read_text(encoding="utf-8"))
+        if p.is_file():
+            chars.update(p.read_text(encoding="utf-8"))
     chars.discard("\n")
     return "".join(sorted(chars))
 
@@ -89,7 +94,7 @@ def subset_fonts():
     out_dir = ROOT / "assets/fonts"
     out_dir.mkdir(parents=True, exist_ok=True)
     FONT_SRC.mkdir(parents=True, exist_ok=True)
-    for name, (src_name, url) in FONTS.items():
+    for name, (src_name, url, *only) in FONTS.items():
         src = FONT_SRC / src_name
         if not src.exists():
             print(f"download {src_name}")
@@ -100,7 +105,7 @@ def subset_fonts():
         opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]  # ライセンス表記を残す
         font = subset.load_font(str(src), opts)
         sub = subset.Subsetter(opts)
-        sub.populate(text=text)
+        sub.populate(text=only[0] if only else text)
         sub.subset(font)
         dst = out_dir / f"{name}.woff2"
         subset.save_font(font, str(dst), opts)
