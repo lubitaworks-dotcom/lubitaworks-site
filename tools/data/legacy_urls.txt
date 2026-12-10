@@ -9,6 +9,7 @@
 /apps/plants-biyori/
 /apps/zettai-lock/
 /en/privacy/zettai-lock/
+/robots.txt
 /en/support/
 /go/gensyu-log/android/
 /go/gensyu-log/ios/

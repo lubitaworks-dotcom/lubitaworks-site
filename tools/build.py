@@ -37,34 +37,74 @@ SKIP_DIRS = {".git", ".superpowers", "tools", "assets", "tests", "content", "nod
 INTL_DIRS = {"en", "zh-hant", "ko"}  # 日本語以外のページ（pages_intl.py）
 
 
-def write_pages():
-    """tools/pages_*.py の build() が {公開パス: HTML} を返す。公開パスは '/apps/x/' か '/404.html' の形。"""
-    written = []
-    for d in GENERATED_DIRS:  # 前回の生成物を消す（階層が減る・名前が変わったときに古いHTMLを残さない）
-        shutil.rmtree(ROOT / d, ignore_errors=True)
+def generate_pages():
+    """tools/pages_*.py の build() が返す {公開パス: HTML} を、メモリ上で全部集める。ここでは何も書かない。
+    公開パスは '/apps/x/' か '/404.html' の形。どれか1つでも失敗したら例外で止まり、既存の出力は触らない。"""
+    pages = {}
     for mod_path in sorted(TOOLS.glob("pages_*.py")):
         mod = importlib.import_module(mod_path.stem)
-        for url_path, html in mod.build().items():
-            out = ROOT / (url_path.lstrip("/") + ("index.html" if url_path.endswith("/") else ""))
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(html, encoding="utf-8", newline="\n")
-            written.append(out)
+        try:
+            built = mod.build()
+        except Exception as e:
+            raise RuntimeError(f"{mod_path.name} のビルドに失敗: {e}") from e
+        pages.update(built)
+    return pages
+
+
+def validate_future(root: Path = ROOT, today=None):
+    """未来日（date > today）の記事も、frontmatter・画像の存在・本文の書式を検証だけする（何も出力しない）。
+    日付が来て初めてビルドが落ちるのを防ぐ。問題があれば ValueError。"""
+    from content import _load_one, today_jst
+    from render import render_body
+    today = today or today_jst()
+    content_dir = root / "content"
+    errors = []
+    for p in sorted(content_dir.rglob("*.md")):
+        try:
+            a = _load_one(p, root, content_dir)
+            if a.date > today:
+                render_body(a, root)
+        except ValueError as e:
+            errors.append(f"{p.relative_to(root).as_posix()}: {e}")
+    if errors:
+        raise ValueError("記事の検証に失敗:\n" + "\n".join(errors))
+
+
+def write_pages(pages, root: Path = ROOT):
+    """生成が全部成功した後でだけ呼ぶ。前回の生成物を消してから書き出す（階層が減る・名前が変わったときに古いHTMLを残さない）。"""
+    written = []
+    for d in GENERATED_DIRS:
+        shutil.rmtree(root / d, ignore_errors=True)
+    for url_path, html in pages.items():
+        out = root / (url_path.lstrip("/") + ("index.html" if url_path.endswith("/") else ""))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8", newline="\n")
+        written.append(out)
     return written
 
 
-def write_seo(written):
+def write_seo(written, root: Path = ROOT):
     """sitemap.xml と robots.txt。404 は載せない。privacy は既存ページなので、あるものだけ載せる。"""
     from lib import SITE
-    urls = ["/" if p == ROOT / "index.html" else "/" + p.parent.relative_to(ROOT).as_posix() + "/"
-            for p in written if p.name == "index.html" and p.relative_to(ROOT).parts[0] not in ("x", "go", "about")]  # /x/・/go/ は計測用の転送ページ、/about/ は /company/ への転送ページ
-    urls += ["/privacy/" + d.name + "/" for d in sorted((ROOT / "privacy").glob("*/")) if (d / "index.html").exists()]
+    urls = ["/" if p == root / "index.html" else "/" + p.parent.relative_to(root).as_posix() + "/"
+            for p in written if p.name == "index.html" and p.relative_to(root).parts[0] not in ("x", "go", "about")]  # /x/・/go/ は計測用の転送ページ、/about/ は /company/ への転送ページ
+    urls += ["/privacy/" + d.name + "/" for d in sorted((root / "privacy").glob("*/")) if (d / "index.html").exists()]
     nl = chr(10)
     rows = "".join(f"  <url><loc>{SITE}{u}</loc></url>{nl}" for u in sorted(set(urls)))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>' + nl
            + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + nl + rows + "</urlset>" + nl)
-    (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8", newline=nl)
+    (root / "sitemap.xml").write_text(xml, encoding="utf-8", newline=nl)
     robots = f"User-agent: *{nl}Allow: /{nl}{nl}Sitemap: {SITE}/sitemap.xml{nl}"
-    (ROOT / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
+    (root / "robots.txt").write_text(robots, encoding="utf-8", newline=nl)
+
+
+def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_future):
+    """検証と生成を先に全部終えてから、出力を入れ替える。失敗したら例外のまま（既存の出力は残る）。"""
+    validate(root)
+    pages = generate()
+    written = write_pages(pages, root)
+    write_seo(written, root)
+    return written
 
 
 def collect_chars(root: Path = ROOT):
@@ -113,8 +153,11 @@ def subset_fonts():
 
 
 def main():
-    pages = write_pages()
-    write_seo(pages)
+    try:
+        pages = build_site()
+    except Exception as e:
+        print(f"ビルド失敗（既存の出力はそのまま）: {e}", file=sys.stderr)
+        sys.exit(1)
     print(f"{len(pages)} pages")
     subset_fonts()
 
