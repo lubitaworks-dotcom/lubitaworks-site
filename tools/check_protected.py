@@ -1,6 +1,6 @@
 """守るもの（既存URL・設定ファイル）が壊れていないか確認する。使い方: python tools/check_protected.py
 - app-ads.txt、CNAME、.nojekyll は「最後のコミットから1バイトも変わっていない」こと
-- /privacy/{アプリ名}/ ×6 は存在し、本文が tools/data/privacy/{アプリ名}.html（原稿）と一致していること（URLと本文を守る）
+- /privacy/{アプリ名}/ ×7 は存在し、本文が tools/data/privacy/{アプリ名}.html（原稿）と一致していること（URLと本文を守る）
 - robots.txt と新ページ（/company/ /works/ /rubirubita/ /column/ /series/）は存在すること
 - 404.html は存在すること
 - 環境変数 LUBITA_PRELAUNCH=1 のときだけ、content/ と assets/img/{column,cut,series}/ が git で追跡されていないこと（本番前チェック）（見た目の作り直しは可）
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APPS = ["gensyu-log", "plants-biyori", "oyatsu-log", "medaka-biyori", "hakko-biyori", "zettai-lock"]
+APPS = ["gensyu-log", "plants-biyori", "oyatsu-log", "medaka-biyori", "hakko-biyori", "zettai-lock", "nidone-lock"]
 IMMUTABLE = ["app-ads.txt", "CNAME", ".nojekyll"]
 PRIVACY = [f"privacy/{a}/index.html" for a in APPS]
 NEW_PAGES = [f"{d}/index.html" for d in ("company", "works", "rubirubita", "column", "series")]

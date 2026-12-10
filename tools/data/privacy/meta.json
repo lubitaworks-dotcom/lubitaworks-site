@@ -22,5 +22,9 @@
   "zettai-lock": {
     "title": "絶対ロック プライバシーポリシー",
     "desc": "「絶対ロック」のプライバシーポリシー（LUBITA WORKS）"
+  },
+  "nidone-lock": {
+    "title": "二度寝ロック プライバシーポリシー",
+    "desc": "「二度寝ロック」のプライバシーポリシー（LUBITA WORKS）"
   }
 }
