@@ -69,7 +69,7 @@ def _detail(a, arts, root: Path) -> str:
     desc = a.summary or _plain(a.body)
     return page(title=f"{a.title}｜コラム", desc=desc, path=home_href(a), body=body,
                 crumb=breadcrumb(("コラム", "/column/"), (a.title, None)),
-                og_image=a.image or "/assets/img/og.png")
+                og_image=a.image or "/assets/img/og-site.jpg")
 
 
 def build(root: Path = ROOT) -> dict[str, str]:

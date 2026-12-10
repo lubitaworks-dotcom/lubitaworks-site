@@ -74,7 +74,7 @@ def _detail(a: Article, arts: list[Article], root: Path) -> str:
             f'<nav class="colnav" aria-label="前後の1カット">{nav}</nav>{article_footer(a, prev=prev)}</article>')
     return page(title=f"{a.title}｜今日の1カット", desc=a.summary or _plain(a.body), path=home_href(a), body=body,
                 crumb=breadcrumb(("今日の1カット", "/cut/"), (a.title, None)),
-                og_image=a.image or "/assets/img/og.png")
+                og_image=a.image or "/assets/img/og-site.jpg")
 
 
 def build(root: Path = ROOT) -> dict[str, str]:
