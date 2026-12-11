@@ -187,3 +187,15 @@ def todays_cut(articles: list[Article], today: datetime.date | None = None) -> A
     if not cuts:
         return None
     return max(cuts, key=lambda a: (a.date, a.slug))
+
+
+def app_tile(a: dict, size: int = 44) -> str:
+    """アプリ1枚のタイル（アイコン・名前・一言・黒い App Store / Google Play ボタン）。トップと /works/ で共通。ストアへは計測つきの /go/<slug>/ の仕組み。"""
+    s = e(a["slug"])
+    btns = f'<a href="/go/{s}/ios/">App Store</a>'
+    if a.get("play_pkg"):
+        btns += f'<a href="/go/{s}/android/">Google Play</a>'
+    return (f'<div class="top-app"><a class="top-app-ic" href="/apps/{s}/">'
+            f'<img src="/assets/img/icons/{s}.png" alt="" width="{size}" height="{size}" loading="lazy"></a>'
+            f'<a class="top-app-nm" href="/apps/{s}/">{e(a["name"])}</a><span class="top-app-tg">{e(a["tagline"])}</span>'
+            f'<div class="top-app-btn">{btns}</div></div>')

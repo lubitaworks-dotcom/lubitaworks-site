@@ -10,7 +10,7 @@ import parts
 from content import load_articles
 from lib import breadcrumb, page
 from pages_apps import _ver
-from site_parts import DATA, app_card, apply_order, home_href, load_works_order
+from site_parts import DATA, app_tile, apply_order, home_href, load_works_order
 
 ROOT = Path(__file__).resolve().parent.parent
 STORY_PROGRAM = "hitori-satsueijo"
@@ -78,7 +78,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     jp = apply_order(parts.jp_stickers(parts.newest_first(x for x in stickers if x.get("visible"))), order["stickers"])
 
     feature = "".join(_feature(root, apps, s, n, t) for s, n, t in FEATURE)
-    app_cards = "".join(f"<li>{app_card(a['slug'], apps)}</li>" for a in others)
+    app_cards = "".join(f"<li>{app_tile(a, 64)}</li>" for a in others)
     body = f"""<section class="works-feature" aria-labelledby="wf-h">
   <div class="tag">FEATURED</div>
   <h2 class="hh" id="wf-h">注目のアプリ</h2>

@@ -13,7 +13,7 @@ from lib import SITE, TAGLINE, X_URL, page
 from pages_column import WEEK
 from pages_works import FEATURE
 from render import render_body
-from site_parts import (NEW_DAYS, apply_order, article_card, article_footer, home_href,
+from site_parts import (NEW_DAYS, app_tile, apply_order, article_card, article_footer, home_href,
                         load_programs, load_pickup, load_works_order, todays_cut)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -142,18 +142,6 @@ def _programs() -> str:
     return f'<section class="top-progs-sec top-sec">{_head("企画からえらぶ")}<ul class="top-progs">{lis}</ul></section>'
 
 
-def _app_tile(a: dict) -> str:
-    """つくったものの1枚（見本どおり: アイコン・名前・一言・黒い App Store ボタン）。ストアへは計測つきの /go/<slug>/ の仕組み。"""
-    s = e(a["slug"])
-    btns = f'<a href="/go/{s}/ios/">App Store</a>'
-    if a.get("play_pkg"):
-        btns += f'<a href="/go/{s}/android/">Google Play</a>'
-    return (f'<div class="top-app"><a class="top-app-ic" href="/apps/{s}/">'
-            f'<img src="/assets/img/icons/{s}.png" alt="" width="44" height="44" loading="lazy"></a>'
-            f'<a class="top-app-nm" href="/apps/{s}/">{e(a["name"])}</a><span class="top-app-tg">{e(a["tagline"])}</span>'
-            f'<div class="top-app-btn">{btns}</div></div>')
-
-
 def _apps(apps: list[dict]) -> str:
     # 注目のアプリ（絶対ロック・二度寝ロック。apps.json に無いものは飛ばす）→ works_order.json の順
     order = load_works_order()   # 並び順は実データで検証し、渡された apps に書かれた slug が無ければ読み飛ばす
@@ -161,7 +149,7 @@ def _apps(apps: list[dict]) -> str:
     by = {a["slug"]: a for a in apps}
     first = [by[s] for s in feat if s in by]
     rest = apply_order([a for a in apps if a["slug"] not in feat], order["apps"])
-    lis = "".join(f'<li>{_app_tile(a)}</li>' for a in (first + rest)[:TOP_APPS])
+    lis = "".join(f'<li>{app_tile(a)}</li>' for a in (first + rest)[:TOP_APPS])
     return (f'<section class="top-apps top-sec">{_head("つくったもの", "/works/")}'
             f'<ul class="top-appgrid">{lis}</ul></section>')
 
