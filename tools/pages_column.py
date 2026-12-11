@@ -17,7 +17,7 @@ WEEK = "月火水木金土日"
 def _plain(body: str, n: int = 80) -> str:
     t = re.sub(r"^\s*(:::.*|#+\s*)", "", body, flags=re.M)
     t = re.sub(r"[*_`>\[\]()!]|\s+", "", t)
-    return t[:n]
+    return t[:n] + ("…" if len(t) > n else "")   # 紹介文が空のときの代わり。入りきらない部分は「…」にする
 
 
 def _list(arts, today) -> str:
