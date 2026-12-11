@@ -317,7 +317,7 @@ footer.site .fl { gap: 0; }
 .stoc .cs a:hover b { background: var(--onac); color: var(--ac); }
 .stoc .cs b.new { background: var(--amf); color: var(--onam); margin-left: 0; }
 .stoc .cs a:hover b.new { background: var(--amf); color: var(--onam); }
-.stk h2 .new { margin-left: 10px; vertical-align: middle; white-space: nowrap; }
+.stk h1 .new, .stk h2 .new { margin-left: 10px; vertical-align: middle; white-space: nowrap; }
 @media (max-width: 640px) { .stoc .srow { grid-template-columns: 1fr; } .stoc .lb { padding-top: 0; } }
 .stk { scroll-margin-top: 16px; }
 .stk { border: 2px solid var(--ac); background: var(--pn); }
@@ -325,7 +325,7 @@ footer.site .fl { gap: 0; }
 .stk .art { aspect-ratio: 1; background: #f5f6f1; border: 2px solid var(--ac); }
 .stk .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .stk .info { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.stk .info h2.hh { font-size: clamp(18px, 4.6vw, 22px); line-height: 1.4; }
+.stk .info h2.hh, .stk .info h1.hh { font-size: clamp(18px, 4.6vw, 22px); line-height: 1.4; }
 .stk .shcap { margin: 0; padding: 8px 16px; font-size: 13px; color: var(--mu); border-top: 2px solid var(--ac); }
 .stk summary.shcap { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; color: var(--ac); }
 .stk summary.shcap::-webkit-details-marker { display: none; }

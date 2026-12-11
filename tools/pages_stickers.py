@@ -32,6 +32,7 @@ def _set(x):
         <div class="chips dot">{chips}</div>
         <p class="muted" style="margin:0">{e(x["blurb"])}</p>
         <div>{go}</div>
+        <a class="muted" style="font-size:14px;font-weight:700" href="/stickers/{x["slug"]}/">詳しく見る &gt;</a>
       </div>
     </div>
     <details class="shbox">
@@ -40,6 +41,66 @@ def _set(x):
       <div class="sheet"><img src="/assets/img/stickers/{x["slug"]}-sheet.webp" alt="{e(x["alt"])}" width="960" height="{(240 if x.get("animated") else 208) * ((x["count"] + 3) // 4)}" loading="lazy"></div>
     </details>
   </article>"""
+
+
+def _jp_date(d):
+    y, m, dd = d.split("-")
+    return f"{y}年{int(m)}月{int(dd)}日"
+
+
+def _detail(x):
+    """個別詳細 /stickers/<slug>/ の本文。一覧（_set）と同じ見た目で、全体シートは最初から開いて見せる。価格は出さない。"""
+    reg = parts.REGIONS[x["region"]] if x.get("region") else None
+    if x.get("line_url"):
+        label = f'{reg["name"]}のLINEストアで見る' if reg else "LINEで見る"
+        go = f'<a class="btn" href="{e(x["line_url"])}">&gt; {label}</a>'
+        if reg:
+            go += '<p class="muted" style="font-size:14px;margin:8px 0 0">日本から開くと、見られない場合があります。</p>'
+    else:
+        go = '<span class="muted">LINEストアのリンクは準備中です。</span>'
+    chips = f'<span>{"動く " if x.get("animated") else ""}{x["count"]}個</span><span>{e(x["chara"])}</span>'
+    if reg:
+        chips += f'<span>{reg["name"]}限定</span>'
+    if x.get("release_date"):
+        chips += f'<span>{_jp_date(x["release_date"])} 販売開始</span>'
+    local = (f'\n        <p class="muted" lang="{reg["lang"]}" style="margin:0;font-weight:700">{e(x["name_local"])}</p>'
+             if reg and x.get("name_local") else "")
+    notice = (f'  <p class="muted" style="margin:0">このスタンプは、{reg["name"]}のLINEストアだけで販売しています。<b>日本のLINEストアでは購入できません</b>。</p>\n'
+              if reg else "")
+    note = "一覧は1コマ目です。動きはLINEストアで見られます。" if x.get("animated") else "LINEストアで拡大して見られます。"
+    h = (240 if x.get("animated") else 208) * ((x["count"] + 3) // 4)
+    return f"""<section class="blk" style="padding-top:8px">
+  <div class="tag">[ 01 ] LINE STICKER</div>
+{notice}  <article class="stk" id="{x["slug"]}">
+    <div class="top">
+      <div class="art"><img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="{e(x["name"])}のメイン画像" width="240" height="240"></div>
+      <div class="info">
+        <h1 class="hh"><span>{parts.nb(x["name"])}{parts.NEWB if parts.is_new(x) else ""}</span></h1>{local}
+        <div class="chips dot">{chips}</div>
+        <p class="muted" style="margin:0">{e(x["blurb"])}</p>
+        <div>{go}</div>
+      </div>
+    </div>
+    <p class="shcap dot">全{x["count"]}個のスタンプ</p>
+    <p class="shnote dot">{note}</p>
+    <div class="sheet"><img src="/assets/img/stickers/{x["slug"]}-sheet.webp" alt="{e(x["alt"])}" width="960" height="{h}" loading="lazy"></div>
+  </article>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 16px"><a class="btn line dot" href="/stickers/">&gt; スタンプ一覧へ</a><a class="btn line dot" href="/works/">&gt; つくったものへ</a></div>
+</section>"""
+
+
+def build_details(sets=None):
+    """visible な全セット（日本向け・海外限定版）の /stickers/<slug>/。"""
+    out = {}
+    for x in (parts.load_stickers() if sets is None else sets):
+        path = f'/stickers/{x["slug"]}/'
+        reg = parts.REGIONS[x["region"]] if x.get("region") else None
+        title = f'{x["name"]}（LINEスタンプ）'
+        desc = x["blurb"] + (f'（{reg["name"]}のLINEストア限定。日本では購入できません）' if reg else "")
+        out[path] = page(title=title, path=path,
+                         crumb=breadcrumb(("つくったもの", "/works/"), (x["name"], None)),
+                         og_image=f'/assets/img/stickers/{x["slug"]}-main.webp', desc=desc, body=_detail(x))
+    return out
 
 
 def build(order_path=None, all_stickers=None):
@@ -63,6 +124,6 @@ def build(order_path=None, all_stickers=None):
   <div><a class="btn line dot" href="{AUTHOR}">&gt; 作者ページ（LINEストア）</a></div>
   <p class="muted" style="font-size:14px;margin:0">スタンプの絵は、画像生成AIを使って制作しています。価格はLINEストアの表示が優先されます。</p>
 </section>"""
-    return {"/stickers/": page(title="LINEスタンプ", path="/stickers/", crumb=breadcrumb(("stickers", None)),
+    return {**build_details(), "/stickers/": page(title="LINEスタンプ", path="/stickers/", crumb=breadcrumb(("stickers", None)),
                                og_image=(parts.seasonal(sets) or {}).get("og", "/assets/img/og-stickers-2.png"),
                                desc="LUBITA WORKSのLINEスタンプ。ドット絵のモンスターから、色で気分が伝わる丸顔の漢字・オノマトペまで、返事に使えるスタンプを販売中です。", body=body)}

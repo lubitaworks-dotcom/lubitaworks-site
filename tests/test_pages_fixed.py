@@ -175,14 +175,14 @@ def test_works_story_link_newest_published_only(tmp_path):
 def test_works_order_respected(tmp_path):
     sts = [stk("c", "2026-12-01"), stk("a", "2026-10-01"), stk("b", "2026-09-01")]
     h = works(tmp_path, stickers=sts, order=order_file(tmp_path, stickers=["b", "a"]))
-    i = {s: h.index(f"/stickers/#{s}") for s in "abc"}
+    i = {s: h.index(f"/stickers/{s}/") for s in "abc"}
     assert i["b"] < i["a"] < i["c"]
 
 
 def test_works_unlisted_newest_first(tmp_path):
     sts = [stk("a", "2026-10-01"), stk("b", "2026-12-01"), stk("c", "2026-11-01")]
     h = works(tmp_path, stickers=sts)
-    i = {s: h.index(f"/stickers/#{s}") for s in "abc"}
+    i = {s: h.index(f"/stickers/{s}/") for s in "abc"}
     assert i["b"] < i["c"] < i["a"]
 
 
@@ -218,7 +218,7 @@ def test_works_escapes(tmp_path):
 
 def test_works_card_class_and_real_data_builds():
     h = pages_works.build()["/works/"]
-    assert 'class="works-feature"' in h and "/stickers/#" in h and "図鑑" not in h
+    assert 'class="works-feature"' in h and "/stickers/" in h and "図鑑" not in h
 
 
 # ---- /stickers/ follows works_order ----
@@ -240,11 +240,11 @@ def test_works_feature_stickers(tmp_path):
     assert "注目のスタンプ" in h
     sec = h.split('class="works-feature wf-stickers"')[1].split("</section>")[0]
     assert sec.count('class="wf-card wf-stk"') == 2
-    assert "40個入り" in sec and "LINEで見る" in sec and f'href="/stickers/#{FE}"' in sec and "スタンプ一覧で見る" in sec
+    assert "40個入り" in sec and "LINEで見る" in sec and f'href="/stickers/{FE}/"' in sec and "詳しく見る" in sec and "スタンプ一覧で見る" not in sec
     assert f"{FE}-main.webp" in sec and "-sheet.webp" not in h
     # タイル欄には重複して出ない（注目の2つ以外は出る）
     tiles = h.split('class="blk works-stickers"')[1]
-    assert FE not in tiles and FS not in tiles and "/stickers/#o" in tiles
+    assert FE not in tiles and FS not in tiles and "/stickers/o/" in tiles
     assert "（3セット）" in tiles   # 全セット数は注目分も含む
     assert h.index("注目のアプリ") < h.index('class="blk works-apps"') < h.index("注目のスタンプ") < h.index('class="blk works-stickers"')
 
@@ -252,11 +252,42 @@ def test_works_feature_stickers(tmp_path):
 def test_works_feature_stickers_hidden_or_missing(tmp_path):
     h = works(tmp_path, stickers=[stk(FE, visible=False), stk("o")])
     assert "注目のスタンプ" not in h and "wf-stickers" not in h
-    assert "/stickers/#o" in h
+    assert "/stickers/o/" in h
 
 
 def test_works_compact_sticker_tiles(tmp_path):
     h = works(tmp_path, stickers=[stk("o")])
     tiles = h.split('class="blk works-stickers"')[1]
-    assert 'class="stk-tile" href="/stickers/#o"' in tiles and 'class="card"' not in tiles
+    assert 'class="stk-tile" href="/stickers/o/"' in tiles and 'class="card"' not in tiles
     assert "LINEスタンプ" in tiles and "スタンプをすべて見る" in tiles
+
+
+# ---- /stickers/<slug>/ 詳細 ----
+def test_sticker_details(monkeypatch):
+    sts = [stk("jp", "2026-12-01", name="日本向け", count=40, price=190),
+           stk("tw", "2026-12-02", name="台湾版", region="TW", price_label="NT$30", name_local="台湾名"),
+           stk("hid", visible=False), stk("anim", animated=True, count=24)]
+    monkeypatch.setattr(pages_stickers.parts, "load_stickers", lambda: [x for x in sts if x["visible"]])
+    out = pages_stickers.build_details()
+    assert set(out) == {"/stickers/jp/", "/stickers/tw/", "/stickers/anim/"}
+    h = out["/stickers/jp/"]
+    assert "<h1" in h and "日本向け" in h and "40個" in h and "2026年12月1日 販売開始" in h
+    assert "¥190" not in h and "NT$" not in h
+    assert "/assets/img/stickers/jp-main.webp" in h and "/assets/img/stickers/jp-sheet.webp" in h
+    assert 'width="960" height="2080" loading="lazy"' in h and 'alt="a"' in h
+    assert 'href="https://line.me/x"' in h and "LINEで見る" in h
+    assert 'href="/stickers/"' in h and 'href="/works/"' in h
+    assert 'og:image" content="https://' in h and "jp-main.webp" in h.split('og:image" content="')[1].split('"')[0]
+    assert '<div class="crumb"><a href="/">top</a> / <a href="/works/">つくったもの</a> / 日本向け</div>' in h
+    assert "購入できません" not in h
+    t = out["/stickers/tw/"]
+    assert "日本のLINEストアでは購入できません" in t and "台湾のLINEストアで見る" in t and "台湾名" in t
+    assert 'height="1248"' in out["/stickers/anim/"] or 'height="1440"' in out["/stickers/anim/"]
+
+
+def test_stickers_list_links_to_detail(tmp_path, monkeypatch):
+    sts = [stk("a")]
+    monkeypatch.setattr(pages_stickers.parts, "load_stickers", lambda: sts)
+    res = pages_stickers.build(order_path=order_file(tmp_path), all_stickers=sts)
+    assert 'id="a"' in res["/stickers/"] and 'href="/stickers/a/"' in res["/stickers/"] and "詳しく見る" in res["/stickers/"]
+    assert "/stickers/a/" in res

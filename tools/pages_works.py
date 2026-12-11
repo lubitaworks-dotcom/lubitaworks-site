@@ -26,10 +26,10 @@ def _feature_sticker(x: dict) -> str:
     s = e(x["slug"])
     line = f'<a class="btn" href="{e(x["line_url"])}">LINEで見る</a>' if x.get("line_url") else ""
     return (f'<div class="wf-card wf-stk"><div class="wf-ic"><img src="/assets/img/stickers/{s}-main.webp" alt="" '
-            f'width="240" height="240" loading="lazy"></div><div class="wf-tx"><h3><a href="/stickers/#{s}">{parts.nb(x["name"])}</a></h3>'
+            f'width="240" height="240" loading="lazy"></div><div class="wf-tx"><h3><a href="/stickers/{s}/">{parts.nb(x["name"])}</a></h3>'
             f'<p class="wf-cnt">{x["count"]}個入り</p></div>'
             f'<div class="wf-more"><p class="wf-blurb">{e(x.get("blurb", ""))}</p>'
-            f'<div class="wf-btn">{line}<a class="btn line" href="/stickers/#{s}">スタンプ一覧で見る</a></div></div></div>')
+            f'<div class="wf-btn">{line}<a class="btn line" href="/stickers/{s}/">詳しく見る</a></div></div></div>')
 
 
 def _story_link(root: Path, slug: str) -> str:

@@ -117,9 +117,9 @@ def sticker_cards(sets):
 
 
 def sticker_tiles(sets):
-    """コンパクトなスタンプのタイル（/works/ 用。アプリ一覧の .top-app と同じ大きさ）。タップで /stickers/#<slug> へ。"""
+    """コンパクトなスタンプのタイル（/works/ 用。アプリ一覧の .top-app と同じ大きさ）。タップで /stickers/<slug>/ へ。"""
     return chr(10).join(
-        f'    <li><a class="stk-tile" href="/stickers/#{x["slug"]}">'
+        f'    <li><a class="stk-tile" href="/stickers/{x["slug"]}/">'
         f'<img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="" width="240" height="240" loading="lazy">'
         f'<span class="stk-tile-nm">{nb(x["name"])}</span>{NEWB if is_new(x) else ""}</a></li>' for x in sets)
 
