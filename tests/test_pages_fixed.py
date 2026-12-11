@@ -118,7 +118,7 @@ def test_rubirubita_page():
     for p in site_parts.load_programs():
         assert f'href="/series/{p.slug}/"' in h
     assert 'href="/column/"' in h and 'href="/cut/"' in h
-    assert "/assets/img/rubita_normal_20.png" in h and 'alt="' in h
+    assert "/assets/img/rubita3d/normal-256.webp" in h and 'alt="' in h
     assert "お助け役のルビタ" in h
 
 

@@ -118,7 +118,7 @@ def build(order_path=None, all_stickers=None):
 {chr(10).join(_set(x) for x in overseas)}""" if overseas else ""
     body = f"""<section class="blk" style="padding-top:8px">
   <div class="tag">[ 01 ] LINE STICKER</div>
-{parts.zhead(parts.STICKER_LEAD, "LINEスタンプ", "rubita_happy_20", "にっこりするルビタ")}
+{parts.zhead(parts.STICKER_LEAD, "LINEスタンプ", "rubita3d/happy-256.webp", "にっこりするルビタ")}
 {parts.sticker_toc(sets)}
 {chr(10).join(_set(x) for x in jp)}{overseas_html}
   <div><a class="btn line dot" href="{AUTHOR}">&gt; 作者ページ（LINEストア）</a></div>

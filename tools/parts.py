@@ -124,9 +124,9 @@ def sticker_tiles(sets):
         f'<span class="stk-tile-nm">{nb(x["name"])}</span>{NEWB if is_new(x) else ""}</a></li>' for x in sets)
 
 
-def zhead(sub, title="敵キャラ図鑑", img="rubita_surprised_20", alt="おどろくルビタ"):
+def zhead(sub, title="敵キャラ図鑑", img="rubita3d/surprised-256.webp", alt="おどろくルビタ"):
     return f"""  <div class="zhead">
-    <div class="rubita-frame s"><img src="/assets/img/{img}.png" alt="{alt}"></div>
+    <div class="rubita-frame s"><img src="/assets/img/{img}" alt="{alt}" width="256" height="256" loading="lazy"></div>
     <div class="t">
       <h2 class="hh">{title}</h2>
       <p class="muted">{e(sub)}</p>
@@ -158,7 +158,7 @@ def follow_band():
     <div class="bar dot"><i></i><i></i><i></i><span>&gt; follow @LUBITAWORKS</span></div>
     <div class="body">
       <div class="talk">
-        <div class="rubita-frame s"><img src="/assets/img/rubita_wink_20.png" alt="ウインクするルビタ"></div>
+        <div class="rubita-frame s"><img src="/assets/img/rubita3d/wink-256.webp" alt="ウインクするルビタ"></div>
         <div class="msg"><span class="who">@LUBITAWORKS</span><span class="muted">今日の新種は、Xでチェックしてね！</span></div>
       </div>
       <a class="btn am dot" href="{X_URL}" style="font-size:16px">&gt; open X</a>

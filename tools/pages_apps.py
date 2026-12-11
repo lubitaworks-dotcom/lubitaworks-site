@@ -61,7 +61,7 @@ def _body(a, apps):
   </div>
   <div class="r">
     <div class="bubble">ここが、このアプリのポイントだよ！</div>
-    <div class="rubita-frame s"><img src="/assets/img/rubita_happy_20.png" alt="にっこりするルビタ"></div>
+    <div class="rubita-frame s"><img src="/assets/img/rubita3d/happy-256.webp" alt="にっこりするルビタ"></div>
   </div>
 </section>
 

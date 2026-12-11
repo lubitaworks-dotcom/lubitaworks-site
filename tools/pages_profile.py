@@ -26,7 +26,7 @@ def build(programs_path: Path | None = None) -> dict[str, str]:
 
   <h2 class="prof-h">お助け役のルビタ</h2>
   <div class="prof-rubita">
-    <img class="rubi-pix" src="/assets/img/rubita_normal_20.png" alt="ロボのキャラクター「ルビタ」" width="100" height="100">
+    <img class="rubi-pix" src="/assets/img/rubita3d/normal-256.webp" alt="ロボのキャラクター「ルビタ」" width="100" height="100">
     <p>ルビタは、このサイトのお助けキャラです。サイトの案内や、自動で出るお知らせなどを手伝っています。</p>
   </div>
 
