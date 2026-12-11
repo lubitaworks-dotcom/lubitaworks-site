@@ -106,12 +106,12 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
   <div class="wf-list">{feature}</div>
 </section>
 
-{st_feature}<section class="blk works-apps">
+<section class="blk works-apps">
   <h2 class="hh">アプリ</h2>
   <ul class="works-list">{app_cards}</ul>
 </section>
 
-<section class="blk works-stickers">
+{st_feature}<section class="blk works-stickers">
   <h2 class="hh">LINEスタンプ</h2>
   <ul class="works-list stk-tiles">
 {parts.sticker_tiles(jp_rest)}

@@ -246,7 +246,7 @@ def test_works_feature_stickers(tmp_path):
     tiles = h.split('class="blk works-stickers"')[1]
     assert FE not in tiles and FS not in tiles and "/stickers/#o" in tiles
     assert "（3セット）" in tiles   # 全セット数は注目分も含む
-    assert h.index("注目のアプリ") < h.index("注目のスタンプ") < h.index('class="blk works-apps"')
+    assert h.index("注目のアプリ") < h.index('class="blk works-apps"') < h.index("注目のスタンプ") < h.index('class="blk works-stickers"')
 
 
 def test_works_feature_stickers_hidden_or_missing(tmp_path):
