@@ -85,16 +85,26 @@ def _render_common(lines: list[tuple[int, str]], root: Path) -> list[str]:
     """空行区切りの段落と見出し。"""
     out: list[str] = []
     para: list[str] = []
+    blanks = 0   # 直前までの連続した空行の数（2行以上なら、増えた分だけ余白を足す＝文体としての間）
 
     def flush():
         if para:
             out.append("<p>" + "<br>".join(_inline(l, root) for l in para) + "</p>")
             para.clear()
 
+    def gap():
+        # 先頭・末尾の空行は無視。段落の間の空行は1行ぶんが標準の間隔で、2行目からは1行ごとに余白を足す
+        if out and blanks > 1:
+            out.extend('<div class="gap" aria-hidden="true"></div>' for _ in range(blanks - 1))
+
     for _, line in lines:
         if not line.strip():
             flush()
-        elif line.startswith("## "):
+            blanks += 1
+            continue
+        gap()
+        blanks = 0
+        if line.startswith("## "):
             flush()
             out.append(f"<h2>{_inline(line[3:].strip(), root)}</h2>")
         else:

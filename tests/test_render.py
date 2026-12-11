@@ -162,3 +162,17 @@ def test_script_colon_form_needs_repeat_speaker():
 def test_script_block_raises():
     with pytest.raises(ValueError, match="2"):
         render_body(art("a\n:::photo-wide x | y", "script"))
+
+
+def test_extra_blank_lines_become_gaps():
+    # 空行1行=標準の段落間隔、2行以上は増えた1行ごとに余白を足す。先頭・末尾の空行は無視
+    h = render_body(art("\n\nあ\n\nい\n\n\nう\n\n\n\nえ\n\n"))
+    assert squash(h) == (
+        "<p>あ</p><p>い</p>"
+        '<div class="gap" aria-hidden="true"></div><p>う</p>'
+        '<div class="gap" aria-hidden="true"></div><div class="gap" aria-hidden="true"></div><p>え</p>')
+
+
+def test_gap_before_heading():
+    h = render_body(art("あ\n\n\n## 見出し\nい"))
+    assert squash(h) == '<p>あ</p><div class="gap" aria-hidden="true"></div><h2>見出し</h2><p>い</p>'
