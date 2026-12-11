@@ -9,7 +9,7 @@ from html import escape as e
 from pathlib import Path
 
 from content import Article, Upcoming, load_articles, load_upcoming, today_jst
-from lib import breadcrumb, page
+from lib import banner_img, breadcrumb, page
 from pages_column import _plain
 from render import render_body
 from site_parts import Program, article_card, article_footer, home_href, load_programs
@@ -63,9 +63,8 @@ def _check(arts: list[Article], ups: list[Upcoming], progs: list[Program]) -> No
             raise ValueError(f"content/series/{u.program}/: 企画 {u.program!r} が tools/data/programs.json にありません")
 
 
-def _banner(p: Program, lazy: bool = True) -> str:
-    return (f'<img src="{e(p.banner)}" alt="" width="1280" height="720"'
-            f'{" loading=\"lazy\"" if lazy else ""}>')
+def _banner(p: Program, lazy: bool = True, sizes: str = "(max-width: 640px) 100vw, 320px") -> str:
+    return banner_img(p.banner, sizes, lazy=lazy)
 
 
 # ---------- /series/ ----------
@@ -173,7 +172,7 @@ def _program_page(p: Program, arts: list[Article], ups: list[Upcoming], today) -
         inner = _cards(pub, today, "", False)
     if not inner:
         inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
-    body = (f'<section class="blk"><div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False)}</div>'
+    body = (f'<section class="blk"><div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False, sizes="(max-width: 640px) 100vw, 500px")}</div>'
             f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>'
             f'{inner}</section>{extra}')
     return page(title=f"{p.name}｜連載", desc=p.lead, path=f"/series/{p.slug}/", body=body,

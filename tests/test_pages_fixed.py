@@ -138,8 +138,10 @@ def test_works_feature_heading_and_shots(tmp_path):
     h = works(tmp_path, apps=ap)
     feat = h.split('class="works-feature"')[1].split("</section>")[0]
     assert "注目のアプリ" in h and "力を入れている" not in h
-    assert feat.count('loading="lazy"') >= 9 and 'width="440" height="952"' in feat
-    assert "/assets/img/apps/zettai-lock/shot9.webp" in feat and 'alt="画面3"' in feat
+    # 詳細ページへの入口があるので、ここでは先頭 SHOTS_MAX 枚だけ（残りは詳細ページ）
+    assert feat.count('loading="lazy"') >= pages_works.SHOTS_MAX and 'width="440" height="952"' in feat
+    assert "/assets/img/apps/zettai-lock/shot4.webp" in feat and 'alt="画面3"' in feat
+    assert "/assets/img/apps/zettai-lock/shot5.webp" not in feat
     assert 'class="wf-shots" tabindex="0" aria-label=' in feat
     assert "紹介文です" in feat and "特徴A" in feat and "/apps/zettai-lock/" in feat
     assert feat.count('class="wf-shots"') == 1   # 二度寝ロック（shotsなし）には出ない
@@ -226,7 +228,7 @@ def test_stickers_page_follows_order(tmp_path, monkeypatch):
     sts = [stk("c", "2026-12-01"), stk("a", "2026-10-01"), stk("b", "2026-09-01")]
     monkeypatch.setattr(pages_stickers.parts, "load_stickers", lambda: sts)
     h = pages_stickers.build(order_path=order_file(tmp_path, stickers=["b"]), all_stickers=sts)["/stickers/"]
-    i = {s: h.index(f'<article class="stk" id="{s}">') for s in "abc"}
+    i = {s: h.index(f'<article class="stk stk-li" id="{s}">') for s in "abc"}
     assert i["b"] < i["c"] < i["a"]
 
 

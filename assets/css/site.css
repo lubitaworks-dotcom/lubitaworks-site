@@ -831,3 +831,23 @@ nav.site a::after { content: ""; position: absolute; inset: 0 -8px; }        /* 
   .top-app-btn a, .works-list .top-app-btn a { min-height: 44px; }
   .stk .info a.muted { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* スマホの /stickers/ 一覧: 1セットの高さを詰める（画像は左に小さく、情報は右。PCは変えない） */
+@media (max-width: 640px) {
+  .stk-li .top { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 12px 0; }
+  .stk-li .art { max-width: none; border-width: 1px; }
+  .stk-li .info { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .stk-li .info > h2, .stk-li .info > .chips, .stk-li .info > p { flex: 1 0 100%; margin: 0; }
+  .stk-li .info > p.muted { display: none; }   /* 紹介文は詳細ページで読める */
+  .stk-li .info > a.muted { min-height: 44px; font-size: 12px; }
+  .stk-li .info { column-gap: 8px; row-gap: 2px; }
+  .stk-li .info .hh { margin: 0; }
+  .stk-li .info > a.muted { min-height: 44px; margin-left: -4px; }
+  .stoc { gap: 6px; padding: 10px 12px; }
+  .stoc .cs { gap: 6px; }
+  .stoc .srow { gap: 4px; }
+  .stk-li .chips { gap: 6px; }
+  .stk-li .chips span { padding: 0 6px; font-size: 12px; }
+  .stk-li .btn { min-height: 44px; padding: 0 8px; font-size: 12px; }
+  .stk-li summary.shcap { min-height: 44px; padding: 4px 12px; }
+}

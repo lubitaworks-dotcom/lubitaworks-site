@@ -8,7 +8,7 @@ from pathlib import Path
 
 import parts
 from content import load_articles
-from lib import breadcrumb, page
+from lib import breadcrumb, icon_src, page, shot_img, sticker_thumb
 from pages_apps import _ver
 from site_parts import DATA, app_tile, apply_order, home_href, load_works_order
 
@@ -19,13 +19,14 @@ STORY_PROGRAM = "hitori-satsueijo"
 FEATURE = [("zettai-lock", "絶対ロック", "時間が来るまで、本当に何もできないスマホ時間"),
            ("nidone-lock", "二度寝ロック", "朝の二度寝を防ぐ")]
 # 注目のスタンプ（slug）。stickers.json に無い／visible でないものは飛ばす
+SHOTS_MAX = 4   # 注目のアプリに並べるスクリーンショットの上限（詳細ページには全部ある）
 FEATURE_STICKERS = ["round-face-postcard-everyday", "round-face-postcard-seasons"]
 
 
 def _feature_sticker(x: dict) -> str:
     s = e(x["slug"])
     line = f'<a class="btn" href="{e(x["line_url"])}">LINEで見る</a>' if x.get("line_url") else ""
-    return (f'<div class="wf-card wf-stk"><div class="wf-ic"><img src="/assets/img/stickers/{s}-main.webp" alt="" '
+    return (f'<div class="wf-card wf-stk"><div class="wf-ic"><img src="{sticker_thumb(x["slug"])}" alt="" '
             f'width="240" height="240" loading="lazy"></div><div class="wf-tx"><h3><a href="/stickers/{s}/">{parts.nb(x["name"])}</a></h3>'
             f'<p class="wf-cnt">{x["count"]}個入り</p></div>'
             f'<div class="wf-more"><p class="wf-blurb">{e(x.get("blurb", ""))}</p>'
@@ -44,7 +45,7 @@ def _feature(root: Path, apps: list[dict], slug: str, fb_name: str, fb_tag: str)
     a = next((x for x in apps if x["slug"] == slug), None)
     name, tag = (a["name"], a["tagline"]) if a else (fb_name, fb_tag)
     if (root / f"assets/img/icons/{slug}.png").is_file():
-        ic = f'<img src="/assets/img/icons/{e(slug)}.png" alt="" width="96" height="96" loading="lazy">'
+        ic = f'<img src="{icon_src(slug)}" alt="" width="96" height="96" loading="lazy">'
     else:
         ic = '<span class="wf-ph" aria-hidden="true"></span>'
     if a and a.get("apple_id"):
@@ -68,9 +69,12 @@ def _more(a: dict) -> str:
     if a.get("features"):
         out += '<ul class="wf-feats">' + "".join(f'<li>{e(f["title"])}</li>' for f in a["features"]) + "</ul>"
     if a.get("shots"):
-        imgs = "".join(
-            f'<img src="/assets/img/apps/{e(a["slug"])}/shot{i}.webp?v={_ver(a["slug"], i)}" alt="{e(s["alt"])}" '
-            f'width="440" height="952" loading="lazy">' for i, s in enumerate(a["shots"], 1))
+        # 詳細ページ（全部のスクリーンショットがある）への入口があるときは、ここでは先頭の数枚だけ。入口が無い間（公開前）は全部
+        shown = list(enumerate(a["shots"], 1))
+        if a.get("apple_id"):
+            shown = shown[:SHOTS_MAX]
+        imgs = "".join(shot_img(a["slug"], i, _ver(a["slug"], i), s["alt"], sizes="(max-width: 640px) 120px, 167px")
+                       for i, s in shown)
         out += f'<div class="wf-shots" tabindex="0" aria-label="{e(a["name"])}のスクリーンショット（横にスクロール）">{imgs}</div>'
     if out and a.get("apple_id"):
         out += f'<p class="wf-detail"><a href="/apps/{e(a["slug"])}/">アプリの詳細を見る</a></p>'

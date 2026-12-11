@@ -3,10 +3,19 @@ import json
 from html import escape as e
 
 import parts
-from lib import breadcrumb, page
+from lib import breadcrumb, has_asset, page, sticker_thumb
 from site_parts import DATA, apply_order, load_works_order, more_block
 
 AUTHOR = "https://line.me/S/shop/sticker/author/6779143"
+
+
+def _sheet_img(x, h):
+    """全個数のシート。スマホ向けの720px版があれば srcset で選ばせる。"""
+    s = x["slug"]
+    srcset = (f' srcset="/assets/img/stickers/{s}-sheet-720.webp 720w, /assets/img/stickers/{s}-sheet.webp 960w" '
+              f'sizes="(max-width: 640px) calc(100vw - 32px), 960px"'
+              if has_asset(f"/assets/img/stickers/{s}-sheet-720.webp") else "")
+    return (f'<img src="/assets/img/stickers/{s}-sheet.webp"{srcset} alt="{e(x["alt"])}" width="960" height="{h}" loading="lazy">')
 
 
 def _set(x):
@@ -24,9 +33,9 @@ def _set(x):
     # 現地語のスタンプ名（LINEでの登録名）は、あれば日本語名の下に添える（言語を指定して、正しいフォントで表示させる）
     local = (f'\n        <p class="muted" lang="{reg["lang"]}" style="margin:0;font-weight:700">{e(x["name_local"])}</p>'
              if reg and x.get("name_local") else "")
-    return f"""  <article class="stk" id="{x["slug"]}">
+    return f"""  <article class="stk stk-li" id="{x["slug"]}">
     <div class="top">
-      <div class="art"><img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="{e(x["name"])}のメイン画像" width="240" height="240" loading="lazy"></div>
+      <div class="art"><img src="{sticker_thumb(x["slug"])}" alt="{e(x["name"])}のメイン画像" width="240" height="240" loading="lazy"></div>
       <div class="info">
         <h2 class="hh"><span>{parts.nb(x["name"])}{parts.NEWB if parts.is_new(x) else ""}</span></h2>{local}
         <div class="chips dot">{chips}</div>
@@ -38,7 +47,7 @@ def _set(x):
     <details class="shbox">
       <summary class="shcap dot"><span class="c">▼ 全{x["count"]}個を見る</span><span class="o">▲ 一覧を閉じる</span></summary>
       <p class="shnote dot">{"一覧は1コマ目です。動きはLINEストアで見られます。" if x.get("animated") else "LINEストアで拡大して見られます。"}</p>
-      <div class="sheet"><img src="/assets/img/stickers/{x["slug"]}-sheet.webp" alt="{e(x["alt"])}" width="960" height="{(240 if x.get("animated") else 208) * ((x["count"] + 3) // 4)}" loading="lazy"></div>
+      <div class="sheet">{_sheet_img(x, (240 if x.get("animated") else 208) * ((x["count"] + 3) // 4))}</div>
     </details>
   </article>"""
 
@@ -93,7 +102,7 @@ def _detail(x, all_sets=()):
     </div>
     <p class="shcap dot">全{x["count"]}個のスタンプ</p>
     <p class="shnote dot">{note}</p>
-    <div class="sheet"><img src="/assets/img/stickers/{x["slug"]}-sheet.webp" alt="{e(x["alt"])}" width="960" height="{h}" loading="lazy"></div>
+    <div class="sheet">{_sheet_img(x, h)}</div>
   </article>
   <div style="display:flex;flex-wrap:wrap;gap:8px 16px"><a class="btn line dot" href="/stickers/">&gt; スタンプ一覧へ</a><a class="btn line dot" href="/works/">&gt; つくったものへ</a></div>
   {_others(x, all_sets)}

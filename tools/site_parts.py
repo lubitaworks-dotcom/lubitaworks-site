@@ -9,7 +9,7 @@ from html import escape as e
 from pathlib import Path
 
 from content import Article, today_jst
-from lib import MAIL, SITE, X_URL
+from lib import MAIL, SITE, X_URL, icon_src
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -147,7 +147,7 @@ def app_card(app_slug: str, apps: list[dict] | None = None) -> str:
     if a.get("play_pkg"):
         btns += f'<a class="btn line" href="/go/{e(a["slug"])}/android/">Google Play</a>'
     return (f'<div class="app-card"><a class="app-card-ic" href="/apps/{e(a["slug"])}/">'
-            f'<img src="/assets/img/icons/{e(a["slug"])}.png" alt="" width="64" height="64" loading="lazy"></a>'
+            f'<img src="{icon_src(a["slug"])}" alt="" width="64" height="64" loading="lazy"></a>'
             f'<div class="app-card-tx"><b>{e(a["name"])}</b><span>{e(a["tagline"])}</span>'
             f'<div class="app-card-btn">{btns}</div></div></div>')
 
@@ -218,6 +218,6 @@ def app_tile(a: dict, size: int = 44) -> str:
     if a.get("play_pkg"):
         btns += f'<a href="/go/{s}/android/">Google Play</a>'
     return (f'<div class="top-app"><a class="top-app-ic" href="/apps/{s}/">'
-            f'<img src="/assets/img/icons/{s}.png" alt="" width="{size}" height="{size}" loading="lazy"></a>'
+            f'<img src="{icon_src(s)}" alt="" width="{size}" height="{size}" loading="lazy"></a>'
             f'<a class="top-app-nm" href="/apps/{s}/">{e(a["name"])}</a><span class="top-app-tg">{e(a["tagline"])}</span>'
             f'<div class="top-app-btn">{btns}</div></div>')

@@ -106,7 +106,7 @@ def test_series_index_shows_latest(tmp_path):
     assert "新しい撮影所" in h and "古い撮影所" not in h
     assert "第3話の題" in h and "未来の話" not in h
     assert h.index("ひとり撮影所") < h.index("街角の店")
-    assert 'loading="lazy"' in h and 'width="1280"' in h
+    assert 'loading="lazy"' in h and ('width="960"' in h or 'width="1280"' in h)
 
 
 def test_unknown_program_raises(tmp_path):

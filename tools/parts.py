@@ -5,7 +5,7 @@ import re
 from html import escape as e
 from pathlib import Path
 
-from lib import X_URL
+from lib import X_URL, sticker_thumb
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -112,7 +112,7 @@ def sticker_toc(sets):
 def sticker_cards(sets):
     return chr(10).join(
         f'    <a class="card" href="/stickers/{x["slug"]}/" style="text-decoration:none"><span class="cap dot">LINE STICKER / {x["count"]}{NEWB if is_new(x) else ""}</span>'
-        f'<div class="art"><img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="{e(x["name"])}のメイン画像" width="240" height="240" loading="lazy"></div>'
+        f'<div class="art"><img src="{sticker_thumb(x["slug"])}" alt="{e(x["name"])}のメイン画像" width="240" height="240" loading="lazy"></div>'
         f'<span class="nm">{nb(x["name"])}</span></a>' for x in sets)
 
 
@@ -120,7 +120,7 @@ def sticker_tiles(sets):
     """コンパクトなスタンプのタイル（/works/ 用。アプリ一覧の .top-app と同じ大きさ）。タップで /stickers/<slug>/ へ。"""
     return chr(10).join(
         f'    <li><a class="stk-tile" href="/stickers/{x["slug"]}/">'
-        f'<img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="" width="240" height="240" loading="lazy">'
+        f'<img src="{sticker_thumb(x["slug"])}" alt="" width="240" height="240" loading="lazy">'
         f'<span class="stk-tile-nm">{nb(x["name"])}</span>{NEWB if is_new(x) else ""}</a></li>' for x in sets)
 
 

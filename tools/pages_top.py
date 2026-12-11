@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pages_news
 from content import Article, load_articles, neighbors, today_jst
-from lib import SITE, TAGLINE, X_URL, page
+from lib import SITE, TAGLINE, X_URL, banner_img, page
 from pages_column import WEEK
 from pages_works import FEATURE
 from render import render_body
@@ -139,7 +139,7 @@ def _series(arts: list[Article], names: dict[str, str], today) -> str:
 
 def _programs() -> str:
     lis = "".join(f'<li class="top-prog"><a href="/series/{e(p.slug)}/"><span class="top-prog-img">'
-                  f'<img src="{e(p.banner)}" alt="{e(p.name)}" width="1280" height="720" loading="lazy"></span></a></li>'
+                  f'{banner_img(p.banner, "(max-width: 899px) 50vw, 230px", alt=p.name)}</span></a></li>'
                   for p in load_programs())
     return f'<section class="top-progs-sec top-sec">{_head("企画からえらぶ")}<ul class="top-progs">{lis}</ul></section>'
 

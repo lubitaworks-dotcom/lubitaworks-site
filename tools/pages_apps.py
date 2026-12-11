@@ -8,7 +8,7 @@ from content import load_articles
 from site_parts import more_block, reads_list, recent_columns
 
 ROOT = Path(__file__).resolve().parent.parent
-from lib import MAIL, breadcrumb, page
+from lib import MAIL, breadcrumb, icon_src, page, shot_img
 
 
 def _ver(slug, i):
@@ -36,7 +36,7 @@ def _body(a, apps, articles=()):
                   f'alt="Google Playで手に入れよう" width="176" height="52"></a>')
     shots = "\n".join(
         f'    <div class="shot"><div class="win-bar dot"><i></i><i></i><i></i><span>shot_{i:02d}</span></div>'
-        f'<img src="/assets/img/apps/{a["slug"]}/shot{i}.webp?v={_ver(a["slug"], i)}" alt="{e(s["alt"])}" width="440" height="952" loading="lazy"></div>'
+        f'{shot_img(a["slug"], i, _ver(a["slug"], i), s["alt"], sizes="(max-width: 640px) 156px, 220px")}</div>'
         for i, s in enumerate(a["shots"], 1))
     feats = "\n".join(
         f'    <div><span class="n dot">FEATURE {i:02d}</span><b>{e(f["title"])}</b><span class="s">{e(f["body"])}</span></div>'
@@ -54,12 +54,12 @@ def _body(a, apps, articles=()):
 """
     reads = _reads(a, articles)
     others = "\n".join(
-        f'    <a href="/apps/{o["slug"]}/"><img src="/assets/img/icons/{o["slug"]}.png" alt="" width="80" height="80" loading="lazy">{e(o["name"])}</a>'
+        f'    <a href="/apps/{o["slug"]}/"><img src="{icon_src(o["slug"])}" alt="" width="80" height="80" loading="lazy">{e(o["name"])}</a>'
         for o in apps if o["slug"] != a["slug"])
     return f"""<section class="hero">
   <div class="l">
     <div class="ident">
-      <img src="/assets/img/icons/{a["slug"]}.png" alt="{e(a["name"])}のアイコン" width="96" height="96">
+      <img src="{icon_src(a["slug"])}" alt="{e(a["name"])}のアイコン" width="96" height="96">
       <div>
         <h1>{e(a["name"])}</h1>
         <div class="chips dot">{chips}</div>

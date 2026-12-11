@@ -1,5 +1,5 @@
 """公開用に画像を縮小する（原本は秘書室・実験室のまま。リポジトリには縮小版だけ入れる）。
-使い方: python tools/optimize_assets.py
+使い方: python tools/optimize_assets.py（軽い派生ファイルだけなら `python tools/optimize_assets.py variants`）
 - アイコン: 実験室 handoff の角丸PNG（透過）-> 192px PNG（表示は最大96px。2倍）
 - 画面イメージ: 秘書室の {アプリ名}_AppStore素材 の ios_ss_* -> 幅440px の webp（表示は最大220px。2倍）
 """
@@ -79,9 +79,50 @@ def og():
     img.save(ROOT / "assets/img/og.png", optimize=True)
 
 
+# ---- 表示用の軽い派生ファイル（原本は消さない。リポジトリ内の画像から作る。外部の原本は不要） ----
+def _webp(im: Image.Image, dst: Path, q: int):
+    im.save(dst, "WEBP", quality=q, method=6)
+
+
+def variants():
+    """ページが読み込む軽い版を作る。元のPNG/webpはそのまま残す。
+    - icons/<slug>.webp（192px。表示は最大96px）
+    - banner/<名前>-480.webp / -720.webp / -960.webp（表示は最大約300px。srcsetで選ばせる）
+    - stickers/<slug>-thumb.webp（動くスタンプの1コマ目。一覧用の静止画。動く本体は詳細ページだけで使う）
+    - stickers/<slug>-sheet-720.webp（スマホ用の一覧シート）
+    - apps/<slug>/shot<N>-320.webp（スクリーンショットの縮小版。表示は高さ260〜360px）
+    """
+    img = ROOT / "assets/img"
+    for f in sorted((img / "icons").glob("*.png")):
+        _webp(Image.open(f).convert("RGBA"), f.with_suffix(".webp"), 90)
+    for f in sorted((img / "banner").glob("*.png")):
+        im = Image.open(f).convert("RGB")
+        _webp(im, f.with_name(f.stem + "-960.webp"), 80)
+        for w, q in ((720, 78), (480, 78)):
+            _webp(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS), f.with_name(f"{f.stem}-{w}.webp"), q)
+    for f in sorted((img / "stickers").glob("*-main.webp")):
+        im = Image.open(f)
+        if getattr(im, "n_frames", 1) > 1:
+            im.seek(0)
+            _webp(im.convert("RGBA"), f.with_name(f.name.replace("-main.webp", "-thumb.webp")), 85)
+    for f in sorted((img / "stickers").glob("*-sheet.webp")):
+        im = Image.open(f).convert("RGBA" if Image.open(f).mode == "RGBA" else "RGB")
+        _webp(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), f.with_name(f.name.replace("-sheet.webp", "-sheet-720.webp")), 80)
+    for f in sorted((img / "apps").glob("*/shot[0-9]*.webp")):
+        if f.stem.endswith("-320"):
+            continue
+        im = Image.open(f).convert("RGB")
+        _webp(im.resize((320, round(im.height * 320 / im.width)), Image.LANCZOS), f.with_name(f.stem + "-320.webp"), 78)
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["variants"]:   # 外部の原本なしで、リポジトリ内の画像から軽い版だけ作り直す
+        variants()
+        raise SystemExit
     icons()
     favicons()
     og()
     if (ROOT / "tools/data/apps.json").exists():
         shots()
+    variants()

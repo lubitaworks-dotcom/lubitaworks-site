@@ -1,6 +1,7 @@
 """共通部品。ページ生成（build.py）から使う。クラス名は assets/css/site.css と同じ。"""
 import datetime
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -8,6 +9,46 @@ SITE = "https://lubitaworks.com"
 X_URL = "https://x.com/LUBITAWORKS"
 MAIL = "info@lubitaworks.com"
 FIRST_YEAR = 2026
+
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def has_asset(url: str) -> bool:
+    return (_ROOT / url.split("?")[0].lstrip("/")).is_file()
+
+
+def icon_src(slug: str) -> str:
+    """アプリアイコン。軽いwebp版（tools/optimize_assets.py variants で作る）があればそれ、無ければPNG。"""
+    return f"/assets/img/icons/{slug}.webp" if has_asset(f"/assets/img/icons/{slug}.webp") else f"/assets/img/icons/{slug}.png"
+
+
+def sticker_thumb(slug: str) -> str:
+    """スタンプ一覧用の画像。動くスタンプは1コマ目の静止画（-thumb.webp）、静止画のスタンプはメイン画像そのまま。"""
+    t = f"/assets/img/stickers/{slug}-thumb.webp"
+    return t if has_asset(t) else f"/assets/img/stickers/{slug}-main.webp"
+
+
+def banner_img(url: str, sizes: str, *, lazy: bool = True, alt: str = "") -> str:
+    """企画バナー。-480/-720/-960 のwebp版があれば srcset で選ばせる。無ければ元の画像（16:9）。"""
+    base = url.rsplit(".", 1)[0]
+    lz = ' loading="lazy"' if lazy else ""
+    if all(has_asset(f"{base}-{w}.webp") for w in (480, 720, 960)):
+        return (f'<img src="{escape(base)}-960.webp" srcset="{escape(base)}-480.webp 480w, {escape(base)}-720.webp 720w, {escape(base)}-960.webp 960w" '
+                f'sizes="{sizes}" alt="{escape(alt)}" width="960" height="540"{lz}>')
+    return f'<img src="{escape(url)}" alt="{escape(alt)}" width="1280" height="720"{lz}>'
+
+
+def shot_img(slug: str, i: int, ver: str, alt: str, *, sizes: str, lazy: bool = True) -> str:
+    """アプリのスクリーンショット（440x952）。-320 の縮小版があれば srcset で選ばせる。"""
+    b = f"/assets/img/apps/{slug}/shot{i}"
+    lz = ' loading="lazy"' if lazy else ""
+    srcset = (f' srcset="{b}-320.webp?v={ver} 320w, {b}.webp?v={ver} 440w" sizes="{sizes}"'
+              if has_asset(f"{b}-320.webp") else "")
+    return f'<img src="{b}.webp?v={ver}"{srcset} alt="{escape(alt)}" width="440" height="952"{lz}>'
+
+
+_LAZY_IMG = re.compile(r'<img\b(?=[^>]*\bloading="lazy")(?![^>]*\bdecoding=)')
 
 
 def analytics_token():
@@ -102,7 +143,7 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
     if full_title is None:   # full_title を渡すと、そのままタイトルにする（トップ用）
         full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
     f = FOOTER_TEXT[lang]
-    return f"""<!doctype html>
+    html = f"""<!doctype html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
@@ -135,6 +176,7 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 {_beacon()}</body>
 </html>
 """
+    return _LAZY_IMG.sub('<img decoding="async"', html)
 
 
 def breadcrumb(*parts):
