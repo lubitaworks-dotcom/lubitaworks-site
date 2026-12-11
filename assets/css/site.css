@@ -568,7 +568,8 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .pk-dot[aria-current="true"]::before { background: var(--ac); }
 .pk-fb { display: flex; align-items: center; justify-content: flex-end; background: linear-gradient(135deg, #1c2422 0%, #173a37 55%, #0e7c74 130%); color: #f5f6f1; }
 .pk-fb-in { display: flex; align-items: center; gap: clamp(12px, 3vw, 32px); padding-right: 7%; }
-.pk-fb-logo { height: clamp(56px, 17vw, 168px); width: auto; image-rendering: pixelated; }
+.pk-fb-logo { height: clamp(56px, 17vw, 168px); width: auto; }
+.pk-fb-lockup { width: clamp(150px, 40vw, 520px); height: auto; }
 .pk-fb-tx { display: flex; flex-direction: column; gap: clamp(4px, 1vw, 12px); }
 .pk-fb-name { font-family: 'Archivo Black', sans-serif; font-size: clamp(20px, 5vw, 52px); line-height: 1; letter-spacing: .02em; }
 .pk-fb-tag { font-size: clamp(11px, 2vw, 18px); color: #cfe3df; }

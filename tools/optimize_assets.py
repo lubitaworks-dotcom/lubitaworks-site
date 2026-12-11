@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 import os
 
 # 原本の場所（ローカル専用の素材置き場）。環境変数で指定する
-LAB = Path(os.environ["LUBITA_LAB_ASSETS"])      # 実験室/会社サイト_デザイン検証/handoff/assets
-STORE = Path(os.environ["LUBITA_STORE_ROOT"])    # 秘書室（{アプリ名}_AppStore素材 がある場所）
+LAB = Path(os.environ.get("LUBITA_LAB_ASSETS", "."))      # 実験室/会社サイト_デザイン検証/handoff/assets
+STORE = Path(os.environ.get("LUBITA_STORE_ROOT", "."))    # 秘書室（{アプリ名}_AppStore素材 がある場所）
 ICON_SRC = {"gensyu-log": "gensyu_log", "oyatsu-log": "oyatsu_log", "plants-biyori": "plants_biyori",
             "medaka-biyori": "medaka_biyori", "hakko-biyori": "hakko_biyori", "zettai-lock": "zettai_lock"}
 STORE_DIR = {"gensyu-log": "減酒ログ", "oyatsu-log": "おやつログ", "plants-biyori": "プランツびより",
@@ -42,26 +42,40 @@ def shots():
             print("shot", a["slug"], i, dst.stat().st_size // 1024, "KB")
 
 
+LOGO = ROOT / "assets/img/logo"
+
+
+def _rubita_head(size: int) -> Image.Image:
+    """立体ルビタの頭とアンテナ（正方形・透過）。小さいアイコン用に、体は入れない。"""
+    full = Image.open(LOGO / "rubita-3d-512.png").convert("RGBA")
+    w, h = full.size
+    head = full.crop((0, 0, w, round(h * 0.67)))
+    side = max(head.size)
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.alpha_composite(head, ((side - head.width) // 2, (side - head.height) // 2))
+    return sq.resize((size, size), Image.LANCZOS)
+
+
 def favicons():
-    """ルビタ（通常）のドット絵 20x20 から favicon 一式を作る。"""
-    src = Image.open(ROOT / "assets/img/rubita_normal_20.png").convert("RGBA")
-    big = src.resize((640, 640), Image.NEAREST)
-    big.resize((64, 64), Image.NEAREST).save(ROOT / "assets/img/favicon-64.png", optimize=True)
-    big.save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    """立体ルビタの頭から favicon 一式を作る（assets/img/logo/rubita-3d-512.png が元）。"""
+    head = _rubita_head(256)
+    head.resize((64, 64), Image.LANCZOS).save(ROOT / "assets/img/favicon-64.png", optimize=True)
+    head.save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     # iOSのホーム画面用: paper地に少し余白を付ける
     tile = Image.new("RGBA", (180, 180), (245, 246, 241, 255))
-    tile.alpha_composite(src.resize((140, 140), Image.NEAREST), (20, 20))
+    tile.alpha_composite(_rubita_head(144), (18, 18))
     tile.convert("RGB").save(ROOT / "assets/img/apple-touch-icon.png", optimize=True)
 
 
 def og():
-    """SNS共有用 1200x630。paper地にロゴ（ink）とルビタ。"""
+    """SNS共有用の予備 1200x630（og.png）。paper地に新しいタイトルロゴ（明るい背景用）と立体ルビタ。"""
     img = Image.new("RGB", (1200, 630), (245, 246, 241))
-    logo = Image.open(STORE / "SNS素材" / "lockup_transparent_ink.png").convert("RGBA")
+    logo = Image.open(LOGO / "lubita-lockup-light.png").convert("RGBA")
     logo = logo.resize((880, round(logo.height * 880 / logo.width)), Image.LANCZOS)
-    img.paste(logo, ((1200 - logo.width) // 2, 150), logo)
-    r = Image.open(ROOT / "assets/img/rubita_normal_20.png").convert("RGBA").resize((160, 160), Image.NEAREST)
-    img.paste(r, ((1200 - 160) // 2, 360), r)
+    img.paste(logo, ((1200 - logo.width) // 2, 90), logo)
+    r = Image.open(LOGO / "rubita-3d-256.png").convert("RGBA")
+    r = r.resize((round(r.width * 300 / r.height), 300), Image.LANCZOS)
+    img.paste(r, ((1200 - r.width) // 2, 290), r)
     img.save(ROOT / "assets/img/og.png", optimize=True)
 
 

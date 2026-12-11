@@ -162,7 +162,7 @@ def test_pickup_autoplay_off(tmp_path):
 
 def test_pickup_empty_renders_fallback(tmp_path):
     h = top(tmp_path)
-    assert "pk-fb" in h and "毎日ひとつ、うれしい発見。" in h and "/assets/img/logo-rubita" in h
+    assert "pk-fb" in h and "毎日ひとつ、うれしい発見。" in h and "/assets/img/logo/rubita-3d-256.png" in h and "lubita-lockup-dark.svg" in h
     assert 'class="pk-dots"' not in h
 
 

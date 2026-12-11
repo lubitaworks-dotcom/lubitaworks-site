@@ -63,8 +63,9 @@ def _date_overlay(d) -> str:
 
 def _fallback() -> str:
     return ('<div class="pk-slide pk-fb is-active"><div class="pk-fb-in">'
-            '<img class="pk-fb-logo" src="/assets/img/logo-rubita@2x.png" width="48" height="60" alt="">'
-            f'<div class="pk-fb-tx"><span class="pk-fb-name">LUBITA WORKS</span><span class="pk-fb-tag">{e(TAGLINE)}</span></div>'
+            '<img class="pk-fb-logo" src="/assets/img/logo/rubita-3d-256.png" width="188" height="256" alt="">'
+            '<img class="pk-fb-lockup" src="/assets/img/logo/lubita-lockup-dark.svg" width="1658" height="345" '
+            f'alt="LUBITA WORKS {e(TAGLINE)}">'
             '</div></div>')
 
 
