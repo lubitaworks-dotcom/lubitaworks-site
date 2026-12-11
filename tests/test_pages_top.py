@@ -128,6 +128,18 @@ def test_top_cut_block_uses_latest_cut(tmp_path):
     assert "新しいカット" in block and "古いカット" not in block and "（仮）作品" in block
 
 
+def test_top_cut_block_says_commentary_follows(tmp_path):
+    cut(tmp_path, "2027-01-19-k", "2027-01-19", title="新しいカット")
+    h = top(tmp_path)
+    block = h[h.index("top-cut"):h.index("top-series") if "top-series" in h else h.index("top-progs")]
+    assert "この場面の解説と裏話を読む" in block
+
+
+def test_top_column_has_no_read_more_clamp(tmp_path):
+    # コラムは全文を出す（続きを読むでの切り詰めはしない）
+    assert "続きを読む" not in top(tmp_path)
+
+
 def test_top_apps_link_via_go(tmp_path):
     h = top(tmp_path)
     block = h[h.index('class="top-apps'):h.index("top-news")]

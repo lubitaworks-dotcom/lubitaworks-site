@@ -110,7 +110,7 @@ def _column(a: Article, cols: list[Article], root: Path, today) -> str:
             f'<h2><a href="{e(home_href(a))}">{e(a.title)}</a></h2></header>'
             f'<div class="{cls}"><div class="col-body prose">{render_body(a, root)}'
             f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>'
-            f'<p class="col-more"><a href="{e(home_href(a))}">続きを読む</a></p>{fig}</div>'
+            f'{fig}</div>'
             f'{article_footer(a, prev=prev)}</article></section>')
 
 
@@ -124,7 +124,8 @@ def _cut(a: Article, today) -> str:
     return (f'<section class="top-cut top-sec" aria-label="今日の1カット">{_head("今日の1カット", "/cut/")}'
             f'<a class="top-cutcard" href="{e(home_href(a))}"><span class="top-cutimg">{img}</span>'
             f'<span class="top-cuttx"><span class="top-cut-meta">{new}{e(credit)}</span>'
-            f'<b>{e(a.title)}</b>{one}</span></a></section>')
+            f'<b>{e(a.title)}</b>{one}'
+            f'<span class="top-cut-more">この場面の解説と裏話を読む</span></span></a></section>')
 
 
 # ---------- 連載・企画・アプリ・お知らせ ----------
