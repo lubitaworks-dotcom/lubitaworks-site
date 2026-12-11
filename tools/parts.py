@@ -116,6 +116,14 @@ def sticker_cards(sets):
         f'<span class="nm">{nb(x["name"])}</span></a>' for x in sets)
 
 
+def sticker_tiles(sets):
+    """コンパクトなスタンプのタイル（/works/ 用。アプリ一覧の .top-app と同じ大きさ）。タップで /stickers/#<slug> へ。"""
+    return chr(10).join(
+        f'    <li><a class="stk-tile" href="/stickers/#{x["slug"]}">'
+        f'<img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="" width="240" height="240" loading="lazy">'
+        f'<span class="stk-tile-nm">{nb(x["name"])}</span>{NEWB if is_new(x) else ""}</a></li>' for x in sets)
+
+
 def zhead(sub, title="敵キャラ図鑑", img="rubita_surprised_20", alt="おどろくルビタ"):
     return f"""  <div class="zhead">
     <div class="rubita-frame s"><img src="/assets/img/{img}.png" alt="{alt}"></div>

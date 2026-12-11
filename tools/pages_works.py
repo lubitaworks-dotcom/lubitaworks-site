@@ -18,6 +18,18 @@ STORY_PROGRAM = "hitori-satsueijo"
 # apps.json に shots / blurb / features があれば、紹介文・特徴・スクリーンショット（横スクロール）も出す
 FEATURE = [("zettai-lock", "絶対ロック", "時間が来るまで、本当に何もできないスマホ時間"),
            ("nidone-lock", "二度寝ロック", "朝の二度寝を防ぐ")]
+# 注目のスタンプ（slug）。stickers.json に無い／visible でないものは飛ばす
+FEATURE_STICKERS = ["round-face-postcard-everyday", "round-face-postcard-seasons"]
+
+
+def _feature_sticker(x: dict) -> str:
+    s = e(x["slug"])
+    line = f'<a class="btn" href="{e(x["line_url"])}">LINEで見る</a>' if x.get("line_url") else ""
+    return (f'<div class="wf-card wf-stk"><div class="wf-ic"><img src="/assets/img/stickers/{s}-main.webp" alt="" '
+            f'width="240" height="240" loading="lazy"></div><div class="wf-tx"><h3><a href="/stickers/#{s}">{parts.nb(x["name"])}</a></h3>'
+            f'<p class="wf-cnt">{x["count"]}個入り</p></div>'
+            f'<div class="wf-more"><p class="wf-blurb">{e(x.get("blurb", ""))}</p>'
+            f'<div class="wf-btn">{line}<a class="btn line" href="/stickers/#{s}">スタンプ一覧で見る</a></div></div></div>')
 
 
 def _story_link(root: Path, slug: str) -> str:
@@ -77,6 +89,15 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     others = apply_order([a for a in apps if a["slug"] not in feat_slugs], order["apps"])
     jp = apply_order(parts.jp_stickers(parts.newest_first(x for x in stickers if x.get("visible"))), order["stickers"])
 
+    feat_st = [x for slug in FEATURE_STICKERS for x in stickers if x["slug"] == slug and x.get("visible")]
+    jp_rest = [x for x in jp if x["slug"] not in set(FEATURE_STICKERS)]
+    st_feature = (f"""<section class="works-feature wf-stickers" aria-labelledby="wfs-h">
+  <div class="tag">FEATURED</div>
+  <h2 class="hh" id="wfs-h">注目のスタンプ</h2>
+  <div class="wf-list wf-stk-list">{"".join(_feature_sticker(x) for x in feat_st)}</div>
+</section>
+
+""" if feat_st else "")
     feature = "".join(_feature(root, apps, s, n, t) for s, n, t in FEATURE)
     app_cards = "".join(f"<li>{app_tile(a, 64)}</li>" for a in others)
     body = f"""<section class="works-feature" aria-labelledby="wf-h">
@@ -85,16 +106,16 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
   <div class="wf-list">{feature}</div>
 </section>
 
-<section class="blk works-apps">
+{st_feature}<section class="blk works-apps">
   <h2 class="hh">アプリ</h2>
   <ul class="works-list">{app_cards}</ul>
 </section>
 
 <section class="blk works-stickers">
   <h2 class="hh">LINEスタンプ</h2>
-  <div class="cards">
-{parts.sticker_cards(jp)}
-  </div>
+  <ul class="works-list stk-tiles">
+{parts.sticker_tiles(jp_rest)}
+  </ul>
   <p><a class="btn line" href="/stickers/">スタンプをすべて見る（{len(jp)}セット）</a></p>
 </section>"""
     return {"/works/": page(title="つくったもの", path="/works/", body=body, crumb=breadcrumb(("つくったもの", None)),

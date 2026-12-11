@@ -228,3 +228,35 @@ def test_stickers_page_follows_order(tmp_path, monkeypatch):
     h = pages_stickers.build(order_path=order_file(tmp_path, stickers=["b"]), all_stickers=sts)["/stickers/"]
     i = {s: h.index(f'<article class="stk" id="{s}">') for s in "abc"}
     assert i["b"] < i["c"] < i["a"]
+
+
+# ---- /works/ 注目のスタンプ・コンパクトタイル ----
+FE, FS = "round-face-postcard-everyday", "round-face-postcard-seasons"
+
+
+def test_works_feature_stickers(tmp_path):
+    sts = [stk(FE, "2026-12-06", name="毎日編", count=40), stk(FS, "2026-12-07", name="四季編", count=40), stk("o", "2026-11-01")]
+    h = works(tmp_path, stickers=sts)
+    assert "注目のスタンプ" in h
+    sec = h.split('class="works-feature wf-stickers"')[1].split("</section>")[0]
+    assert sec.count('class="wf-card wf-stk"') == 2
+    assert "40個入り" in sec and "LINEで見る" in sec and f'href="/stickers/#{FE}"' in sec and "スタンプ一覧で見る" in sec
+    assert f"{FE}-main.webp" in sec and "-sheet.webp" not in h
+    # タイル欄には重複して出ない（注目の2つ以外は出る）
+    tiles = h.split('class="blk works-stickers"')[1]
+    assert FE not in tiles and FS not in tiles and "/stickers/#o" in tiles
+    assert "（3セット）" in tiles   # 全セット数は注目分も含む
+    assert h.index("注目のアプリ") < h.index("注目のスタンプ") < h.index('class="blk works-apps"')
+
+
+def test_works_feature_stickers_hidden_or_missing(tmp_path):
+    h = works(tmp_path, stickers=[stk(FE, visible=False), stk("o")])
+    assert "注目のスタンプ" not in h and "wf-stickers" not in h
+    assert "/stickers/#o" in h
+
+
+def test_works_compact_sticker_tiles(tmp_path):
+    h = works(tmp_path, stickers=[stk("o")])
+    tiles = h.split('class="blk works-stickers"')[1]
+    assert 'class="stk-tile" href="/stickers/#o"' in tiles and 'class="card"' not in tiles
+    assert "LINEスタンプ" in tiles and "スタンプをすべて見る" in tiles
