@@ -536,6 +536,13 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .works-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .works-list > li { display: flex; }
 .works-list > li > .app-card { flex: 1; }
+.works-list .app-card { align-items: flex-start; }
+.works-list .app-card-tx { flex: 1; align-self: stretch; }
+.works-list .app-card-tx > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.6em); line-height: 1.6; }
+.works-list .app-card-btn { flex-wrap: nowrap; margin-top: auto; padding-top: 6px; }
+.works-list .app-card-btn .btn { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.works-list .app-card-btn .btn:only-child { flex: 0 1 calc(50% - 4px); }
+@media (max-width: 640px) { .works-list .app-card-tx > span { min-height: 0; } .works-list .app-card-btn { padding-top: 4px; } }
 @media (max-width: 560px) {
   .wf-card { flex-direction: column; align-items: flex-start; padding: 16px; }
   .prof-rubita { flex-direction: column; align-items: flex-start; }
