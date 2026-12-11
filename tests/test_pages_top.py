@@ -213,7 +213,7 @@ STK = [{"slug": "s-one", "name": "スタンプ壱", "count": 24, "release_date":
 
 def test_news_items_newest_first_and_links():
     items = pages_news.news_items(APPS, STK)
-    assert items[0]["date"] == "2026-12-09" and items[0]["href"] == "/stickers/#s-one"
+    assert items[0]["date"] == "2026-12-09" and items[0]["href"] == "/stickers/s-one/"
     assert items[1]["href"] == "/apps/a-app/"
     assert [i["date"] for i in items] == sorted((i["date"] for i in items), reverse=True)
 

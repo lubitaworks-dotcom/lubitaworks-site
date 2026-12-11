@@ -111,7 +111,7 @@ def sticker_toc(sets):
 
 def sticker_cards(sets):
     return chr(10).join(
-        f'    <a class="card" href="/stickers/#{x["slug"]}" style="text-decoration:none"><span class="cap dot">LINE STICKER / {x["count"]}{NEWB if is_new(x) else ""}</span>'
+        f'    <a class="card" href="/stickers/{x["slug"]}/" style="text-decoration:none"><span class="cap dot">LINE STICKER / {x["count"]}{NEWB if is_new(x) else ""}</span>'
         f'<div class="art"><img src="/assets/img/stickers/{x["slug"]}-main.webp" alt="{e(x["name"])}のメイン画像" width="240" height="240" loading="lazy"></div>'
         f'<span class="nm">{nb(x["name"])}</span></a>' for x in sets)
 

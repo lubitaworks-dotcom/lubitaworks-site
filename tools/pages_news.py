@@ -24,7 +24,7 @@ def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
         else:
             note = f'「{s["name"]}」を発売（{s["count"]}個入り）'
         items.append({"date": s["release_date"], "label": f"LINEスタンプ{parts.region_tag(s)}", "note": note,
-                      "href": f'/stickers/#{s["slug"]}'})
+                      "href": f"/stickers/{s['slug']}/"})
     for a in apps:
         for d in a.get("devlog", []):
             if d.get("date"):
