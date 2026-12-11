@@ -176,3 +176,8 @@ def test_extra_blank_lines_become_gaps():
 def test_gap_before_heading():
     h = render_body(art("あ\n\n\n## 見出し\nい"))
     assert squash(h) == '<p>あ</p><div class="gap" aria-hidden="true"></div><h2>見出し</h2><p>い</p>'
+
+
+def test_parenthesized_paragraph_is_note():
+    h = render_body(art("本文です。\n\n（ここは注記です。）\n\n（本文の途中の括弧）を含む文です。"))
+    assert squash(h) == '<p>本文です。</p><p class="note">（ここは注記です。）</p><p>（本文の途中の括弧）を含む文です。</p>'

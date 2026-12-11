@@ -89,7 +89,9 @@ def _render_common(lines: list[tuple[int, str]], root: Path) -> list[str]:
 
     def flush():
         if para:
-            out.append("<p>" + "<br>".join(_inline(l, root) for l in para) + "</p>")
+            # 全体が（…）で囲まれた段落は注記として、少し小さく控えめに出す
+            note = para[0].startswith("（") and para[-1].endswith("）")
+            out.append(('<p class="note">' if note else "<p>") + "<br>".join(_inline(l, root) for l in para) + "</p>")
             para.clear()
 
     def gap():
