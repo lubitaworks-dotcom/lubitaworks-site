@@ -21,6 +21,7 @@ TITLE = f"LUBITA WORKS｜{TAGLINE}"
 DESC = "LUBITA WORKS（ルビタワークス）は、毎日ひとつ、うれしい発見を届ける読みもののサイト。コラム・連載・今日の1カットと、アプリ・LINEスタンプを並べています。"
 SERIES_COUNT = 6      # 連載の欄（3列×2行）
 TOP_APPS = 4          # つくったものの欄（もっと見る → /works/）
+INTRO = "LUBITA WORKS は、アプリやLINEスタンプをつくる個人のサイトです。毎日ひとつ、読みものを更新しています。"   # 初見向けの説明（運営者の氏名・住所は出さない）
 TOP_NEWS = 5          # お知らせの欄（もっと見る → /news/）
 
 # 外部読み込み・eval なし。JSが無ければ1枚目だけが見え、丸印は出ない（hidden のまま）。
@@ -174,6 +175,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     blocks = [
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
         _pickup(load_pickup(pickup_path, root), latest_col),
+        f'<p class="top-intro">{e(INTRO)}</p>',
         _column(latest_col, cols, root, today) if latest_col else "",
         _cut(cut, today) if cut else "",
         _series(arts, names, today),

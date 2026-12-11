@@ -4,7 +4,7 @@ from html import escape as e
 
 import parts
 from lib import breadcrumb, page
-from site_parts import DATA, apply_order, load_works_order
+from site_parts import DATA, apply_order, load_works_order, more_block
 
 AUTHOR = "https://line.me/S/shop/sticker/author/6779143"
 
@@ -48,7 +48,17 @@ def _jp_date(d):
     return f"{y}年{int(m)}月{int(dd)}日"
 
 
-def _detail(x):
+def _others(x, all_sets):
+    """同じ種別（日本向け／海外向け）の別のスタンプ3つ（新しい順）。アプリ詳細への1行つき（「つくったものへ」は上のボタン）。"""
+    same = [y for y in all_sets if y["slug"] != x["slug"] and bool(y.get("region")) == bool(x.get("region"))][:3]
+    lis = "".join(f'<li><a href="/stickers/{y["slug"]}/"><span>{parts.nb(y["name"])}</span></a></li>' for y in same)
+    kind = "海外限定版" if x.get("region") else "LINEスタンプ"
+    inner = (f'<ul class="reads reads-stk">{lis}</ul>' if lis else "")
+    inner += ('<p class="rd-links"><a href="/works/#apps">アプリもつくっています</a></p>')
+    return more_block(f"ほかの{kind}", inner, "ほかのスタンプ")
+
+
+def _detail(x, all_sets=()):
     """個別詳細 /stickers/<slug>/ の本文。一覧（_set）と同じ見た目で、全体シートは最初から開いて見せる。価格は出さない。"""
     reg = parts.REGIONS[x["region"]] if x.get("region") else None
     if x.get("line_url"):
@@ -86,20 +96,22 @@ def _detail(x):
     <div class="sheet"><img src="/assets/img/stickers/{x["slug"]}-sheet.webp" alt="{e(x["alt"])}" width="960" height="{h}" loading="lazy"></div>
   </article>
   <div style="display:flex;flex-wrap:wrap;gap:8px 16px"><a class="btn line dot" href="/stickers/">&gt; スタンプ一覧へ</a><a class="btn line dot" href="/works/">&gt; つくったものへ</a></div>
+  {_others(x, all_sets)}
 </section>"""
 
 
 def build_details(sets=None):
     """visible な全セット（日本向け・海外限定版）の /stickers/<slug>/。"""
     out = {}
-    for x in (parts.load_stickers() if sets is None else sets):
+    sets = parts.load_stickers() if sets is None else sets
+    for x in sets:
         path = f'/stickers/{x["slug"]}/'
         reg = parts.REGIONS[x["region"]] if x.get("region") else None
         title = f'{x["name"]}（LINEスタンプ）'
         desc = x["blurb"] + (f'（{reg["name"]}のLINEストア限定。日本では購入できません）' if reg else "")
         out[path] = page(title=title, path=path,
                          crumb=breadcrumb(("つくったもの", "/works/"), (x["name"], None)),
-                         og_image=f'/assets/img/stickers/{x["slug"]}-main.webp', desc=desc, body=_detail(x))
+                         og_image=f'/assets/img/stickers/{x["slug"]}-main.webp', desc=desc, body=_detail(x, sets))
     return out
 
 

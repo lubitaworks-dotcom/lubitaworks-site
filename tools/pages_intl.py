@@ -17,7 +17,7 @@ FONT_CSS = {
     "zh-Hant": "<style>body{font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif}</style>\n",
     "ko": "<style>body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}</style>\n",
 }
-POLICY_NOTE_CSS = "<style>.policy .note{font-size:14px;opacity:.85;border-left:3px solid var(--ac);padding-left:10px}</style>\n"
+POLICY_NOTE_CSS = "<style>.policy .note{font-size:14px;color:var(--mu);border-left:3px solid var(--ac);padding-left:10px}</style>\n"
 
 LANGS = {
     "en": {
@@ -81,7 +81,7 @@ def _support(lang, t):
     d = t["dir"]
     body = f"""<section class="blk" style="padding-top:8px">
   <div class="tag">[ 04 ] SUPPORT</div>
-  <h2 class="hh">{e(t["support_head"])}</h2>
+  <h1 class="hh hs">{e(t["support_head"])}</h1>
   <p class="muted">{e(t["support_lead"])}</p>
   <div class="support">
     <div><b style="color:var(--hd)">{e(t["contact"])}</b><br><span class="muted" style="font-size:14px">{e(t["email"])}</span></div>

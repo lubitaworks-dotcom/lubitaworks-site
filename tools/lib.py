@@ -48,17 +48,36 @@ SUPPORT_PATH = {"ja": "/support/", "en": "/en/support/", "zh-Hant": "/zh-hant/su
 
 
 TAGLINE = "毎日ひとつ、うれしい発見。"
-MENU = [("コラム", "/column/", ""), ("連載", "/series/", ""), ("つくったもの", "/works/", " am"), ("るびるびた", "/rubirubita/", "")]
+MENU = [("コラム", "/column/", ""), ("連載", "/series/", ""), ("つくったもの", "/works/", ""), ("るびるびた", "/rubirubita/", "")]
+# メニューの現在地。パスの先頭がこれに当たる項目に aria-current を付ける（そのページ自体なら "page"、配下の詳細なら "true"）。
+# アプリ・スタンプの詳細は「つくったもの」の配下として扱う。メニューに無いページ（今日の1カット・運営・お知らせ等）は付けない
+SECTION_PREFIX = {"/column/": "/column/", "/series/": "/series/", "/works/": "/works/", "/apps/": "/works/", "/stickers/": "/works/",
+                  "/rubirubita/": "/rubirubita/"}
+
+
+def current_section(path):
+    """path（'/column/x/' の形）が属するメニュー項目の href。属さなければ None。"""
+    for pre, href in SECTION_PREFIX.items():
+        if path.startswith(pre):
+            return href
+    return None
 LANG_LINKS = [("English", "/en/support/"), ("한국어", "/ko/support/"), ("繁體中文", "/zh-hant/support/")]
 
 
-def _header(lang, f):
+def _header(lang, f, path=""):
     brand = ('<a class="logo" href="/" aria-label="LUBITA WORKS">'
              '<img src="/assets/img/logo/rubita-3d-68.png" srcset="/assets/img/logo/rubita-3d-68.png 2x, /assets/img/logo/rubita-3d-102.png 3x" '
              'width="25" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a>')
     if lang != "ja":  # 多言語ページ: ロゴだけ（日本語のメニュー・ひとことは出さない）
         return f'<header class="site"><div class="brand">{brand}</div></header>'
-    items = "".join(f'<a class="m{cls}" href="{href}">{label}</a>' for label, href, cls in MENU)
+    cur = current_section(path)
+
+    def item(label, href, cls):
+        mark = ""
+        if href == cur:
+            mark = f' aria-current="{"page" if path == href else "true"}"'
+        return f'<a class="m{cls}" href="{href}"{mark}>{label}</a>'
+    items = "".join(item(*m) for m in MENU)
     return (f'<header class="site"><div class="brand">{brand}<span class="tagline">{TAGLINE}</span></div>'
             f'<nav class="site" aria-label="{f["nav"]}">{items}</nav></header>')
 
@@ -72,7 +91,7 @@ def _footer(lang, f):
         return (f'<footer class="site"><div class="fl">{links}</div><div class="fl fl-lang">{langs}</div>'
                 f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
     tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""
-    return (f'<footer class="site"><div class="fl"><a href="/about/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</div>'
+    return (f'<footer class="site"><div class="fl"><a href="/company/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</div>'
             f'<div class="fl">{f["contact"]}<a href="mailto:{MAIL}">{MAIL}</a></div>'
             f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
 
@@ -105,7 +124,7 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 <body>
 <div class="wrap">
 
-{_header(lang, f)}
+{_header(lang, f, path)}
 {crumb}
 {body}
 

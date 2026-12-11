@@ -128,7 +128,7 @@ def zhead(sub, title="敵キャラ図鑑", img="rubita3d/surprised-256.webp", al
     return f"""  <div class="zhead">
     <div class="rubita-frame s"><img src="/assets/img/{img}" alt="{alt}" width="256" height="256" loading="lazy"></div>
     <div class="t">
-      <h2 class="hh">{title}</h2>
+      <h1 class="hh hs">{title}</h1>
       <p class="muted">{e(sub)}</p>
     </div>
   </div>"""

@@ -21,5 +21,5 @@ def build():
         path = f"/privacy/{slug}/"
         app_page = slug in app_slugs   # 二度寝ロックは公開前でアプリ詳細ページが無い→リンクにしない
         out[path] = page(title=m["title"], desc=m["desc"], path=path, body=body,
-                         crumb=breadcrumb(("apps", "/#apps"), (slug, f"/apps/{slug}/" if app_page else None), ("privacy", None)))
+                         crumb=breadcrumb(("つくったもの", "/works/"), (slug, f"/apps/{slug}/" if app_page else None), ("privacy", None)))
     return out

@@ -100,18 +100,19 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
 """ if feat_st else "")
     feature = "".join(_feature(root, apps, s, n, t) for s, n, t in FEATURE)
     app_cards = "".join(f"<li>{app_tile(a, 64)}</li>" for a in others)
-    body = f"""<section class="works-feature" aria-labelledby="wf-h">
+    body = f"""<h1 class="sr-only">つくったもの</h1>
+<section class="works-feature" aria-labelledby="wf-h">
   <div class="tag">FEATURED</div>
   <h2 class="hh" id="wf-h">注目のアプリ</h2>
   <div class="wf-list">{feature}</div>
 </section>
 
-<section class="blk works-apps">
+<section class="blk works-apps" id="apps">
   <h2 class="hh">アプリ</h2>
   <ul class="works-list">{app_cards}</ul>
 </section>
 
-{st_feature}<section class="blk works-stickers">
+{st_feature}<section class="blk works-stickers" id="stickers">
   <h2 class="hh">LINEスタンプ</h2>
   <ul class="works-list stk-tiles">
 {parts.sticker_tiles(jp_rest)}

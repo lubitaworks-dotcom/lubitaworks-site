@@ -14,7 +14,7 @@ def _support():
   <div class="zhead">
     <div class="rubita-frame s"><img src="/assets/img/rubita3d/happy-256.webp" alt="にっこりするルビタ"></div>
     <div class="t">
-      <h2 class="hh">サポート</h2>
+      <h1 class="hh hs">サポート</h1>
       <p class="muted">アプリのご質問・ご要望・不具合のご連絡は、メールでお問い合わせください。件名か本文に、アプリの名前を添えていただけると助かります。</p>
     </div>
   </div>

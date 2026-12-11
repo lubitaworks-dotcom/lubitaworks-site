@@ -24,7 +24,7 @@ def build():
     rows = "\n".join(f"      <tr><th scope=\"row\">{k}</th><td>{v}</td></tr>" for k, v in ROWS)
     body = f"""<section class="blk" style="padding-top:8px">
   <div class="tag">[ 06 ] LEGAL</div>
-  <h2 class="hh">特定商取引法に基づく表記</h2>
+  <h1 class="hh hs">特定商取引法に基づく表記</h1>
   <div class="about">
     <p class="muted" style="margin:16px 0 8px">LUBITA WORKS のアプリ内課金（買い切り）に関する表記です。</p>
     <table class="tbl">

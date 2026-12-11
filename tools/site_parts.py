@@ -179,6 +179,28 @@ def article_footer(a: Article, prev: Article | None = None) -> str:
     return f'<aside class="afoot">{card}<div class="afoot-row">{"".join(items)}</div></aside>{SHARE_JS}'
 
 
+def recent_columns(articles: list[Article], exclude: Article | None = None, limit: int = 3) -> list[Article]:
+    """公開済みのコラムを新しい順に limit 件（exclude は除く）。articles は load_articles の結果（未来日付は入っていない）。"""
+    return [a for a in articles if a.section == "column" and a is not exclude][:limit]
+
+
+def reads_list(items: list[Article]) -> str:
+    """読みものの短い一覧（日付＋題名の1行ずつ）。画像は出さない（軽く、静かに）。"""
+    lis = "".join(f'<li><a href="{e(home_href(a))}"><time datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>'
+                  f'<span>{e(a.title)}</span></a></li>' for a in items)
+    return f'<ul class="reads">{lis}</ul>' if lis else ""
+
+
+def more_block(heading: str, inner: str, label: str | None = None) -> str:
+    """記事・詳細ページの末尾に静かに置く「ほかの読みもの」枠。inner が空なら何も出さない。"""
+    if not inner:
+        return ""
+    return f'<aside class="rd-more" aria-label="{e(label or heading)}"><h2 class="rd-h">{e(heading)}</h2>{inner}</aside>'
+
+
+MORE_LINKS = '<p class="rd-links"><a href="/series/">連載を読む</a><a href="/cut/">今日の1カットを見る</a></p>'
+
+
 def todays_cut(articles: list[Article], today: datetime.date | None = None) -> Article | None:
     """今日の1カット: 公開日が今日の cut があればそれ、無ければ直近の公開済み。1本も無ければ None。
     権利の確認状況は扱わない（編集部の内部表にだけある）。"""
