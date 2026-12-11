@@ -522,6 +522,8 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .wf-btn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .wf-soon { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 22px; background: var(--hd); color: var(--bg); font-weight: 700; }
 .works-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.works-list > li { display: flex; }
+.works-list > li > .app-card { flex: 1; }
 @media (max-width: 560px) {
   .wf-card { flex-direction: column; align-items: flex-start; padding: 16px; }
   .prof-rubita { flex-direction: column; align-items: flex-start; }
