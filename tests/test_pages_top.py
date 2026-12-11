@@ -112,7 +112,7 @@ def test_top_order_and_prev_is_yesterdays_column(tmp_path):
     cut(tmp_path, "2027-01-19-k", "2027-01-19")
     ser(tmp_path, "2027-01-19-s", "2027-01-19")
     h = top(tmp_path)
-    pos = [h.index(k) for k in ('class="pk', "col-article", 'class="afoot"', "top-cut", "top-series", 'class="top-progs"',
+    pos = [h.index(k) for k in ('class="pk', "top-cut", "col-article", 'class="afoot"', "top-series", 'class="top-progs"',
                                  "top-apps", "top-news")]
     assert pos == sorted(pos)
     m = re.search(r'<a class="afoot-prev" href="([^"]+)"><small>([^<]+)</small>([^<]+)</a>', h)

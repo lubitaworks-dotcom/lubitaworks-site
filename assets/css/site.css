@@ -617,16 +617,16 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .top-column a.afoot-x svg { width: 11px; height: 11px; }
 .top-column a.afoot-x::after { content: ""; position: absolute; inset: -12px; }
 /* 今日の1カット */
-.top-cutcard { display: flex; gap: 14px; align-items: flex-start; padding: 12px; background: var(--pn); border: 1px solid var(--ln); color: var(--tx); text-decoration: none; }
+.top-cutcard { display: flex; gap: 22px; align-items: center; padding: 14px; background: var(--pn); border: 1px solid var(--ln); color: var(--tx); text-decoration: none; }
 .top-cutcard:hover b { color: var(--ach); text-decoration: underline; }
-.top-cutimg { flex: none; width: 210px; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--grid); line-height: 0; }
+.top-cutimg { flex: none; width: 440px; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--grid); line-height: 0; }
 .top-cutimg img, .top-cutimg .acard-ph { display: block; width: 100%; height: 100%; object-fit: cover; }
-.top-cuttx { display: flex; flex-direction: column; gap: 0; min-width: 0; font-size: 12.5px; line-height: 1.8; }
-.top-cuttx b { margin: 2px 0 4px; font-size: 15px; line-height: 1.5; color: var(--hd); overflow-wrap: anywhere; }
-.top-cut-meta { font-size: 11px; color: var(--ac); overflow-wrap: anywhere; }
+.top-cuttx { display: flex; flex-direction: column; gap: 0; min-width: 0; font-size: 14px; line-height: 1.8; }
+.top-cuttx b { margin: 4px 0 8px; font-size: 21px; line-height: 1.5; color: var(--hd); overflow-wrap: anywhere; }
+.top-cut-meta { font-size: 12px; color: var(--ac); overflow-wrap: anywhere; }
 .top-cut-meta .acard-new { margin-right: 4px; font-size: 9px; padding: 1px 5px; border-radius: 2px; }
 .top-cut-sum { color: var(--tx); overflow-wrap: anywhere; }
-.top-cut-more { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--ac); }   /* この先に解説・裏話があることを示す */
+.top-cut-more { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--ac); }   /* この先に解説・裏話があることを示す */
 .top-cut-more::after { content: " \2192"; }
 .top-cutcard:hover .top-cut-more { color: var(--ach); text-decoration: underline; }
 /* 連載: 白い枠つきのカード3列（サムネイル＋企画名・日付＋タイトル） */

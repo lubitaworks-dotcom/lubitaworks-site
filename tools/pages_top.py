@@ -177,8 +177,8 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
         _pickup(load_pickup(pickup_path, root), latest_col),
         f'<p class="top-intro">{e(INTRO)}</p>',
+        _cut(cut, today) if cut else "",   # 毎日変わる今日の1カットを、コラム全文より先に見せる
         _column(latest_col, cols, root, today) if latest_col else "",
-        _cut(cut, today) if cut else "",
         _series(arts, names, today),
         _programs(),
         _apps(apps),
