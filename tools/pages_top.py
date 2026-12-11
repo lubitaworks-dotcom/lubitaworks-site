@@ -155,7 +155,7 @@ def _app_tile(a: dict) -> str:
 
 
 def _apps(apps: list[dict]) -> str:
-    # 力を入れているアプリ（絶対ロック・二度寝ロック。apps.json に無いものは飛ばす）→ works_order.json の順
+    # 注目のアプリ（絶対ロック・二度寝ロック。apps.json に無いものは飛ばす）→ works_order.json の順
     order = load_works_order()   # 並び順は実データで検証し、渡された apps に書かれた slug が無ければ読み飛ばす
     feat = [s for s, _, _ in FEATURE]
     by = {a["slug"]: a for a in apps}

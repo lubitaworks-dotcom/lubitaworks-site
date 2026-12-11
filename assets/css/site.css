@@ -521,6 +521,18 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .wf-tx p { margin: 0; color: var(--mu); overflow-wrap: anywhere; }
 .wf-btn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .wf-soon { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 22px; background: var(--hd); color: var(--bg); font-weight: 700; }
+.wf-card { flex-wrap: wrap; }
+.wf-tx { flex: 1 1 260px; }
+.wf-more { flex: 1 0 100%; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.wf-blurb { margin: 0; line-height: 1.8; overflow-wrap: anywhere; }
+.wf-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wf-feats li { padding: 4px 12px; border: 1.5px solid var(--amf); background: var(--bg); color: var(--hd); font-size: 13.5px; font-weight: 700; }
+.wf-shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 12px; scrollbar-width: thin; scrollbar-color: var(--amf) transparent; }
+.wf-shots::-webkit-scrollbar { height: 6px; }
+.wf-shots::-webkit-scrollbar-thumb { background: var(--amf); border-radius: 3px; }
+.wf-shots img { flex: none; height: 360px; width: auto; aspect-ratio: 440 / 952; scroll-snap-align: start; border: 2px solid var(--amf); background: var(--bg); display: block; }
+.wf-detail { margin: 0; }
+.wf-detail a { font-weight: 700; color: var(--ac); }
 .works-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .works-list > li { display: flex; }
 .works-list > li > .app-card { flex: 1; }
@@ -713,6 +725,9 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
   .wf-tx { gap: 4px; }
   .wf-tx h3 { font-size: 17px; }
   .wf-tx p { font-size: 12.5px; }
+  .wf-shots img { height: 260px; }
+  .wf-shots { gap: 10px; }
+  .wf-feats li { font-size: 12.5px; padding: 3px 9px; }
   .works-list { gap: 10px; }
   .app-card { padding: 10px; gap: 10px; }
   .app-card-ic img { width: 48px; height: 48px; border-radius: 11px; }

@@ -132,12 +132,26 @@ def test_works_feature_two_apps(tmp_path):
     assert "減酒ログ" in rest and "/apps/gensyu-log/" in rest
 
 
+def test_works_feature_heading_and_shots(tmp_path):
+    shots = [{"file": "x.png", "alt": f"画面{i}"} for i in range(1, 10)]
+    ap = [app("zettai-lock", "絶対ロック", blurb="紹介文です", features=[{"title": "特徴A", "body": "b"}], shots=shots)] + apps_set()[1:]
+    h = works(tmp_path, apps=ap)
+    feat = h.split('class="works-feature"')[1].split("</section>")[0]
+    assert "注目のアプリ" in h and "力を入れている" not in h
+    assert feat.count('loading="lazy"') >= 9 and 'width="440" height="952"' in feat
+    assert "/assets/img/apps/zettai-lock/shot9.webp" in feat and 'alt="画面3"' in feat
+    assert 'class="wf-shots" tabindex="0" aria-label=' in feat
+    assert "紹介文です" in feat and "特徴A" in feat and "/apps/zettai-lock/" in feat
+    assert feat.count('class="wf-shots"') == 1   # 二度寝ロック（shotsなし）には出ない
+
+
 def test_works_nidone_coming_soon_without_store(tmp_path):
     h = works(tmp_path)
     feat = h.split('class="works-feature"')[1].split("</section>")[0]
     assert "近日公開" in feat
     assert "/go/nidone-lock" not in h and "/apps/nidone-lock" not in h
     assert "企画の話を読む" not in feat   # 該当記事なし
+    assert "wf-shots" not in feat and "wf-more" not in feat   # shots等なしの簡易カード
 
 
 def test_works_nidone_store_buttons_when_available(tmp_path):

@@ -1,4 +1,4 @@
-"""つくったもの /works/。上に「いま力を入れているアプリ」（絶対ロック・二度寝ロック）、その下にアプリ、LINEスタンプ。
+"""つくったもの /works/。上に「注目のアプリ」（絶対ロック・二度寝ロック）、その下にアプリ、LINEスタンプ。
 並び順は tools/data/works_order.json（書かれた順→書かれていないものは新しい順）。図鑑は載せない。"""
 from __future__ import annotations
 
@@ -9,11 +9,13 @@ from pathlib import Path
 import parts
 from content import load_articles
 from lib import breadcrumb, page
+from pages_apps import _ver
 from site_parts import DATA, app_card, apply_order, home_href, load_works_order
 
 ROOT = Path(__file__).resolve().parent.parent
 STORY_PROGRAM = "hitori-satsueijo"
-# 力を入れているアプリ。apps.json に無い間（公開前）に使う名前と一言。ストア情報（apple_id）が入れば、ボタンが出る
+# 注目のアプリ。apps.json に無い間（公開前）に使う名前と一言。ストア情報（apple_id）が入れば、ボタンが出る。
+# apps.json に shots / blurb / features があれば、紹介文・特徴・スクリーンショット（横スクロール）も出す
 FEATURE = [("zettai-lock", "絶対ロック", "時間が来るまで、本当に何もできないスマホ時間"),
            ("nidone-lock", "二度寝ロック", "朝の二度寝を防ぐ")]
 
@@ -41,8 +43,26 @@ def _feature(root: Path, apps: list[dict], slug: str, fb_name: str, fb_tag: str)
     else:
         btns = '<span class="wf-soon">近日公開</span>'
         name_h = e(name)
+    more = _more(a) if a else ""
     return (f'<div class="wf-card"><div class="wf-ic">{ic}</div><div class="wf-tx"><h3>{name_h}</h3>'
-            f'<p>{e(tag)}</p><div class="wf-btn">{btns}{_story_link(root, slug)}</div></div></div>')
+            f'<p>{e(tag)}</p><div class="wf-btn">{btns}{_story_link(root, slug)}</div></div>{more}</div>')
+
+
+def _more(a: dict) -> str:
+    """紹介文・特徴の見出し・スクリーンショット・詳細リンク。apps.json に無い項目は出さない（公開前は空）。"""
+    out = ""
+    if a.get("blurb"):
+        out += f'<p class="wf-blurb">{e(a["blurb"])}</p>'
+    if a.get("features"):
+        out += '<ul class="wf-feats">' + "".join(f'<li>{e(f["title"])}</li>' for f in a["features"]) + "</ul>"
+    if a.get("shots"):
+        imgs = "".join(
+            f'<img src="/assets/img/apps/{e(a["slug"])}/shot{i}.webp?v={_ver(a["slug"], i)}" alt="{e(s["alt"])}" '
+            f'width="440" height="952" loading="lazy">' for i, s in enumerate(a["shots"], 1))
+        out += f'<div class="wf-shots" tabindex="0" aria-label="{e(a["name"])}のスクリーンショット（横にスクロール）">{imgs}</div>'
+    if out and a.get("apple_id"):
+        out += f'<p class="wf-detail"><a href="/apps/{e(a["slug"])}/">アプリの詳細を見る</a></p>'
+    return f'<div class="wf-more">{out}</div>' if out else ""
 
 
 def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[dict] | None = None,
@@ -61,7 +81,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     app_cards = "".join(f"<li>{app_card(a['slug'], apps)}</li>" for a in others)
     body = f"""<section class="works-feature" aria-labelledby="wf-h">
   <div class="tag">FEATURED</div>
-  <h2 class="hh" id="wf-h">いま力を入れているアプリ</h2>
+  <h2 class="hh" id="wf-h">注目のアプリ</h2>
   <div class="wf-list">{feature}</div>
 </section>
 
