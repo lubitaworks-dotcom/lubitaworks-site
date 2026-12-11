@@ -112,7 +112,7 @@ footer.site .fl { gap: 0; }
 .motif { display: block; width: 100%; height: auto; opacity: .55; image-rendering: pixelated; margin-bottom: 8px; }   /* 桜島モチーフ */
 
 /* ============ 4. 部品: ターミナル窓・ボタン・ルビタ ============ */
-.win { background: var(--pn); border: 2px solid var(--ac); box-shadow: var(--sd) var(--sd) 0 var(--sh); }
+.win { background: var(--pn); border: 2px solid var(--ac); }
 .win-bar { display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--hb); color: var(--hbt); font-size: 14px; }
 .win-bar i { width: 10px; height: 10px; display: inline-block; background: var(--hbt); opacity: .9; }
 .win-bar i:nth-child(1) { background: var(--amf); opacity: 1; }
@@ -129,10 +129,10 @@ footer.site .fl { gap: 0; }
 .btn.am:hover { color: var(--onam); }
 
 /* ルビタの枠は2サイズだけ: L（トップのヒーロー 240px）／ S（それ以外 104px。スマホは72px）。枠線・影は共通 */
-.rubita-frame { width: 240px; height: 240px; max-width: 100%; background: var(--pn); border: 3px solid var(--ac); box-shadow: var(--sd) var(--sd) 0 var(--sh); padding: 10px; }
+.rubita-frame { width: 240px; height: 240px; max-width: 100%; background: var(--pn); border: 3px solid var(--ac); padding: 10px; }
 .rubita-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.rubita-frame.s { width: 104px; height: 104px; padding: 8px; box-shadow: 4px 4px 0 var(--sh); flex: none; }
-.bubble { position: relative; background: var(--pn); border: 2px solid var(--ac); box-shadow: 4px 4px 0 var(--sh); padding: 12px 18px; font-weight: 700; max-width: 340px; text-wrap: balance; }
+.rubita-frame.s { width: 104px; height: 104px; padding: 8px; flex: none; }
+.bubble { position: relative; background: var(--pn); border: 2px solid var(--ac); padding: 12px 18px; font-weight: 700; max-width: 340px; text-wrap: balance; }
 .bubble::after { content: ""; position: absolute; left: 36px; bottom: -14px; width: 12px; height: 12px; background: var(--pn); border-right: 2px solid var(--ac); border-bottom: 2px solid var(--ac); transform: translateY(-1px); }
 
 /* ============ 5. トップ: ヒーロー ============ */
@@ -169,7 +169,7 @@ footer.site .fl { gap: 0; }
 .card.lock .cap { background: transparent; color: var(--lk); border-bottom: 2px dashed var(--ds); }
 .card.lock .art { background: transparent; display: flex; align-items: center; justify-content: center; font-family: var(--ff); color: var(--lk); font-size: 18px; }
 .card.lock .nm { color: var(--lk); }
-.floor-tile { border: 2px solid var(--ac); background: var(--hb); color: var(--hbt); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; box-shadow: var(--sd) var(--sd) 0 var(--sh); }
+.floor-tile { border: 2px solid var(--ac); background: var(--hb); color: var(--hbt); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; }
 .floor-tile .no { font-family: var(--ff); font-size: 13px; opacity: .9; letter-spacing: .04em; }
 .floor-tile .fl { font-family: var(--ff); font-size: 34px; line-height: 1.1; }
 .floor-tile .sub { font-size: 15px; font-weight: 900; line-height: 1.35; }   /* サブタイトル: 「」を除き全角10字以内 */
@@ -195,7 +195,7 @@ footer.site .fl { gap: 0; }
 .log div { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .log .d { color: var(--mu); }
 .log .t { color: var(--ac); }
-.follow { border: 2px solid var(--amf); background: var(--pn); box-shadow: var(--sd) var(--sd) 0 color-mix(in srgb, var(--amf) 45%, transparent); }
+.follow { border: 2px solid var(--amf); background: var(--pn); }
 .follow .bar { display: flex; gap: 8px; align-items: center; padding: 6px 16px; background: var(--amf); color: var(--onam); font-size: 13px; }
 .follow .bar i { width: 8px; height: 8px; background: var(--onam); display: inline-block; opacity: .85; }
 .follow .body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 20px 24px; }
@@ -258,7 +258,7 @@ footer.site .fl { gap: 0; }
   .win-body { padding: 16px 16px 18px; gap: 8px; font-size: 14px; }
   .win-bar { padding: 6px 12px; font-size: 12px; }
   .btn { padding: 6px 16px; font-size: 14px; }
-  .rubita-frame.s { width: 72px; height: 72px; padding: 6px; border-width: 2px; box-shadow: 3px 3px 0 var(--sh); }
+  .rubita-frame.s { width: 72px; height: 72px; padding: 6px; border-width: 2px; }
   .row { grid-template-columns: 48px 1fr auto; grid-template-areas: "ic txt txt" "ic pf go"; padding: 12px 14px; gap: 2px 12px; align-items: center; }
   .row .no { display: none; }
   .row .ic { grid-area: ic; align-self: start; }
@@ -342,7 +342,7 @@ footer.site .fl { gap: 0; }
 .pick .ident h2.hh { font-size: clamp(22px, 5vw, 30px); }
 .pick-pts { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .pick-pts li { font-size: 14px; font-weight: 700; color: var(--hd); border: 1.5px solid var(--ac); padding: 4px 10px; }
-.pick-shot { display: block; line-height: 0; border: 2px solid var(--ac); box-shadow: 6px 6px 0 var(--sh); }
+.pick-shot { display: block; line-height: 0; border: 2px solid var(--ac); }
 .pick-shot img { width: 100%; height: auto; display: block; }
 @media (max-width: 640px) { .pick-body { grid-template-columns: 1fr; padding: 16px; gap: 18px; } .pick-shot { max-width: 220px; justify-self: center; } }
 /* アプリ詳細のよくある質問 */
