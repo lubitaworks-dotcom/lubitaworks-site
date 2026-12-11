@@ -220,7 +220,7 @@ footer.site .fl { gap: 0; }
 .store a { display: inline-flex; line-height: 0; }
 .store img { display: block; height: 52px; width: auto; }
 .shots { display: flex; gap: 20px; overflow-x: auto; padding: 4px 4px 16px; scroll-snap-type: x mandatory; }
-.shot { flex: 0 0 min(220px, 62vw); aspect-ratio: 9 / 19.5; scroll-snap-align: start; background: var(--pn); border: 2px solid var(--ac); box-shadow: 6px 6px 0 var(--sh); display: flex; flex-direction: column; }
+.shot { flex: 0 0 min(220px, 62vw); aspect-ratio: 9 / 19.5; scroll-snap-align: start; background: var(--pn); border: 2px solid var(--ac); display: flex; flex-direction: column; }
 .shot .win-bar { padding: 4px 10px; font-size: 12px; }
 .shot .ph { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 14px; text-align: center; padding: 8px; }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -320,7 +320,7 @@ footer.site .fl { gap: 0; }
 .stk h2 .new { margin-left: 10px; vertical-align: middle; white-space: nowrap; }
 @media (max-width: 640px) { .stoc .srow { grid-template-columns: 1fr; } .stoc .lb { padding-top: 0; } }
 .stk { scroll-margin-top: 16px; }
-.stk { border: 2px solid var(--ac); background: var(--pn); box-shadow: var(--sd) var(--sd) 0 var(--sh); }
+.stk { border: 2px solid var(--ac); background: var(--pn); }
 .stk .top { display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 16px; align-items: start; }
 .stk .art { aspect-ratio: 1; background: #f5f6f1; border: 2px solid var(--ac); }
 .stk .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -370,7 +370,7 @@ footer.site .fl { gap: 0; }
 .afoot-prev { flex: 1 1 100%; justify-content: flex-start !important; flex-direction: column; align-items: flex-start !important; gap: 2px; text-align: left; }
 .afoot-prev small { font-size: 12px; color: var(--mu); font-weight: 400; }
 .afoot-x { min-width: 44px; padding: 8px 12px !important; }
-.app-card { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--pn); border: 2px solid var(--ac); box-shadow: var(--sd) var(--sd) 0 var(--sh); }
+.app-card { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--pn); border: 2px solid var(--ac); }
 .app-card-ic { flex: none; line-height: 0; }
 .app-card-ic img { width: 64px; height: 64px; border-radius: 15px; }
 .app-card-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; }
