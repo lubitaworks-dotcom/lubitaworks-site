@@ -88,9 +88,9 @@ def test_script_with_image_shows_hero_under_title(tmp_path):
     write(tmp_path, MK, "ep2", "2027-01-11", title="第2話の題", season="1", season_title="はじまり", episode=2)
     out = pages_series.build(tmp_path)
     a, b = out["/series/machikado-no-mise/ep1/"], out["/series/machikado-no-mise/ep2/"]
-    assert 'class="ser-hero"' in a and "/assets/img/series/mk1-ep1.webp" in a
-    assert a.index("<h1>") < a.index('class="ser-hero"') < a.index('class="prose sc-body"')
-    assert "ser-hero" not in b
+    assert 'class="ep-hero"' in a and "/assets/img/series/mk1-ep1.webp" in a
+    assert a.index("<h1>") < a.index('class="ep-hero"') < a.index('class="prose sc-body"')
+    assert "ep-hero" not in b
 
 
 def test_prev_next_links(tmp_path):

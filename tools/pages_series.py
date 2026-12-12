@@ -223,7 +223,7 @@ def _detail(a: Article, p: Program, same: list[Article], root: Path) -> str:
     head = f'<header class="col-head">{_kicker(a, p)}<h1>{e(a.title)}</h1></header>'
     foot = article_footer(a, prev=prev)
     if a.kind == "script":
-        hero = (f'<figure class="ser-hero"><img src="{e(a.image)}" alt="{e(a.title)}" width="1280" height="720"></figure>'
+        hero = (f'<figure class="ep-hero"><img src="{e(a.image)}" alt="{e(a.title)}" width="1280" height="720"></figure>'
                 if a.image else "")
         body = (f'<article class="series-single">{head}{hero}<div class="prose sc-body">{text}</div>'
                 f'<p class="ser-date">{date}</p>{nav_html}{foot}</article>')
