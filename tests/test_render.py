@@ -181,3 +181,18 @@ def test_gap_before_heading():
 def test_parenthesized_paragraph_is_note():
     h = render_body(art("本文です。\n\n（ここは注記です。）\n\n（本文の途中の括弧）を含む文です。"))
     assert squash(h) == '<p>本文です。</p><p class="note">（ここは注記です。）</p><p>（本文の途中の括弧）を含む文です。</p>'
+
+
+def test_lists_quote_code_and_h3():
+    h = squash(render_body(art("前置き\n- 一つ目\n- **二つ目**\n\n1. 手順A\n2. 手順B\n\n> 引用の一行目\n> 二行目\n\n### 小見出し\n\n`npm i` を実行<script>")))
+    assert "<p>前置き</p>" in h
+    assert "<ul><li>一つ目</li><li><strong>二つ目</strong></li></ul>" in h
+    assert "<ol><li>手順A</li><li>手順B</li></ol>" in h
+    assert "<blockquote><p>引用の一行目<br>二行目</p></blockquote>" in h
+    assert "<h3>小見出し</h3>" in h
+    assert "<code>npm i</code>" in h and "<script>" not in h
+
+
+def test_list_directly_after_paragraph_line_splits():
+    h = squash(render_body(art("画面にこう出ます。\n- クローズドテスト\n- 12人")))
+    assert h.startswith("<p>画面にこう出ます。</p><ul>") and h.count("<li>") == 2

@@ -59,6 +59,12 @@ img { max-width: 100%; }
 .wrap { max-width: 1000px; margin: 0 auto; padding: 0 26px; }
 .prose { max-width: 600px; font-size: 15px; line-height: 1.85; }   /* 記事の本文 */
 .prose .gap { height: 2em; }
+.prose h3, .col-body h3 { margin: 1.8em 0 .8em; font-size: 16px; line-height: 1.5; color: var(--hd); }
+.prose ul, .prose ol, .col-body ul, .col-body ol { margin: 0 0 1.2em; padding-left: 1.5em; }
+.prose li, .col-body li { margin: 0 0 .5em; }
+.prose blockquote, .col-body blockquote { margin: 0 0 1.2em; padding: .2em 1em; border-left: 3px solid var(--ac); background: var(--pn); color: var(--mu); }
+.prose blockquote p, .col-body blockquote p { margin: .6em 0; }
+.prose code, .col-body code { padding: .1em .4em; background: var(--pn); border: 1px solid var(--ln); font-size: .9em; word-break: break-all; }
 .prose p.note { font-size: .85em; color: var(--mu); }   /* （…）で囲んだ注記 */   /* 本文中の空行（2行以上あけたぶんの余白） */
 .tag { font-family: var(--ff); font-size: 13px; letter-spacing: .02em; color: var(--am); }
 h2.hh, h1.hh.hs { margin: 0; font-size: 22px; font-weight: 900; color: var(--hd); display: flex; gap: .6em; align-items: center; }

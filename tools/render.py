@@ -34,8 +34,12 @@ def _check_url(url: str) -> None:
     raise ValueError(f"許可されないURLです: {u}")
 
 
+_CODE = re.compile(r"`([^`\n]+)`")
+_OLI = re.compile(r"^(\d{1,2})\.\s+(.*)$")
+
+
 def _bold(escaped: str) -> str:
-    return _BOLD.sub(r"<strong>\1</strong>", escaped)
+    return _BOLD.sub(r"<strong>\1</strong>", _CODE.sub(r"<code>\1</code>", escaped))
 
 
 _COLLECT: list[str] | None = None   # render_body が通った画像URLの記録（article_images 用）
@@ -85,9 +89,22 @@ def _render_common(lines: list[tuple[int, str]], root: Path) -> list[str]:
     """空行区切りの段落と見出し。"""
     out: list[str] = []
     para: list[str] = []
+    items: list[str] = []   # 箇条書き（- ）/ 番号つき（1. ）の項目
+    ordered = False
+    quote: list[str] = []   # 引用（> ）
     blanks = 0   # 直前までの連続した空行の数（2行以上なら、増えた分だけ余白を足す＝文体としての間）
 
+    def flush_blocks():
+        if items:
+            tag = "ol" if ordered else "ul"
+            out.append(f"<{tag}>" + "".join(f"<li>{_inline(t, root)}</li>" for t in items) + f"</{tag}>")
+            items.clear()
+        if quote:
+            out.append("<blockquote><p>" + "<br>".join(_inline(t, root) for t in quote) + "</p></blockquote>")
+            quote.clear()
+
     def flush():
+        flush_blocks()
         if para:
             # 全体が（…）で囲まれた段落は注記として、少し小さく控えめに出す
             note = para[0].startswith("（") and para[-1].endswith("）")
@@ -106,11 +123,27 @@ def _render_common(lines: list[tuple[int, str]], root: Path) -> list[str]:
             continue
         gap()
         blanks = 0
+        s = line.strip()
+        mo = _OLI.match(s)
         if line.startswith("## "):
             flush()
             out.append(f"<h2>{_inline(line[3:].strip(), root)}</h2>")
+        elif line.startswith("### "):
+            flush()
+            out.append(f"<h3>{_inline(line[4:].strip(), root)}</h3>")
+        elif s.startswith("- ") or mo:
+            want_ol = bool(mo)
+            if para or quote or (items and ordered != want_ol):
+                flush()
+            ordered = want_ol
+            items.append(mo.group(2) if mo else s[2:].strip())
+        elif s.startswith("> ") or s == ">":
+            if para or items:
+                flush()
+            quote.append(s[1:].strip())
         else:
-            para.append(line.strip())
+            flush_blocks()
+            para.append(s)
     flush()
     return out
 
