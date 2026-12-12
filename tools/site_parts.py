@@ -24,13 +24,14 @@ class Program:
     banner: str
     order: int
     tags: tuple[str, ...]
+    subtitle: str = ""   # 見出しの2行目（小さい文字）。任意
 
 
 def load_programs(path: Path | None = None) -> list[Program]:
     path = path or DATA / "programs.json"
     try:
         rows = json.loads(path.read_text(encoding="utf-8"))
-        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"])) for r in rows]
+        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"]), str(r.get("subtitle", ""))) for r in rows]
     except (KeyError, TypeError, ValueError) as ex:
         raise ValueError(f"{path.name}: {ex!r}") from None
     return sorted(progs, key=lambda p: p.order)

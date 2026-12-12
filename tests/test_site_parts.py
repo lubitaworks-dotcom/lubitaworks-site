@@ -51,7 +51,8 @@ def test_programs_four_sorted_by_order():
     progs = load_programs()
     assert [p.slug for p in progs] == ["hitori-satsueijo", "machikado-no-mise", "tsumazuki-memo", "rokehan-nikki"]
     assert [p.order for p in progs] == sorted(p.order for p in progs)
-    assert progs[1].name == "街角の店～全5話完結のショートストーリー～"
+    assert progs[1].name == "Cafe de 桃色"
+    assert progs[1].subtitle == "全5話完結のショートストーリー"
 
 
 def test_home_href():

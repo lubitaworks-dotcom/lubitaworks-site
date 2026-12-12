@@ -63,6 +63,10 @@ def _check(arts: list[Article], ups: list[Upcoming], progs: list[Program]) -> No
             raise ValueError(f"content/series/{u.program}/: 企画 {u.program!r} が tools/data/programs.json にありません")
 
 
+def _sub(p: Program) -> str:
+    return f'<small class="ser-sub">{e(p.subtitle)}</small>' if p.subtitle else ""
+
+
 def _banner(p: Program, lazy: bool = True, sizes: str = "(max-width: 640px) 100vw, 320px") -> str:
     return banner_img(p.banner, sizes, lazy=lazy)
 
@@ -80,12 +84,12 @@ def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
             latest = '<p class="ser-latest muted">準備中</p>'
         href = f"/series/{p.slug}/"
         rows.append(f'<li class="ser-row"><a class="ser-banner" href="{e(href)}">{_banner(p)}</a>'
-                    f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}</a></h2>'
+                    f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}{_sub(p)}</a></h2>'
                     f'<p class="ser-lead">{e(p.lead)}</p>{latest}</div></li>')
     body = (f'<section class="blk"><div class="tag">SERIES</div><h1 class="hh">連載</h1>'
             f'<p class="muted">毎日ひとつ、うれしい発見。続きものの読みものを、企画ごとに。</p>'
             f'<ul class="ser-rows">{"".join(rows)}</ul></section>')
-    return page(title="連載", desc="ひとり撮影所・街角の店・制作のつまずき備忘録・ロケハン日記。企画ごとの連載の入口です。",
+    return page(title="連載", desc="ひとり撮影所・Cafe de 桃色・制作のつまずき備忘録・ロケハン日記。企画ごとの連載の入口です。",
                 path="/series/", body=body, crumb=breadcrumb(("連載", None)))
 
 
@@ -178,7 +182,7 @@ def _program_page(p: Program, arts: list[Article], ups: list[Upcoming], today) -
     if not inner:
         inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
     body = (f'<section class="blk"><div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False, sizes="(max-width: 640px) 100vw, 500px")}</div>'
-            f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>'
+            f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}{_sub(p)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>'
             f'{inner}</section>{extra}')
     return page(title=f"{p.name}｜連載", desc=p.lead, path=f"/series/{p.slug}/", body=body,
                 crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)

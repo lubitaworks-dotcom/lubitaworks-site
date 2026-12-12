@@ -133,7 +133,8 @@ def test_series_index_shows_latest(tmp_path):
     h = pages_series.build(tmp_path)["/series/"]
     assert "新しい撮影所" in h and "古い撮影所" not in h
     assert "第3話の題" in h and "未来の話" not in h
-    assert h.index("ひとり撮影所") < h.index("街角の店")
+    assert h.index("ひとり撮影所") < h.index("Cafe de 桃色")
+    assert 'Cafe de 桃色<small class="ser-sub">全5話完結のショートストーリー</small>' in h
     assert 'loading="lazy"' in h and ('width="960"' in h or 'width="1280"' in h)
 
 
