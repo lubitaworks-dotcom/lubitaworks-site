@@ -194,20 +194,18 @@ def test_pickup_empty_renders_fallback(tmp_path):
     assert 'class="pk-dots"' not in h
 
 
-def test_pickup_date_is_latest_column_date(tmp_path):
-    col(tmp_path, "2027-01-12-a", "2027-01-12")
-    col(tmp_path, "2027-01-19-b", "2027-01-19")        # 2027-01-19 は火曜日
-    col(tmp_path, "2027-02-01-f", "2027-02-01")        # 未来は無視
+def test_pickup_date_is_today_regardless_of_column(tmp_path):
+    col(tmp_path, "2027-01-12-a", "2027-01-12")        # コラムの日付とは無関係に、今日の日付が出る
     h = top(tmp_path)
     m = re.search(r'<time class="pk-date" datetime="([^"]+)">(.*?)</time>', h, re.S)
-    assert m and m.group(1) == "2027-01-19"
+    assert m and m.group(1) == TODAY
     txt = re.sub(r"<[^>]+>", " ", m.group(2))
-    assert "2027" in txt and "1月" in txt and ">19<" in m.group(2) and "火曜日" in txt
+    assert "2027" in txt and "1月" in txt and ">20<" in m.group(2) and "水曜日" in txt   # 2027-01-20 は水曜日
 
 
-def test_pickup_date_absent_without_column(tmp_path):
+def test_pickup_date_present_without_column(tmp_path):
     ser(tmp_path, "2027-01-19-s", "2027-01-19")
-    assert "pk-date" not in top(tmp_path)
+    assert 'class="pk-date"' in top(tmp_path)
 
 
 # ---- 安全性 ----

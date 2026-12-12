@@ -70,7 +70,7 @@ def _fallback() -> str:
             '</div></div>')
 
 
-def _pickup(pk: dict, latest_col: Article | None) -> str:
+def _pickup(pk: dict, today) -> str:
     slides = pk["slides"]
     if slides:
         parts = []
@@ -91,7 +91,7 @@ def _pickup(pk: dict, latest_col: Article | None) -> str:
         btns = "".join(f'<button type="button" class="pk-dot" aria-label="バナー {i} / {n}" aria-current="{"true" if i == 1 else "false"}"></button>'
                        for i in range(1, n + 1))
         dots = f'<div class="pk-dots" role="group" aria-label="バナーの切り替え" hidden>{btns}</div>'
-    date = _date_overlay(latest_col.date) if latest_col else ""
+    date = _date_overlay(today)          # 日めくり: コラムに関係なく、ビルドした日（日本時間）の日付
     return (f'<section class="pk" data-autoplay="{"true" if pk["autoplay"] else "false"}" data-interval="{pk["interval_seconds"]}" '
             f'aria-label="ピックアップ"><div class="pk-stage">{stage}</div>{date}{dots}</section>{PICKUP_JS if len(slides) > 1 else ""}')
 
@@ -179,7 +179,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
 
     blocks = [
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
-        _pickup(load_pickup(pickup_path, root), latest_col),
+        _pickup(load_pickup(pickup_path, root), today),
         f'<p class="top-intro">{e(INTRO)}</p>',
         _cut(cut, today) if cut else "",   # 毎日変わる今日の1カットを、コラム全文より先に見せる
         _column(latest_col, cols, root, today) if latest_col else "",
