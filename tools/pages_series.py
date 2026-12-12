@@ -144,9 +144,14 @@ def _seasons(arts: list[Article], ups: list[Upcoming]) -> str:
         for kind, ep, x in items:
             label = f"第{ep}話" if ep else ""
             if kind == "pub":
-                lis.append(f'<li><a href="{e(home_href(x))}"><span class="ep-no">{label}</span>'
-                           f'<span class="col-list-title">{e(x.title)}</span>'
-                           f'<time class="acard-date" datetime="{x.date.isoformat()}">{x.date.strftime("%Y.%m.%d")}</time></a></li>')
+                time = f'<time class="acard-date" datetime="{x.date.isoformat()}">{x.date.strftime("%Y.%m.%d")}</time>'
+                if x.image:   # 画像つきの話は、左に小さく出す（飾りなので alt は空）
+                    thumb = (f'<span class="ep-thumb"><img src="{e(x.image)}" alt="" width="1280" height="720" loading="lazy"></span>')
+                    lis.append(f'<li><a class="has-thumb" href="{e(home_href(x))}">{thumb}<span class="ep-tx">'
+                               f'<span class="ep-no">{label}</span><span class="col-list-title">{e(x.title)}</span>{time}</span></a></li>')
+                else:
+                    lis.append(f'<li><a href="{e(home_href(x))}"><span class="ep-no">{label}</span>'
+                               f'<span class="col-list-title">{e(x.title)}</span>{time}</a></li>')
             else:
                 lis.append(f'<li class="ep-upcoming"><span class="ep-no">{label}</span>'
                            f'<span class="muted">公開予定 {_ymd_ja(x.date)}</span></li>')

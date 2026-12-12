@@ -64,6 +64,12 @@ def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
             raise bad(f"slides[{i}] の href は / か https:// で始めてください")
         if not isinstance(alt, str) or not alt.strip():
             raise bad(f"slides[{i}] の alt が空です")
+        for key, limit in (("title", 40), ("subtitle", 60)):   # 画像に重ねる題・副題（任意）
+            v = s.get(key)
+            if key in s and (not isinstance(v, str) or not v.strip() or len(v) > limit):
+                raise bad(f"slides[{i}] の {key} は1〜{limit}字の文字列にしてください")
+        if "subtitle" in s and "title" not in s:
+            raise bad(f"slides[{i}] は subtitle だけでは使えません（title も入れてください）")
     return d
 
 

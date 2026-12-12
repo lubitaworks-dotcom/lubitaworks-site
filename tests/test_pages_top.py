@@ -165,6 +165,22 @@ def test_pickup_two_slides(tmp_path):
     assert 'eval(' not in h and "<script src" not in h
 
 
+def test_pickup_caption_title_and_subtitle(tmp_path):
+    s1 = {**slide(1), "title": "街角の店 第1弾「連れは遅れてやってくる」", "subtitle": "第1話 雨の訪問者｜毎週火曜に更新"}
+    f = pickup_file(tmp_path, [s1, slide(2)])
+    h = top(tmp_path, pickup_path=f)
+    assert h.count('class="pk-cap"') == 1
+    assert '<b class="pk-cap-t">街角の店 第1弾「連れは遅れてやってくる」</b>' in h
+    assert '<small class="pk-cap-s">第1話 雨の訪問者｜毎週火曜に更新</small>' in h
+    assert h.index("pk-cap") < h.index("pickup/2.png")   # 1枚目の中に入っている
+
+
+def test_pickup_caption_is_escaped_and_optional_subtitle(tmp_path):
+    f = pickup_file(tmp_path, [{**slide(1), "title": "<b>題</b>"}])
+    h = top(tmp_path, pickup_path=f)
+    assert "&lt;b&gt;題&lt;/b&gt;" in h and "pk-cap-s" not in h
+
+
 def test_pickup_autoplay_off(tmp_path):
     f = pickup_file(tmp_path, [slide(1)], autoplay=False, interval=9)
     h = top(tmp_path, pickup_path=f)

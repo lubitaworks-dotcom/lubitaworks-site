@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -91,6 +92,19 @@ def test_script_with_image_shows_hero_under_title(tmp_path):
     assert 'class="ep-hero"' in a and "/assets/img/series/mk1-ep1.webp" in a
     assert a.index("<h1>") < a.index('class="ep-hero"') < a.index('class="prose sc-body"')
     assert "ep-hero" not in b
+
+
+def test_program_page_episode_list_shows_thumbnails(tmp_path):
+    img = tmp_path / "assets/img/series/mk1-ep1.webp"
+    img.parent.mkdir(parents=True)
+    img.write_bytes(b"RIFF")
+    write(tmp_path, MK, "ep1", "2027-01-10", title="第1話の題", season="1", season_title="はじまり", episode=1,
+          image="/assets/img/series/mk1-ep1.webp")
+    write(tmp_path, MK, "ep2", "2027-01-11", title="第2話の題", season="1", season_title="はじまり", episode=2)
+    h = pages_series.build(tmp_path)["/series/machikado-no-mise/"]
+    assert h.count('class="ep-thumb"') == 1 and "/assets/img/series/mk1-ep1.webp" in h
+    assert re.search(r'class="ep-thumb"><img[^>]*src="/assets/img/series/mk1-ep1.webp" alt="" width="1280" height="720" loading="lazy">', h)
+    assert h.index("第1話の題") > h.index("ep-thumb")
 
 
 def test_prev_next_links(tmp_path):

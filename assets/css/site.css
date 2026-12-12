@@ -439,6 +439,10 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .ep-list a, .ep-list li.ep-upcoming { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 44px; padding: 10px 0; color: var(--tx); text-decoration: none; }
 .ep-list a:hover .col-list-title { color: var(--ach); text-decoration: underline; }
 .ep-no { flex: none; min-width: 3.5em; font-weight: 700; color: var(--am); }
+.ep-list a.has-thumb { flex-wrap: nowrap; align-items: center; gap: 16px; padding: 12px 0; }
+.ep-thumb { flex: none; width: 176px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ln); background: var(--grid); }
+.ep-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ep-tx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
 .ep-upcoming .muted { font-size: 14px; }
 .ser-kicker { margin: 8px 0 0; font-size: 13px; color: var(--mu); overflow-wrap: anywhere; }
 .ser-kicker a { color: var(--mu); }
@@ -565,6 +569,9 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .pk-date { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 6px 14px; line-height: 1; text-align: center; background: var(--bg); border: 3px solid var(--amf); color: var(--am); }
 .pk-ym, .pk-w { font-size: 12px; font-weight: 400; }
 .pk-d { font-size: 48px; font-weight: 700; line-height: 1; margin: 3px 0; color: var(--amf); }
+.pk-cap { position: absolute; left: 14px; bottom: 44px; z-index: 1; max-width: 68%; display: flex; flex-direction: column; gap: 2px; padding: 8px 14px 9px; color: #fff; background: rgba(20, 30, 28, .8); }
+.pk-cap-t { font-size: 20px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.pk-cap-s { font-size: 13px; line-height: 1.4; color: #dfeae6; overflow-wrap: anywhere; }
 .pk-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; }
 .pk-dot { position: relative; width: 28px; height: 36px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .pk-dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box; border-radius: 50%; background: transparent; border: 1.5px solid var(--ac); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
@@ -578,6 +585,11 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .pk-fb-tag { font-size: clamp(11px, 2vw, 18px); color: #cfe3df; }
 @media (prefers-reduced-motion: reduce) { .pk-slide { transition: none; } }
 @media (max-width: 640px) {
+  .pk-cap { left: 8px; bottom: 40px; max-width: 78%; padding: 5px 9px 6px; }
+  .pk-cap-t { font-size: 13px; }
+  .pk-cap-s { font-size: 10.5px; }
+  .ep-thumb { width: 112px; }
+  .ep-list a.has-thumb { gap: 10px; }
   .pk-date { left: 8px; top: 8px; padding: 4px 8px; border-width: 2px; }
   .pk-ym, .pk-w { font-size: 10px; }
   .pk-d { font-size: 28px; margin: 2px 0; }

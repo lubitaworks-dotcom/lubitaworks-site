@@ -85,6 +85,17 @@ def _pick(tmp_path, **over):
     return p
 
 
+def test_load_pickup_caption_validation(tmp_path):
+    (tmp_path / "assets/img/pickup").mkdir(parents=True)
+    (tmp_path / "assets/img/pickup/a.png").write_bytes(b"x")
+    ok = {"image": "/assets/img/pickup/a.png", "href": "/column/x/", "alt": "a"}
+    good = {**ok, "title": "題", "subtitle": "副題"}
+    assert load_pickup(_pick(tmp_path, slides=[good]), root=tmp_path)["slides"] == [good]
+    for bad in ({"title": ""}, {"title": 1}, {"subtitle": "x" * 61}, {"title": "x" * 41}, {"subtitle": "副題"}):
+        with pytest.raises(ValueError, match="pickup.json"):
+            load_pickup(_pick(tmp_path, slides=[{**ok, **bad}]), root=tmp_path)
+
+
 def test_load_pickup_validation(tmp_path):
     with pytest.raises(ValueError, match="pickup.json"):
         load_pickup(_pick(tmp_path, interval_seconds=1), root=tmp_path)

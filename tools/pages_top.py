@@ -76,8 +76,12 @@ def _pickup(pk: dict, latest_col: Article | None) -> str:
         parts = []
         for i, s in enumerate(slides):
             lead = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
+            cap = ""
+            if s.get("title"):
+                sub = f'<small class="pk-cap-s">{e(s["subtitle"])}</small>' if s.get("subtitle") else ""
+                cap = f'<span class="pk-cap"><b class="pk-cap-t">{e(s["title"])}</b>{sub}</span>'
             parts.append(f'<a class="pk-slide{" is-active" if i == 0 else ""}" href="{e(s["href"])}">'
-                         f'<img src="{e(s["image"])}" alt="{e(s["alt"])}" width="1280" height="720"{lead}></a>')
+                         f'<img src="{e(s["image"])}" alt="{e(s["alt"])}" width="1280" height="720"{lead}>{cap}</a>')
         stage = "".join(parts)
     else:
         stage = _fallback()
