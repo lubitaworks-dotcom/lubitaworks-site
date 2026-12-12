@@ -443,7 +443,7 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .ep-thumb { flex: none; width: 176px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ln); background: var(--grid); }
 .ep-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ep-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-.ep-list a.has-thumb .col-list-title { font-size: 17px; font-weight: 700; }
+.ep-list a.has-thumb .col-list-title { flex: none; font-size: 17px; font-weight: 700; }
 .ep-upcoming .muted { font-size: 14px; }
 .ser-kicker { margin: 8px 0 0; font-size: 13px; color: var(--mu); overflow-wrap: anywhere; }
 .ser-kicker a { color: var(--mu); }
