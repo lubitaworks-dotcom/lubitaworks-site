@@ -79,6 +79,20 @@ def test_script_page_is_single_column(tmp_path):
     assert 'href="/series/machikado-no-mise/"' in h
 
 
+def test_script_with_image_shows_hero_under_title(tmp_path):
+    img = tmp_path / "assets/img/series/mk1-ep1.webp"
+    img.parent.mkdir(parents=True)
+    img.write_bytes(b"RIFF")
+    write(tmp_path, MK, "ep1", "2027-01-10", title="第1話の題", season="1", season_title="はじまり", episode=1,
+          image="/assets/img/series/mk1-ep1.webp")
+    write(tmp_path, MK, "ep2", "2027-01-11", title="第2話の題", season="1", season_title="はじまり", episode=2)
+    out = pages_series.build(tmp_path)
+    a, b = out["/series/machikado-no-mise/ep1/"], out["/series/machikado-no-mise/ep2/"]
+    assert 'class="ser-hero"' in a and "/assets/img/series/mk1-ep1.webp" in a
+    assert a.index("<h1>") < a.index('class="ser-hero"') < a.index('class="prose sc-body"')
+    assert "ser-hero" not in b
+
+
 def test_prev_next_links(tmp_path):
     mk3(tmp_path)
     out = pages_series.build(tmp_path)
