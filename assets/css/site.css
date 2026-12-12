@@ -380,6 +380,8 @@ footer.site .fl { gap: 0; }
 .app-card { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--pn); border: 2px solid var(--ac); }
 .app-card-ic { flex: none; line-height: 0; }
 .app-card-ic img { width: 64px; height: 64px; border-radius: 15px; }
+.sticker-card .app-card-ic img { object-fit: contain; background: #fff; border-radius: 12px; border: 1px solid var(--ln); }
+.afoot .app-card + .app-card { margin-top: 10px; }
 .app-card-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14px; }
 .app-card-tx b { font-size: 16px; color: var(--hd); }
 .app-card-tx span { color: var(--mu); overflow-wrap: anywhere; }

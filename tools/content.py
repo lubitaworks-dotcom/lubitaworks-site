@@ -20,7 +20,7 @@ SECTIONS = ("column", "series", "cut")
 SLUG_RE = re.compile(r"[a-z0-9-]+")
 # 権利に関するキーは、全section・全日付で frontmatter に書けない（編集部の内部表にだけ書く）
 DENY_KEYS = ("rights", "right", "copyright", "cleared", "clear", "license", "licence", "still_ok", "権利", "著作", "確認済")
-KNOWN = {"title", "date", "kind", "image", "summary", "episode", "tags", "app"}
+KNOWN = {"title", "date", "kind", "image", "summary", "episode", "tags", "app", "sticker", "thumb"}
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,8 @@ class Article:
     episode: int | None = None
     tags: tuple[str, ...] = ()
     app: str | None = None
+    sticker: str | None = None   # 記事末に出すLINEスタンプのカード（stickers.json の slug）
+    thumb: str | None = None     # 新着カード用のサムネイル（記事ページには出さない。無ければ企画のタグ別画像）
     meta: dict[str, str] = field(default_factory=dict)
 
 
@@ -148,7 +150,7 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
         section=section, program=program, slug=path.stem, title=meta["title"],
         date=date, kind=meta["kind"], body=body, image=image,
         summary=meta.get("summary", ""), episode=episode, tags=tags,
-        app=meta.get("app") or None,
+        app=meta.get("app") or None, sticker=meta.get("sticker") or None, thumb=meta.get("thumb") or None,
         meta={k: v for k, v in meta.items() if k not in KNOWN},
     )
 
@@ -162,7 +164,7 @@ def check_duplicates(arts: list[Article]) -> None:
         seen[key] = a
 
 
-def check_article(a: Article, known_apps: set[str] | None = None) -> None:
+def check_article(a: Article, known_apps: set[str] | None = None, known_stickers: set[str] | None = None) -> None:
     """記事1本の内容検査（日付に関係なく全記事に効く）。1カットの必須項目、app の存在、脚本への app 指定。"""
     where = f"content/{a.section}/{(a.program + '/') if a.program else ''}{a.slug}.md"
     if a.section == "cut":
@@ -175,6 +177,10 @@ def check_article(a: Article, known_apps: set[str] | None = None) -> None:
         raise ValueError(f"{where}: 脚本(script)には app を指定できません")
     if a.app and known_apps is not None and a.app not in known_apps:
         raise ValueError(f"{where}: app {a.app!r} が apps.json にありません")
+    if a.sticker and known_stickers is not None and a.sticker not in known_stickers:
+        raise ValueError(f"{where}: sticker {a.sticker!r} が stickers.json にありません")
+    if a.kind == "script" and a.sticker:
+        raise ValueError(f"{where}: 脚本(script)には sticker を指定できません")
 
 
 def load_articles(root: Path, today: datetime.date | None = None) -> list[Article]:

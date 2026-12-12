@@ -60,12 +60,13 @@ def validate_future(root: Path = ROOT, today=None, apps=None):
     content_dir = content_root(root) / "content"
     if apps is None:
         apps = {x["slug"] for x in json.loads((TOOLS / "data" / "apps.json").read_text(encoding="utf-8"))}
+    stickers = {x["slug"] for x in json.loads((TOOLS / "data" / "stickers.json").read_text(encoding="utf-8"))}
     errors, arts = [], []
     for p in sorted(content_dir.rglob("*.md")):
         try:
             a = _load_one(p, root, content_dir)
             arts.append(a)
-            check_article(a, apps)
+            check_article(a, apps, stickers)
             if a.date > today:
                 render_body(a, root)
         except ValueError as e:

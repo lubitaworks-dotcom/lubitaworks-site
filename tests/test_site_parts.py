@@ -120,3 +120,23 @@ def test_footer_prev_label_per_section(section, program, label):
     assert f"<small>{label}</small>" in h
     assert "app-card" not in h
     assert "<small>" not in article_footer(a)
+
+
+def test_sticker_card_and_footer():
+    h = article_footer(art(sticker="doya-chu-anime", app="gensyu-log"))
+    assert 'class="app-card sticker-card"' in h and "/stickers/doya-chu-anime/" in h
+    assert h.index('class="app-card"') < h.index("sticker-card")   # アプリが先、スタンプが後
+    assert "sticker-card" not in article_footer(art())
+    with pytest.raises(ValueError):
+        site_parts.sticker_card("nope")
+
+
+def test_card_thumb_prefers_thumb_then_tag_image(tmp_path, monkeypatch):
+    import site_parts as sp
+    prog = sp.Program("p", "P", "l", "/b.png", 1, ("t",), "", (("アプリ開発", "/assets/img/series/note-app.webp"),))
+    monkeypatch.setattr(sp, "load_programs", lambda path=None: [prog])
+    monkeypatch.setattr(sp, "has_asset", lambda u: u.endswith("note-app.webp"))
+    a = art(section="series", program="p", kind="note", tags=("アプリ開発",))
+    assert 'src="/assets/img/series/note-app.webp"' in article_card(a, today=TODAY)
+    assert 'src="/x.webp"' in article_card(art(section="series", program="p", kind="note", tags=("アプリ開発",), thumb="/x.webp"), today=TODAY)
+    assert "acard-ph" in article_card(art(section="series", program="p", kind="note", tags=("映像",)), today=TODAY)

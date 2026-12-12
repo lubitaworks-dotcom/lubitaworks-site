@@ -9,7 +9,7 @@ from html import escape as e
 from pathlib import Path
 
 from content import Article, today_jst
-from lib import MAIL, SITE, X_URL, icon_src
+from lib import MAIL, SITE, X_URL, has_asset, icon_src, sticker_thumb
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -25,13 +25,14 @@ class Program:
     order: int
     tags: tuple[str, ...]
     subtitle: str = ""   # 見出しの2行目（小さい文字）。任意
+    tag_thumbs: tuple[tuple[str, str], ...] = ()   # タグ→新着カード用の画像（記事に thumb が無いときの既定）。任意
 
 
 def load_programs(path: Path | None = None) -> list[Program]:
     path = path or DATA / "programs.json"
     try:
         rows = json.loads(path.read_text(encoding="utf-8"))
-        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"]), str(r.get("subtitle", ""))) for r in rows]
+        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"]), str(r.get("subtitle", "")), tuple((str(k), str(v)) for k, v in (r.get("tag_thumbs") or {}).items())) for r in rows]
     except (KeyError, TypeError, ValueError) as ex:
         raise ValueError(f"{path.name}: {ex!r}") from None
     return sorted(progs, key=lambda p: p.order)
@@ -125,12 +126,27 @@ def _ymd(d: datetime.date) -> str:
     return d.strftime("%Y.%m.%d")
 
 
+def _tag_thumb(a: Article) -> str | None:
+    """記事に画像が無いとき、企画のタグ別画像（programs.json の tag_thumbs）を、記事の最初に合うタグから選ぶ。画像ファイルが無ければ使わない。"""
+    if not a.program or not a.tags:
+        return None
+    p = next((x for x in load_programs() if x.slug == a.program), None)
+    if p is None or not p.tag_thumbs:
+        return None
+    by = dict(p.tag_thumbs)
+    for t in a.tags:
+        if t in by and has_asset(by[t]):
+            return by[t]
+    return None
+
+
 def article_card(a: Article, today: datetime.date | None = None, label: str | None = None) -> str:
     today = today or today_jst()
     days = (today - a.date).days
     badge = '<span class="acard-new">NEW</span>' if 0 <= days <= NEW_DAYS else ""
-    if a.image:
-        thumb = f'<img src="{e(a.image)}" alt="" width="640" height="360" loading="lazy">'
+    img = a.image or a.thumb or _tag_thumb(a)
+    if img:
+        thumb = f'<img src="{e(img)}" alt="" width="640" height="360" loading="lazy">'
     else:
         thumb = '<span class="acard-ph" aria-hidden="true"></span>'
     date = f'<time class="acard-date" datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>'
@@ -159,6 +175,21 @@ def app_card(app_slug: str, apps: list[dict] | None = None) -> str:
             f'<div class="app-card-btn">{btns}</div></div></div>')
 
 
+def sticker_card(slug: str, stickers: list[dict] | None = None) -> str:
+    if stickers is None:
+        stickers = json.loads((DATA / "stickers.json").read_text(encoding="utf-8"))
+    s = next((x for x in stickers if x["slug"] == slug), None)
+    if s is None:
+        raise ValueError(f"stickers.json に {slug!r} がありません")
+    btns = f'<a class="btn" href="/stickers/{e(s["slug"])}/">くわしく見る</a>'
+    if s.get("line_url"):
+        btns += f'<a class="btn line" href="{e(s["line_url"])}" rel="noopener">LINEストア</a>'
+    return (f'<div class="app-card sticker-card"><a class="app-card-ic" href="/stickers/{e(s["slug"])}/">'
+            f'<img src="{e(sticker_thumb(s["slug"]))}" alt="" width="64" height="64" loading="lazy"></a>'
+            f'<div class="app-card-tx"><b>{e(s["name"])}</b><span>LINEスタンプ　{s["count"]}個　{s["price"]}円</span>'
+            f'<div class="app-card-btn">{btns}</div></div></div>')
+
+
 PREV_LABEL = {"column": "昨日のコラム", "series": "前の話", "cut": "昨日の1カット"}
 X_ICON = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
           '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
@@ -182,7 +213,7 @@ def article_footer(a: Article, prev: Article | None = None) -> str:
     items.append(f'<a class="afoot-mail" href="mailto:{MAIL}">おたよりを送る</a>')
     items.append(f'<a class="afoot-x" href="{X_URL}" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener">{X_ICON}</a>')
     items.append(f'<button type="button" class="share-btn" data-url="{e(url)}" data-title="{e(a.title)}">共有する</button>')
-    card = app_card(a.app) if a.app else ""
+    card = (app_card(a.app) if a.app else "") + (sticker_card(a.sticker) if a.sticker else "")
     return f'<aside class="afoot">{card}<div class="afoot-row">{"".join(items)}</div></aside>{SHARE_JS}'
 
 
