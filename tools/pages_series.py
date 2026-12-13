@@ -86,7 +86,7 @@ def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
 
 
 # ---------- /series/<企画>/ ----------
-def _filter_bar(p: Program, active_tag: str | None, arts: list[Article]) -> str:
+def _filter_bar(p: Program, active_tag: str | None, arts: list[Article], page_no: int = 1) -> str:
     """「すべて」＋記事のあるタグへの静的リンク。JavaScriptなし。tag_keys のないタグ・記事0本のタグは出さない。"""
     base = f"/series/{p.slug}/"
     keys = dict(p.tag_keys)
@@ -95,7 +95,8 @@ def _filter_bar(p: Program, active_tag: str | None, arts: list[Article]) -> str:
         return ""
 
     def link(href: str, label: str, on: bool) -> str:
-        cur = ' aria-current="page"' if on else ""
+        # 1ページ目: 現在のページ。2ページ目以降: 絞り込みの選択中（現在ページはページ送りのspanだけが持つ）
+        cur = (' aria-current="page"' if page_no <= 1 else ' aria-current="true"') if on else ""
         return f'<a href="{e(href)}"{cur}>{e(label)}</a>'
     items = link(base, "すべて", active_tag is None)
     items += "".join(link(f"{base}tag/{keys[t]}/", t, t == active_tag) for t in tags)
@@ -178,7 +179,7 @@ def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today) 
         for n, chunk in enumerate(chunks, 1):
             path = page_path(list_base, n)
             inner = (_rows(chunk) if rows else _cards(chunk, today, cls)) + pager_html(list_base, n, len(chunks))
-            body = f'<section class="blk">{_hero(p)}{_filter_bar(p, tag, pub)}{inner}</section>'
+            body = f'<section class="blk">{_hero(p)}{_filter_bar(p, tag, pub, n)}{inner}</section>'
             if tag is None:
                 title, last = page_title(f"{p.name}｜連載", n), page_title(p.name, n)
                 crumb = breadcrumb(("連載", "/series/"), (last, None)) if n == 1 else \
@@ -187,7 +188,8 @@ def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today) 
                 title = page_title(f"{p.name}：{tag}｜連載", n)
                 crumb = breadcrumb(("連載", "/series/"), (p.name, base),
                                    (tag if n == 1 else f"{tag}{page_title('', n)}", None))
-            out[path] = page(title=title, desc=desc, path=path, body=body, crumb=crumb, og_image=p.banner)
+            d = p.lead if tag is None else f"{p.lead}（{tag}の記事）"
+            out[path] = page(title=title, desc=page_title(d, n), path=path, body=body, crumb=crumb, og_image=p.banner)
     emit(pub, base, None)
     for tag, key in keys.items():
         mine = [a for a in pub if tag in a.tags]

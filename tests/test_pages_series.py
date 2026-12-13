@@ -324,3 +324,43 @@ def test_card_programs_split_by_12(tmp_path):
     assert out["/series/hitori-satsueijo/page/2/"].count('class="acard-title"') == 1
     assert "/series/hitori-satsueijo/tag/film/" in out
     assert "/series/hitori-satsueijo/tag/film/page/2/" in out
+
+
+def _desc(h):
+    return re.search(r'<meta name="description" content="([^"]*)">', h).group(1)
+
+
+def _filter_links(h):
+    return re.findall(r'<a[^>]*aria-current="(\w+)"[^>]*>([^<]*)</a>', h.split('class="tagfilter"')[1].split("</div>")[0])
+
+
+def test_aria_current_page_exactly_once_on_page2(tmp_path):
+    _notes(tmp_path)
+    out = pages_series.build(tmp_path)
+    for path, label in (("/series/tsumazuki-memo/page/2/", "すべて"),
+                        ("/series/tsumazuki-memo/tag/app/page/2/", "アプリ開発")):
+        h = out[path]
+        assert h.count('aria-current="page"') == 1
+        assert '<span aria-current="page">2</span>' in h
+        assert _filter_links(h) == [("true", label)]
+
+
+def test_aria_current_on_page1_filter_and_pager(tmp_path):
+    _notes(tmp_path)
+    out = pages_series.build(tmp_path)
+    for path, label in (("/series/tsumazuki-memo/", "すべて"), ("/series/tsumazuki-memo/tag/app/", "アプリ開発")):
+        h = out[path]
+        assert _filter_links(h) == [("page", label)]
+        assert '<span aria-current="page">1</span>' in h
+        assert h.count('aria-current="page"') == 2
+
+
+def test_page2_meta_description_distinct(tmp_path):
+    _notes(tmp_path)
+    out = pages_series.build(tmp_path)
+    d1 = _desc(out["/series/tsumazuki-memo/"])
+    d2 = _desc(out["/series/tsumazuki-memo/page/2/"])
+    assert d1 != d2 and "2ページ目" in d2
+    t1 = _desc(out["/series/tsumazuki-memo/tag/app/"])
+    t2 = _desc(out["/series/tsumazuki-memo/tag/app/page/2/"])
+    assert "アプリ開発" in t1 and t1 != d1 and t1 != t2 and "2ページ目" in t2
