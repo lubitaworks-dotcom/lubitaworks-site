@@ -7,6 +7,7 @@ from pathlib import Path
 
 from content import load_articles, neighbors, today_jst
 from lib import breadcrumb, page
+from paging import page_path, page_title, pager_html, paginate
 from render import render_body
 from site_parts import MORE_LINKS, NEW_DAYS, article_footer, home_href, more_block, reads_list, recent_columns
 
@@ -20,28 +21,41 @@ def _plain(body: str, n: int = 80) -> str:
     return t[:n] + ("…" if len(t) > n else "")   # 紹介文が空のときの代わり。入りきらない部分は「…」にする
 
 
-def _list(arts, today) -> str:
-    if not arts:
-        inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
-    else:
-        months: dict[tuple[int, int], list] = {}
-        for a in arts:  # load_articles は新しい順
-            months.setdefault((a.date.year, a.date.month), []).append(a)
-        parts = []
-        for (y, m), rows in months.items():
-            lis = []
-            for a in rows:
-                new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
-                lis.append(
-                    f'<li><a href="{e(home_href(a))}"><time class="acard-date" datetime="{a.date.isoformat()}">'
-                    f'{a.date.month:02d}.{a.date.day:02d} ({WEEK[a.date.weekday()]})</time>{new}'
-                    f'<span class="col-list-title">{e(a.title)}</span></a></li>')
-            parts.append(f'<h2 class="col-month">{y}年{m}月</h2><ul class="col-list">{"".join(lis)}</ul>')
-        inner = "".join(parts)
+PER_PAGE = 30
+
+
+def _frame(inner: str, n: int) -> str:
     body = (f'<section class="blk"><div class="tag">COLUMN</div><h1 class="hh">コラム</h1>'
             f'<p class="muted">るびるびたが、思いついたときに書いている小さな読みもの。</p>{inner}</section>')
-    return page(title="コラム", desc="るびるびたが思いついたときに書く、小さな読みもの。バックナンバーを月ごとに並べています。",
-                path="/column/", body=body, crumb=breadcrumb(("コラム", None)))
+    desc = "るびるびたが思いついたときに書く、小さな読みもの。バックナンバーを月ごとに並べています。"
+    crumb = (breadcrumb(("コラム", None)) if n == 1
+             else breadcrumb(("コラム", "/column/"), (page_title("", n).strip("（）"), None)))
+    return page(title=page_title("コラム", n), desc=page_title(desc, n), path=page_path("/column/", n),
+                body=body, crumb=crumb)
+
+
+def _page(chunk, n: int, total: int, today) -> str:
+    months: dict[tuple[int, int], list] = {}
+    for a in chunk:  # load_articles は新しい順。月のまとめはこのページ内だけ
+        months.setdefault((a.date.year, a.date.month), []).append(a)
+    parts = []
+    for (y, m), rows in months.items():
+        lis = []
+        for a in rows:
+            new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
+            lis.append(
+                f'<li><a href="{e(home_href(a))}"><time class="acard-date" datetime="{a.date.isoformat()}">'
+                f'{a.date.month:02d}.{a.date.day:02d} ({WEEK[a.date.weekday()]})</time>{new}'
+                f'<span class="col-list-title">{e(a.title)}</span></a></li>')
+        parts.append(f'<h2 class="col-month">{y}年{m}月</h2><ul class="col-list">{"".join(lis)}</ul>')
+    return _frame("".join(parts) + pager_html("/column/", n, total), n)
+
+
+def _list_pages(arts, today) -> dict[str, str]:
+    if not arts:
+        return {"/column/": _frame('<p class="muted">準備中です。もうすこしお待ちください。</p>', 1)}
+    chunks = paginate(arts, PER_PAGE)
+    return {page_path("/column/", n): _page(c, n, len(chunks), today) for n, c in enumerate(chunks, 1)}
 
 
 def _detail(a, arts, root: Path) -> str:
@@ -77,7 +91,7 @@ def build(root: Path = ROOT) -> dict[str, str]:
     root = Path(root)
     today = today_jst()
     arts = [a for a in load_articles(root, today) if a.section == "column"]
-    out = {"/column/": _list(arts, today)}
+    out = _list_pages(arts, today)
     for a in arts:
         out[home_href(a)] = _detail(a, arts, root)
     return out

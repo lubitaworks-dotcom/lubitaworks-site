@@ -98,3 +98,70 @@ def test_broken_image_raises(tmp_path):
     write(tmp_path, "2027-01-10-a", "2027-01-10", image="/assets/img/column/none.png")
     with pytest.raises(ValueError):
         pages_column.build(tmp_path)
+
+
+def many(root, n, start="2026-11-01"):
+    from datetime import date, timedelta
+    d0 = date.fromisoformat(start)
+    for i in range(n):
+        d = d0 + timedelta(days=i)
+        write(root, f"{d.isoformat()}-c{i}", d.isoformat(), title=f"題{i:02d}")
+
+
+def test_pagination_65_columns(tmp_path):
+    many(tmp_path, 65, "2026-11-01")  # 11/1 .. 2027-01-04
+    out = pages_column.build(tmp_path)
+    assert "/column/page/4/" not in out
+    for path, n in (("/column/", 30), ("/column/page/2/", 30), ("/column/page/3/", 5)):
+        assert out[path].count('<span class="col-list-title">') == n
+    assert 'class="pager"' in out["/column/"]
+
+
+def test_exactly_30_has_no_page_2(tmp_path):
+    many(tmp_path, 30, "2026-12-01")
+    out = pages_column.build(tmp_path)
+    assert "/column/page/2/" not in out
+    assert 'class="pager"' not in out["/column/"]
+
+
+def test_10_columns_no_pager(tmp_path):
+    many(tmp_path, 10, "2026-12-01")
+    out = pages_column.build(tmp_path)
+    assert "/column/page/2/" not in out
+    assert 'class="pager"' not in out["/column/"]
+
+
+def test_zero_columns_preparing(tmp_path):
+    out = pages_column.build(tmp_path)
+    assert "準備中です" in out["/column/"]
+    assert "/column/page/2/" not in out
+
+
+def test_month_heading_repeats_on_next_page(tmp_path):
+    many(tmp_path, 65, "2026-11-01")
+    out = pages_column.build(tmp_path)
+    # 新しい順: 1ページ目は 1/4..12/6、2ページ目は 12/5.. 。12月は境界をまたぐ
+    assert out["/column/"].count("2026年12月") == 1
+    assert out["/column/page/2/"].count("2026年12月") == 1
+    p2 = out["/column/page/2/"]
+    assert p2.index("<h2") == p2.index('<h2 class="col-month">2026年12月')
+
+
+def test_page2_canonical_title_desc(tmp_path):
+    many(tmp_path, 65, "2026-11-01")
+    out = pages_column.build(tmp_path)
+    p2, p1 = out["/column/page/2/"], out["/column/"]
+    assert "https://lubitaworks.com/column/page/2/" in p2
+    assert "2ページ目" in p2.split("</title>")[0]
+    assert "2ページ目" not in p1.split("</title>")[0]
+    import re
+    d1 = re.search(r'name="description" content="([^"]*)"', p1).group(1)
+    d2 = re.search(r'name="description" content="([^"]*)"', p2).group(1)
+    assert d2 != d1 and "2ページ目" in d2
+
+
+def test_future_columns_not_counted(tmp_path):
+    many(tmp_path, 30, "2026-12-01")
+    write(tmp_path, "2027-02-01-f", "2027-02-01", title="未来")
+    out = pages_column.build(tmp_path)
+    assert "/column/page/2/" not in out
