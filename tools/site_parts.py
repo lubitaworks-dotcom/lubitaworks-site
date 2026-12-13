@@ -26,13 +26,16 @@ class Program:
     tags: tuple[str, ...]
     subtitle: str = ""   # 見出しの2行目（小さい文字）。任意
     tag_thumbs: tuple[tuple[str, str], ...] = ()   # タグ→新着カード用の画像（記事に thumb が無いときの既定）。任意
+    tag_keys: tuple[tuple[str, str], ...] = ()   # タグ→URL用の英数字キー（/series/<企画>/tag/<キー>/）。無いタグは一覧ページを作らない。任意
+    per_page: int = 0   # 一覧の1ページの件数。0は既定（行の一覧20・カード12）
 
 
 def load_programs(path: Path | None = None) -> list[Program]:
     path = path or DATA / "programs.json"
     try:
         rows = json.loads(path.read_text(encoding="utf-8"))
-        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"]), str(r.get("subtitle", "")), tuple((str(k), str(v)) for k, v in (r.get("tag_thumbs") or {}).items())) for r in rows]
+        progs = [Program(r["slug"], r["name"], r["lead"], r["banner"], int(r["order"]), tuple(r["tags"]), str(r.get("subtitle", "")), tuple((str(k), str(v)) for k, v in (r.get("tag_thumbs") or {}).items()),
+                         tuple((str(k), str(v)) for k, v in (r.get("tag_keys") or {}).items()), int(r.get("per_page", 0))) for r in rows]
     except (KeyError, TypeError, ValueError) as ex:
         raise ValueError(f"{path.name}: {ex!r}") from None
     return sorted(progs, key=lambda p: p.order)

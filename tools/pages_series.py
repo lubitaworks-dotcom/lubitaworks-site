@@ -10,22 +10,14 @@ from pathlib import Path
 
 from content import Article, Upcoming, load_articles, load_upcoming, today_jst
 from lib import banner_img, breadcrumb, page
+from paging import page_path, page_title, pager_html, paginate
 from pages_column import _plain
 from render import render_body
 from site_parts import Program, article_card, article_footer, home_href, load_programs
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXED_TAG_PROGRAMS = {"tsumazuki-memo"}   # 絞り込みのタグを programs.json の tags に固定する企画
-FILTER_PROGRAMS = {"hitori-satsueijo", "tsumazuki-memo"}
-
-# JSは表示の出し分けだけ。JSが無いときは絞り込みの帯が出ず、全件が見える。外部読み込みなし
-FILTER_JS = ("<script>(function(){var bar=document.querySelector('.tagfilter');if(!bar)return;bar.hidden=false;"
-             "var items=document.querySelectorAll('[data-tags]');"
-             "bar.addEventListener('click',function(ev){var b=ev.target.closest('button[data-tag]');if(!b)return;"
-             "var t=b.getAttribute('data-tag');"
-             "bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});"
-             "items.forEach(function(li){li.hidden=t!==''&&li.getAttribute('data-tags').indexOf('|'+t+'|')<0})})})();</script>")
-
+ROW_PER_PAGE = 20    # 行の一覧（制作のつまずき備忘録）
+CARD_PER_PAGE = 12   # カードの一覧
 
 def _where(a: Article) -> str:
     return f"content/series/{a.program or ''}/{a.slug}.md".replace("//", "/")
@@ -94,40 +86,32 @@ def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
 
 
 # ---------- /series/<企画>/ ----------
-def _filter_tags(p: Program, arts: list[Article]) -> list[str]:
-    if p.slug in FIXED_TAG_PROGRAMS:
-        return list(p.tags)
-    seen: list[str] = []
-    for a in arts:
-        for t in a.tags:
-            if t not in seen:
-                seen.append(t)
-    return seen
-
-
-def _filter_bar(tags: list[str]) -> str:
+def _filter_bar(p: Program, active_tag: str | None, arts: list[Article]) -> str:
+    """「すべて」＋記事のあるタグへの静的リンク。JavaScriptなし。tag_keys のないタグ・記事0本のタグは出さない。"""
+    base = f"/series/{p.slug}/"
+    keys = dict(p.tag_keys)
+    tags = [t for t in keys if any(t in a.tags for a in arts)]
     if not tags:
         return ""
-    btns = '<button type="button" data-tag="" aria-pressed="true">すべて</button>'
-    btns += "".join(f'<button type="button" data-tag="{e(t)}" aria-pressed="false">{e(t)}</button>' for t in tags)
-    return f'<div class="tagfilter" role="group" aria-label="タグで絞り込む" hidden>{btns}</div>'
+
+    def link(href: str, label: str, on: bool) -> str:
+        cur = ' aria-current="page"' if on else ""
+        return f'<a href="{e(href)}"{cur}>{e(label)}</a>'
+    items = link(base, "すべて", active_tag is None)
+    items += "".join(link(f"{base}tag/{keys[t]}/", t, t == active_tag) for t in tags)
+    return f'<div class="tagfilter" role="group" aria-label="タグで絞り込む">{items}</div>'
 
 
-def _data_tags(a: Article) -> str:
-    return e("|" + "|".join(a.tags) + "|") if a.tags else "|"
-
-
-def _cards(arts, today, cls: str, filtered: bool) -> str:
-    lis = "".join(f'<li data-tags="{_data_tags(a)}">{article_card(a, today)}</li>' if filtered
-                  else f"<li>{article_card(a, today)}</li>" for a in arts)
+def _cards(arts, today, cls: str) -> str:
+    lis = "".join(f"<li>{article_card(a, today)}</li>" for a in arts)
     return f'<ul class="series-grid {cls}">{lis}</ul>'
 
 
-def _rows(arts, filtered: bool) -> str:
+def _rows(arts) -> str:
     lis = []
     for a in arts:
         tags = f'<span class="muted ser-tags">{e("・".join(a.tags))}</span>' if a.tags else ""
-        lis.append(f'<li data-tags="{_data_tags(a)}"><a href="{e(home_href(a))}">'
+        lis.append(f'<li><a href="{e(home_href(a))}">'
                    f'<time class="acard-date" datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time>'
                    f'<span class="col-list-title">{e(a.title)}</span>{tags}</a></li>')
     return f'<ul class="col-list">{"".join(lis)}</ul>'
@@ -164,28 +148,52 @@ def _seasons(arts: list[Article], ups: list[Upcoming]) -> str:
     return "".join(parts)
 
 
-def _program_page(p: Program, arts: list[Article], ups: list[Upcoming], today) -> str:
+def _hero(p: Program) -> str:
+    return (f'<div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False, sizes="(max-width: 640px) 100vw, 500px")}</div>'
+            f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}{_sub(p)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>')
+
+
+def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today) -> dict[str, str]:
+    """企画ページ /series/<企画>/（と …/page/N/）、タグの一覧 …/tag/<キー>/（と …/page/N/）。"""
+    base = f"/series/{p.slug}/"
+    desc = p.lead
+    if p.slug == "machikado-no-mise":   # 話数一覧はページ分けしない
+        inner = _seasons(arts, ups) if (arts or ups) else '<p class="muted">準備中です。もうすこしお待ちください。</p>'
+        body = f'<section class="blk">{_hero(p)}{inner}</section>'
+        return {base: page(title=f"{p.name}｜連載", desc=desc, path=base, body=body,
+                           crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)}
+    if not arts:
+        body = f'<section class="blk">{_hero(p)}<p class="muted">準備中です。もうすこしお待ちください。</p></section>'
+        return {base: page(title=f"{p.name}｜連載", desc=desc, path=base, body=body,
+                           crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)}
+    rows = p.slug == "tsumazuki-memo"
+    per = p.per_page if p.per_page > 0 else (ROW_PER_PAGE if rows else CARD_PER_PAGE)
+    cls = "big" if p.slug == "rokehan-nikki" else ""
     pub = sorted(arts, key=lambda a: (a.date, a.slug), reverse=True)   # 新しい順
-    extra = ""
-    if p.slug == "machikado-no-mise":
-        inner = _seasons(arts, ups) if (arts or ups) else ""
-    elif not arts:
-        inner = ""
-    elif p.slug in FILTER_PROGRAMS:
-        bar = _filter_bar(_filter_tags(p, arts))
-        extra = FILTER_JS if bar else ""
-        inner = bar + (_rows(pub, True) if p.slug == "tsumazuki-memo" else _cards(pub, today, "", True))
-    elif p.slug == "rokehan-nikki":
-        inner = _cards(pub, today, "big", False)
-    else:
-        inner = _cards(pub, today, "", False)
-    if not inner:
-        inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
-    body = (f'<section class="blk"><div class="ser-hero"><div class="ser-hero-img">{_banner(p, lazy=False, sizes="(max-width: 640px) 100vw, 500px")}</div>'
-            f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}{_sub(p)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>'
-            f'{inner}</section>{extra}')
-    return page(title=f"{p.name}｜連載", desc=p.lead, path=f"/series/{p.slug}/", body=body,
-                crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)
+    keys = dict(p.tag_keys)
+    out: dict[str, str] = {}
+
+    def emit(items: list[Article], list_base: str, tag: str | None) -> None:
+        chunks = paginate(items, per)
+        for n, chunk in enumerate(chunks, 1):
+            path = page_path(list_base, n)
+            inner = (_rows(chunk) if rows else _cards(chunk, today, cls)) + pager_html(list_base, n, len(chunks))
+            body = f'<section class="blk">{_hero(p)}{_filter_bar(p, tag, pub)}{inner}</section>'
+            if tag is None:
+                title, last = page_title(f"{p.name}｜連載", n), page_title(p.name, n)
+                crumb = breadcrumb(("連載", "/series/"), (last, None)) if n == 1 else \
+                    breadcrumb(("連載", "/series/"), (p.name, base), (page_title("", n).strip("（）"), None))
+            else:
+                title = page_title(f"{p.name}：{tag}｜連載", n)
+                crumb = breadcrumb(("連載", "/series/"), (p.name, base),
+                                   (tag if n == 1 else f"{tag}{page_title('', n)}", None))
+            out[path] = page(title=title, desc=desc, path=path, body=body, crumb=crumb, og_image=p.banner)
+    emit(pub, base, None)
+    for tag, key in keys.items():
+        mine = [a for a in pub if tag in a.tags]
+        if mine:
+            emit(mine, f"{base}tag/{key}/", tag)
+    return out
 
 
 # ---------- 各話 ----------
@@ -264,7 +272,7 @@ def build(root: Path = ROOT) -> dict[str, str]:
     out = {"/series/": _index(progs, by_prog)}
     for p in progs:
         mine = by_prog[p.slug]
-        out[f"/series/{p.slug}/"] = _program_page(p, mine, [u for u in ups if u.program == p.slug and p.slug == "machikado-no-mise"], today)
+        out.update(_program_pages(p, mine, [u for u in ups if u.program == p.slug and p.slug == "machikado-no-mise"], today))
         same = sorted(mine, key=_order_key)
         for a in mine:
             out[home_href(a)] = _detail(a, p, same, root)

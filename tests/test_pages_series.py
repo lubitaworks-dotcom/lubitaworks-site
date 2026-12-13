@@ -152,26 +152,23 @@ def test_series_article_outside_program_folder_raises(tmp_path):
         pages_series.build(tmp_path)
 
 
-def test_tag_filter_present_and_all_items_in_html(tmp_path):
-    write(tmp_path, HI, "h1", "2027-01-05", title="一", kind="column", tags="映画, 機材")
+def test_tag_filter_is_static_links_for_cards(tmp_path):
+    write(tmp_path, HI, "h1", "2027-01-05", title="一", kind="column", tags="映画, 制作")
     write(tmp_path, HI, "h2", "2027-01-06", title="二", kind="column", tags="映画")
     write(tmp_path, HI, "h3", "2027-01-07", title="三", kind="column")
     h = pages_series.build(tmp_path)["/series/hitori-satsueijo/"]
-    assert 'aria-pressed="true"' in h and 'aria-pressed="false"' in h
-    assert 'data-tag="映画"' in h and 'data-tag="機材"' in h
-    assert h.count("data-tags=") == 3
+    assert 'href="/series/hitori-satsueijo/tag/film/"' in h and 'href="/series/hitori-satsueijo/tag/making/"' in h
+    assert "data-tags" not in h and "<script>" not in h
     for t in ("一", "二", "三"):
         assert f'<span class="acard-title">{t}</span>' in h
-    assert " hidden>" not in h.split("<ul")[1]  # 項目自体はJSなしで全件見える
-    assert "src=\"http" not in h
     assert h.index("三</span>") < h.index("二</span>") < h.index("一</span>")
 
 
 def test_tsumazuki_filter_uses_program_tags(tmp_path):
-    write(tmp_path, TS, "n1", "2027-01-05", title="詰まった", kind="note", tags="アプリ開発")
+    _notes(tmp_path, 1, 1, 1, 1)
     h = pages_series.build(tmp_path)["/series/tsumazuki-memo/"]
-    for t in ("アプリ開発", "LINEスタンプ", "画像生成", "映像"):
-        assert f'data-tag="{t}"' in h
+    for k in ("app", "line", "image", "video"):
+        assert f'href="/series/tsumazuki-memo/tag/{k}/"' in h
 
 
 def test_season_grouping_order(tmp_path):
@@ -234,3 +231,96 @@ def test_meta_title(tmp_path):
     out = pages_series.build(tmp_path)
     assert "<title>第2話の題｜連載 | LUBITA WORKS</title>" in out["/series/machikado-no-mise/ep2/"]
     assert "<title>連載 | LUBITA WORKS</title>" in out["/series/"]
+
+
+def _notes(tmp_path, n_app=30, n_line=20, n_image=5, n_video=2):
+    i = 0
+    for tag, n in (("アプリ開発", n_app), ("LINEスタンプ", n_line), ("画像生成", n_image), ("映像", n_video)):
+        for _ in range(n):
+            i += 1
+            write(tmp_path, TS, f"n{i:03d}", f"2026-{1 + (i - 1) // 28:02d}-{1 + (i - 1) % 28:02d}",
+                  title=f"記事{i:03d}", kind="note", tags=tag)
+
+
+def test_tsumazuki_pages_split_by_20(tmp_path):
+    _notes(tmp_path)   # 57本
+    out = pages_series.build(tmp_path)
+    base = "/series/tsumazuki-memo/"
+    assert base in out and base + "page/2/" in out and base + "page/3/" in out
+    assert base + "page/4/" not in out
+    assert out[base].count('class="col-list-title"') == 20
+    assert out[base + "page/3/"].count('class="col-list-title"') == 17
+    assert 'class="pager"' in out[base]
+
+
+def test_tsumazuki_tag_pages(tmp_path):
+    _notes(tmp_path)
+    out = pages_series.build(tmp_path)
+    b = "/series/tsumazuki-memo/tag/"
+    assert b + "app/" in out and b + "app/page/2/" in out and b + "app/page/3/" not in out
+    assert out[b + "app/"].count('class="col-list-title"') == 20
+    assert out[b + "app/page/2/"].count('class="col-list-title"') == 10
+    assert b + "video/" in out and b + "video/page/2/" not in out
+    assert 'class="pager"' not in out[b + "video/"]
+    assert out[b + "video/"].count('class="col-list-title"') == 2
+
+
+def test_tag_with_no_articles_has_no_page_or_button(tmp_path):
+    _notes(tmp_path, n_video=0)
+    out = pages_series.build(tmp_path)
+    assert "/series/tsumazuki-memo/tag/video/" not in out
+    assert 'href="/series/tsumazuki-memo/tag/video/"' not in out["/series/tsumazuki-memo/"]
+
+
+def test_unknown_tag_does_not_break_build(tmp_path):
+    _notes(tmp_path, 3, 0, 0, 0)
+    write(tmp_path, TS, "zz", "2026-12-01", title="その他の記事", kind="note", tags="その他")
+    out = pages_series.build(tmp_path)
+    assert "その他の記事" in out["/series/tsumazuki-memo/"]
+    assert not any("/tag/" in k and "その他" in k for k in out)
+    assert 'href="/series/tsumazuki-memo/tag/app/"' in out["/series/tsumazuki-memo/"]
+
+
+def test_tag_buttons_are_plain_links_without_js(tmp_path):
+    _notes(tmp_path, 3, 3, 0, 0)
+    out = pages_series.build(tmp_path)
+    h = out["/series/tsumazuki-memo/"]
+    assert "<script>" not in h and "<button" not in h
+    assert " hidden" not in h.split('class="tagfilter"')[1].split("</div>")[0]
+    assert 'href="/series/tsumazuki-memo/tag/app/"' in h
+    assert 'href="/series/tsumazuki-memo/"' in h.split('class="tagfilter"')[1]
+    t = out["/series/tsumazuki-memo/tag/app/"]
+    assert t.count('aria-current="page"') >= 1
+    assert re.search(r'<a[^>]*aria-current="page"[^>]*>アプリ開発</a>', t)
+    assert "｜連載" in t.split("<title>")[1].split("</title>")[0]
+
+
+def test_page2_canonical_and_title(tmp_path):
+    _notes(tmp_path)
+    h = pages_series.build(tmp_path)["/series/tsumazuki-memo/page/2/"]
+    assert '<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/page/2/">' in h
+    assert "（2ページ目）" in h.split("<title>")[1].split("</title>")[0]
+
+
+def test_exactly_20_has_no_page2(tmp_path):
+    _notes(tmp_path, 20, 0, 0, 0)
+    out = pages_series.build(tmp_path)
+    assert "/series/tsumazuki-memo/page/2/" not in out
+
+
+def test_future_notes_not_counted(tmp_path):
+    _notes(tmp_path, 20, 0, 0, 0)
+    write(tmp_path, TS, "future", "2027-06-01", title="未来", kind="note", tags="アプリ開発")
+    out = pages_series.build(tmp_path)
+    assert "/series/tsumazuki-memo/page/2/" not in out
+    assert "/series/tsumazuki-memo/tag/app/page/2/" not in out
+
+
+def test_card_programs_split_by_12(tmp_path):
+    for i in range(13):
+        write(tmp_path, HI, f"h{i:02d}", f"2027-01-{i + 1:02d}", title=f"撮影{i:02d}", kind="column", tags="映画")
+    out = pages_series.build(tmp_path)
+    assert out["/series/hitori-satsueijo/"].count('class="acard-title"') == 12
+    assert out["/series/hitori-satsueijo/page/2/"].count('class="acard-title"') == 1
+    assert "/series/hitori-satsueijo/tag/film/" in out
+    assert "/series/hitori-satsueijo/tag/film/page/2/" in out
