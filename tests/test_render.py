@@ -117,6 +117,13 @@ def test_unknown_block_raises():
         render_body(art(":::unknown", "report"))
 
 
+def test_screens_block_uses_small_gallery_class(root):
+    h = render_body(art(":::screens\n/assets/img/a.png\n/assets/img/b.png\n", "report"), root)
+    assert 'class="gallery screens"' in h and h.count("gallery-item") >= 2
+    h2 = render_body(art(":::gallery\n/assets/img/a.png\n", "report"), root)
+    assert 'class="gallery"' in h2 and "screens" not in h2
+
+
 def test_gallery_empty_raises():
     with pytest.raises(ValueError, match="3"):
         render_body(art("a\n\n:::gallery\n\nb", "report"))

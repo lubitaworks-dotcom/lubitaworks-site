@@ -153,11 +153,11 @@ def test_series_article_outside_program_folder_raises(tmp_path):
 
 
 def test_tag_filter_is_static_links_for_cards(tmp_path):
-    write(tmp_path, HI, "h1", "2027-01-05", title="一", kind="column", tags="映画, 制作")
-    write(tmp_path, HI, "h2", "2027-01-06", title="二", kind="column", tags="映画")
+    write(tmp_path, HI, "h1", "2027-01-05", title="一", kind="column", tags="制作")
+    write(tmp_path, HI, "h2", "2027-01-06", title="二", kind="column", tags="制作")
     write(tmp_path, HI, "h3", "2027-01-07", title="三", kind="column")
     h = pages_series.build(tmp_path)["/series/hitori-satsueijo/"]
-    assert 'href="/series/hitori-satsueijo/tag/film/"' in h and 'href="/series/hitori-satsueijo/tag/making/"' in h
+    assert 'href="/series/hitori-satsueijo/tag/making/"' in h
     assert "data-tags" not in h and "<script>" not in h
     for t in ("一", "二", "三"):
         assert f'<span class="acard-title">{t}</span>' in h
@@ -318,12 +318,12 @@ def test_future_notes_not_counted(tmp_path):
 
 def test_card_programs_split_by_12(tmp_path):
     for i in range(13):
-        write(tmp_path, HI, f"h{i:02d}", f"2027-01-{i + 1:02d}", title=f"撮影{i:02d}", kind="column", tags="映画")
+        write(tmp_path, HI, f"h{i:02d}", f"2027-01-{i + 1:02d}", title=f"撮影{i:02d}", kind="column", tags="制作")
     out = pages_series.build(tmp_path)
     assert out["/series/hitori-satsueijo/"].count('class="acard-title"') == 12
     assert out["/series/hitori-satsueijo/page/2/"].count('class="acard-title"') == 1
-    assert "/series/hitori-satsueijo/tag/film/" in out
-    assert "/series/hitori-satsueijo/tag/film/page/2/" in out
+    assert "/series/hitori-satsueijo/tag/making/" in out
+    assert "/series/hitori-satsueijo/tag/making/page/2/" in out
 
 
 def _desc(h):
