@@ -363,6 +363,25 @@
     "short": "台湾版"
   },
   {
+    "slug": "doya-chu-tw",
+    "folder": "ネズミ戦隊",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\ネズミ戦隊\\台湾・タイ検討\\提出用_静止画_台湾",
+    "name": "Doya-Chu Squad Taiwan Edition",
+    "name_local": "耍帥鼠戰隊",
+    "chara": "ドヤちゅー隊",
+    "count": 24,
+    "price": 190,
+    "price_label": "70コイン",
+    "region": "TW",
+    "blurb": "ドヤちゅー隊のスタンプを、台湾向けに繁体字で。「收到！」「謝謝你」「搞定」など、ジト目でツッコミ・返事・リアクション。ドット絵のスタンプ24個。",
+    "line_url": "https://line.me/S/sticker/38730467",
+    "alt": "赤・青・黄・緑・桃の5匹のネズミ戦隊が、「收到！」「謝謝你」「搞定」などの繁体字の言葉でリアクションする、ドット絵のスタンプ24個の一覧",
+    "visible": true,
+    "release_date": "2026-12-15",
+    "series": "ドヤちゅー隊",
+    "short": "台湾版"
+  },
+  {
     "slug": "round-face-postcard-everyday",
     "folder": "丸顔あいさつ絵はがき_毎日編",
     "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\絵はがきあいさつ\\申請用\\通常版40",
