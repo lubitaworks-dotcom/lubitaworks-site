@@ -126,9 +126,11 @@ def test_rubirubita_page():
 def test_works_feature_two_apps(tmp_path):
     h = works(tmp_path)
     feat = h.split('class="works-feature"')[1].split("</section>")[0]
-    assert "絶対ロック" in feat and "二度寝ロック" in feat
+    assert "絶対ロック" in feat and "二度寝ロック" not in h   # 未公開（apps.jsonに無い）の間は出さない
+    h2 = works(tmp_path, apps=apps_set(with_nidone=True))
+    assert "二度寝ロック" in h2.split('class="works-feature"')[1].split("</section>")[0]
     rest = h.split('class="works-feature"')[1].split("</section>", 1)[1]
-    assert "絶対ロック" not in rest and "二度寝ロック" not in rest
+    assert "絶対ロック" not in rest
     assert "減酒ログ" in rest and "/apps/gensyu-log/" in rest
 
 
@@ -148,7 +150,7 @@ def test_works_feature_heading_and_shots(tmp_path):
 
 
 def test_works_nidone_coming_soon_without_store(tmp_path):
-    h = works(tmp_path)
+    h = works(tmp_path, apps=apps_set()[:1] + [app("nidone-lock", "二度寝ロック", apple_id="")] + apps_set()[1:])
     feat = h.split('class="works-feature"')[1].split("</section>")[0]
     assert "近日公開" in feat
     assert "/go/nidone-lock" not in h and "/apps/nidone-lock" not in h

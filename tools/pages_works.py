@@ -1,4 +1,4 @@
-"""つくったもの /works/。上に「注目のアプリ」（絶対ロック・二度寝ロック）、その下にアプリ、LINEスタンプ。
+"""つくったもの /works/。上に「注目のアプリ」（絶対ロック。二度寝ロックは公開後）、その下にアプリ、LINEスタンプ。
 並び順は tools/data/works_order.json（書かれた順→書かれていないものは新しい順）。図鑑は載せない。"""
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ STORY_PROGRAM = "hitori-satsueijo"
 # apps.json に shots / blurb / features があれば、紹介文・特徴・スクリーンショット（横スクロール）も出す
 FEATURE = [("zettai-lock", "絶対ロック", "時間が来るまで、本当に何もできないスマホ時間"),
            ("nidone-lock", "二度寝ロック", "朝の二度寝を防ぐ")]
+HIDE_UNTIL_REGISTERED = {"nidone-lock"}   # apps.json に無い間は、注目のアプリにも出さない（公開前のアプリ）
 # 注目のスタンプ（slug）。stickers.json に無い／visible でないものは飛ばす
 SHOTS_MAX = 4   # 注目のアプリに並べるスクリーンショットの上限（詳細ページには全部ある）
 FEATURE_STICKERS = ["round-face-postcard-everyday", "round-face-postcard-seasons"]
@@ -102,7 +103,9 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
 </section>
 
 """ if feat_st else "")
-    feature = "".join(_feature(root, apps, s, n, t) for s, n, t in FEATURE)
+    have = {a["slug"] for a in apps}
+    # 二度寝ロックは未公開の間は出さない（apps.json に登録されたら、自動で載る）
+    feature = "".join(_feature(root, apps, s, n, t) for s, n, t in FEATURE if s in have or s not in HIDE_UNTIL_REGISTERED)
     app_cards = "".join(f"<li>{app_tile(a, 64)}</li>" for a in others)
     body = f"""<h1 class="sr-only">つくったもの</h1>
 <section class="works-feature" aria-labelledby="wf-h">
@@ -124,4 +127,4 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
   <p><a class="btn line" href="/stickers/">スタンプをすべて見る（{len(jp)}セット）</a></p>
 </section>"""
     return {"/works/": page(title="つくったもの", path="/works/", body=body, crumb=breadcrumb(("つくったもの", None)),
-                            desc="LUBITA WORKSがつくったもの。アプリ（絶対ロック・二度寝ロックほか）とLINEスタンプの一覧です。")}
+                            desc="LUBITA WORKSがつくったもの。アプリ（絶対ロックほか）とLINEスタンプの一覧です。")}
