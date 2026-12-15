@@ -65,6 +65,7 @@ def build(company_path: Path | None = None) -> dict[str, str]:
     <ul>
       <li>映像制作：テレビ番組の制作（企画から編集まで）と、企業の公式SNS向けショート動画の制作。AIツールも取り入れた映像編集にも取り組んでいます。</li>
       <li>アプリ開発・LINEスタンプ制作：暮らしにそっと寄りそう小さなアプリと、LINEスタンプをつくっています。</li>
+      <li>読みもの・サイト運営：コラムや連載、映画のひとこと紹介など、毎日の読みものを、このサイトでお届けしています。</li>
     </ul>
 
     <h2 id="work">お仕事のご依頼</h2>
@@ -117,4 +118,4 @@ def build(company_path: Path | None = None) -> dict[str, str]:
   </div>
 </section>"""
     return {"/company/": page(title="運営について", path="/company/", body=body, crumb=breadcrumb(("運営について", None)),
-                              desc="LUBITA WORKS（映像制作・アプリ開発・LINEスタンプ）の会社概要、事業内容、お仕事・取材のご依頼、画像・引用・リンクについて。")}
+                              desc="LUBITA WORKS（映像制作・アプリ開発・LINEスタンプ・サイト運営）の会社概要、事業内容、お仕事・取材のご依頼、画像・引用・リンクについて。")}
