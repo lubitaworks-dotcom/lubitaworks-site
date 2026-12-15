@@ -107,8 +107,8 @@ LANG_LINKS = [("English", "/en/support/"), ("한국어", "/ko/support/"), ("繁�
 
 def _header(lang, f, path=""):
     brand = ('<a class="logo" href="/" aria-label="LUBITA WORKS">'
-             '<img src="/assets/img/logo/rubita-3d-68.png" srcset="/assets/img/logo/rubita-3d-68.png 2x, /assets/img/logo/rubita-3d-102.png 3x" '
-             'width="25" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a>')
+             '<img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" '
+             'width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a>')
     if lang != "ja":  # 多言語ページ: ロゴだけ（日本語のメニュー・ひとことは出さない）
         return f'<header class="site"><div class="brand">{brand}</div></header>'
     cur = current_section(path)
