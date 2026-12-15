@@ -74,8 +74,12 @@ def test_escape_title():
     assert "<script>" not in h and "&lt;script&gt;" in h
 
 
-def test_load_pickup_default_empty_ok():
-    assert load_pickup()["slides"] == []
+def test_load_pickup_default_valid():
+    # 本番の pickup.json が検証を通る（from が先のスライドは、まだ出さない）
+    import datetime
+    early = load_pickup(today=datetime.date(2026, 12, 1))["slides"]
+    assert all("from" not in s or s["from"] <= "2026-12-01" for s in early)
+    assert len(early) >= 3
 
 
 def _pick(tmp_path, **over):
@@ -95,6 +99,20 @@ def test_load_pickup_caption_validation(tmp_path):
     for bad in ({"title": ""}, {"title": 1}, {"subtitle": "x" * 61}, {"title": "x" * 41}, {"subtitle": "副題"}):
         with pytest.raises(ValueError, match="pickup.json"):
             load_pickup(_pick(tmp_path, slides=[{**ok, **bad}]), root=tmp_path)
+
+
+def test_load_pickup_from_date_hides_until_start(tmp_path):
+    import datetime
+    (tmp_path / "assets/img/pickup").mkdir(parents=True)
+    (tmp_path / "assets/img/pickup/a.png").write_bytes(b"x")
+    now = {"image": "/assets/img/pickup/a.png", "href": "/column/x/", "alt": "a"}
+    later = {"image": "/assets/img/series/none.webp", "href": "/series/x/", "alt": "b", "from": "2027-01-05"}   # 画像がまだ無くてもよい（出す日まで）
+    p = _pick(tmp_path, slides=[now, later])
+    assert load_pickup(p, root=tmp_path, today=datetime.date(2027, 1, 4))["slides"] == [now]
+    with pytest.raises(ValueError, match="image が見つかりません"):
+        load_pickup(p, root=tmp_path, today=datetime.date(2027, 1, 5))
+    with pytest.raises(ValueError, match="from"):
+        load_pickup(_pick(tmp_path, slides=[{**now, "from": "来月"}]), root=tmp_path)
 
 
 def test_load_pickup_validation(tmp_path):

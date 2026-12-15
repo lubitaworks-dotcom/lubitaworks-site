@@ -41,10 +41,19 @@ def load_programs(path: Path | None = None) -> list[Program]:
     return sorted(progs, key=lambda p: p.order)
 
 
-def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
-    """tools/data/pickup.json（編集部が管理するトップの大バナー設定）を検証して返す。"""
-    path = Path(path or DATA / "pickup.json")
+def load_pickup(path: Path | None = None, root: Path | None = None, today: datetime.date | None = None) -> dict:
+    """tools/data/pickup.json（編集部が管理するトップの大バナー設定）を検証して返す。
+    スライドの `from`（YYYY-MM-DD・任意）が today より先なら、そのスライドはまだ出さない（予約公開の記事の入口用）。
+    画像は公開側（本リポジトリ）か、原稿リポジトリのどちらかにあればよい（原稿側の画像はビルド時に公開側へコピーされる）。"""
     root = Path(root or ROOT)
+    today = today or today_jst()
+    if path is None and root.resolve() != ROOT.resolve():
+        # テスト用の一時フォルダなど: そのフォルダに設定があれば使い、無ければスライドなし
+        own = root / "tools" / "data" / "pickup.json"
+        if not own.is_file():
+            return {"autoplay": True, "interval_seconds": 6, "slides": []}
+        path = own
+    path = Path(path or DATA / "pickup.json")
 
     def bad(msg: str):
         return ValueError(f"{path.name}: {msg}")
@@ -59,11 +68,23 @@ def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
         raise bad("interval_seconds は3〜30の整数にしてください")
     if not isinstance(d.get("slides"), list):
         raise bad("slides は配列にしてください")
+    from content import content_root
+    croot = content_root(root)
+    shown = []
     for i, s in enumerate(d["slides"], 1):
         if not isinstance(s, dict):
             raise bad(f"slides[{i}] がオブジェクトではありません")
         img, href, alt = s.get("image"), s.get("href"), s.get("alt")
-        if not isinstance(img, str) or not (root / img.lstrip("/")).is_file():
+        start = None
+        if "from" in s:
+            try:
+                start = datetime.date.fromisoformat(str(s["from"]))
+            except ValueError:
+                raise bad(f"slides[{i}] の from は YYYY-MM-DD にしてください: {s['from']!r}") from None
+        waiting = start is not None and start > today
+        if not isinstance(img, str):
+            raise bad(f"slides[{i}] の image が見つかりません: {img}")
+        if not waiting and not any((r / img.lstrip("/")).is_file() for r in (root, croot)):
             raise bad(f"slides[{i}] の image が見つかりません: {img}")
         if not isinstance(href, str) or not (href.startswith("/") or href.startswith("https://")):
             raise bad(f"slides[{i}] の href は / か https:// で始めてください")
@@ -75,6 +96,9 @@ def load_pickup(path: Path | None = None, root: Path | None = None) -> dict:
                 raise bad(f"slides[{i}] の {key} は1〜{limit}字の文字列にしてください")
         if "subtitle" in s and "title" not in s:
             raise bad(f"slides[{i}] は subtitle だけでは使えません（title も入れてください）")
+        if not waiting:
+            shown.append(s)
+    d["slides"] = shown
     return d
 
 

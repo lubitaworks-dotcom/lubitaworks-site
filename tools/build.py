@@ -134,6 +134,21 @@ def stage_assets(root: Path, stage: Path, today=None):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
             copied.append(dst)
+    # ピックアップのスライドが使う画像（原稿リポジトリ側にあるもの）。出すスライド（from が今日まで）の分だけ
+    from site_parts import load_pickup
+    for s in load_pickup(root=root, today=today)["slides"]:
+        rel = s["image"]
+        src = croot / rel.lstrip("/")
+        if (root / rel.lstrip("/")).is_file() or not src.is_file():
+            continue
+        if not COPYABLE_IMAGE_RE.fullmatch(rel):
+            raise ValueError(f"ピックアップ: 原稿リポジトリから公開側へコピーできない場所の画像です: {rel}")
+        dst = (stage / rel.lstrip("/")).resolve()
+        if not dst.is_relative_to(img_base):
+            raise ValueError(f"ピックアップ: コピー先が想定の場所の外です: {rel}")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        copied.append(dst)
     return copied
 
 

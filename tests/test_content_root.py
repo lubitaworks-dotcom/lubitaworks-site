@@ -220,3 +220,21 @@ def test_unreferenced_public_images_warning():
     import render
     assert render.unreferenced(["assets/img/column/a.png", "assets/img/column/b.png", "assets/img/og.png"],
                                {"/assets/img/column/a.png"}) == ["assets/img/column/b.png"]
+
+
+def test_pickup_slide_image_staged_from_content_repo(sites):
+    """ピックアップのスライド画像が原稿リポジトリ側にあるとき、出す日（from）になったら公開側へコピーする。"""
+    import json
+    pub, cdir = sites
+    (cdir / "assets/img/series").mkdir(parents=True, exist_ok=True)
+    (cdir / "assets/img/series/pk-now.webp").write_bytes(b"NOW")
+    (cdir / "assets/img/series/pk-later.webp").write_bytes(b"LATER")
+    (pub / "tools/data").mkdir(parents=True, exist_ok=True)
+    (pub / "tools/data/pickup.json").write_text(json.dumps({"autoplay": True, "interval_seconds": 6, "slides": [
+        {"image": "/assets/img/series/pk-now.webp", "href": "/series/a/", "alt": "a", "from": "2027-01-05"},
+        {"image": "/assets/img/series/pk-later.webp", "href": "/series/b/", "alt": "b", "from": "2027-03-05"}]}), encoding="utf-8")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    assert (stage / "assets/img/series/pk-now.webp").read_bytes() == b"NOW"
+    assert not (stage / "assets/img/series/pk-later.webp").exists()

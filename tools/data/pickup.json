@@ -1,5 +1,43 @@
 {
   "autoplay": true,
   "interval_seconds": 6,
-  "slides": []
+  "slides": [
+    {
+      "image": "/assets/img/series/mk1-ep1.webp",
+      "href": "/series/machikado-no-mise/2027-01-05-rain-visitor/",
+      "alt": "Cafe de 桃色 第1弾「連れは遅れてやってくる」第1話 雨の訪問者",
+      "title": "Cafe de 桃色 第1弾「連れは遅れてやってくる」",
+      "subtitle": "第1話 雨の訪問者｜全5話完結",
+      "from": "2027-01-05"
+    },
+    {
+      "image": "/assets/img/series/hitori-kikaku-1.webp",
+      "href": "/series/hitori-satsueijo/2027-01-05-zettai-lock-kikaku-1/",
+      "alt": "ひとり撮影所 絶対ロック企画編 その1。錠前のマークが光るスマホと、撮影所の机",
+      "title": "ひとり撮影所｜絶対ロック企画編 その1",
+      "subtitle": "なぜ「解除できない」アプリにしたのか",
+      "from": "2027-01-05"
+    },
+    {
+      "image": "/assets/img/pickup/fixed-cut.webp",
+      "href": "/cut/",
+      "alt": "今日の1カット 映画のひとコマを、ひとこと添えて毎日紹介",
+      "title": "今日の1カット",
+      "subtitle": "映画のひとコマを、ひとこと添えて毎日紹介"
+    },
+    {
+      "image": "/assets/img/pickup/fixed-works.webp",
+      "href": "/works/",
+      "alt": "つくったもの アプリやLINEスタンプなど、ひとりで作ったもの",
+      "title": "つくったもの",
+      "subtitle": "アプリやLINEスタンプなど、ひとりで作ったもの"
+    },
+    {
+      "image": "/assets/img/pickup/fixed-column.webp",
+      "href": "/column/",
+      "alt": "コラム 日々のできごとを綴る、ちいさな読み物",
+      "title": "コラム",
+      "subtitle": "日々のできごとを綴る、ちいさな読み物"
+    }
+  ]
 }
