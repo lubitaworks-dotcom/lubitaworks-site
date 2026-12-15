@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Playの公開準備で、見落としやすい3点（広告ID・レーティング・テスト課金）｜連載 | LUBITA WORKS</title>
+<meta name="description" content="審査に送る前の画面で、押せない、送れない、で止まったときの記録です。">
+<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/2026-11-26-play-console-ad-id-rating/">
+<meta property="og:title" content="Google Playの公開準備で、見落としやすい3点（広告ID・レーティング・テスト課金）｜連載 | LUBITA WORKS">
+<meta property="og:description" content="審査に送る前の画面で、押せない、送れない、で止まったときの記録です。">
+<meta property="og:url" content="https://lubitaworks.com/series/tsumazuki-memo/2026-11-26-play-console-ad-id-rating/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site"><div class="brand"><a class="logo" href="/" aria-label="LUBITA WORKS"><img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a><span class="tagline">毎日ひとつ、うれしい発見。</span></div><nav class="site" aria-label="メイン"><a class="m" href="/column/">コラム</a><a class="m" href="/series/" aria-current="true">連載</a><a class="m" href="/works/">つくったもの</a><a class="m" href="/rubirubita/">るびるびた</a></nav></header>
+<div class="crumb"><a href="/">top</a> / <a href="/series/">連載</a> / <a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a> / Google Playの公開準備で、見落としやすい3点（広告ID・レーティング・テスト課金）</div>
+<article class="col-article"><header class="col-head"><p class="ser-kicker"><a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a></p><h1>Google Playの公開準備で、見落としやすい3点（広告ID・レーティング・テスト課金）</h1></header><p class="ser-date"><time datetime="2026-11-26">2026年11月26日</time></p><div class="col-wrap no-image"><div class="col-body prose"><h2>1. 広告IDの申告が、必須項目として出る</h2>
+<p><strong>症状:</strong> 「データセーフティ」を完了したのに、審査に送信できません。</p>
+<p><strong>原因:</strong> targetSdkVersionが33（Android 13）以降のアプリで、AdMobなどの広告SDKを使うと、データセーフティとは別に、<strong>「広告ID」の申告</strong>が、「アプリのコンテンツ」の必須項目として出ます。</p>
+<p><strong>対処:</strong> 「アプリのコンテンツ」で、広告IDの申告を済ませます。送信する前に出る、「◯件の問題を表示」というクイックチェックも、必ず見ます。申告漏れなどを、事前に教えてくれます。</p>
+<h2>2. レーティングの「次へ」が押せない</h2>
+<p><strong>症状:</strong> 「コンテンツのレーティング」のアンケートで、全質問に回答して、各セクションに「完了」が付いているのに、<strong>「次へ」がグレーのまま</strong>です。</p>
+<p><strong>対処:</strong> <strong>「保存」ボタン</strong>を押します。押すと、「次へ」が使えるようになります。</p>
+<p><strong>注意:</strong> 保存せずにページを更新すると、最初の画面から入力し直しになります。</p>
+<h2>3. テストの課金が、本当に課金される</h2>
+<p><strong>症状:</strong> アプリ内課金を、実際に課金されずに、最後まで試したい。</p>
+<p><strong>対処:</strong> Play Consoleの「設定」の「ライセンスのテスト」に、実機のPlay Storeのアカウントを、追加します。追加しないと、購入画面の「1クリックで購入」で、<strong>本当に課金されます</strong>。</p>
+<p>購入画面に、商品名・価格・アイコンが、正しく出るところまでなら、ライセンステストの登録なしでも確認できます。</p>
+<h2>最初に知っておけば</h2>
+<p>送信ボタンを押す前に、「アプリのコンテンツ」のチェックリストと、クイックチェックを、上から順に見ます。</p><dl class="note-env" aria-label="確認した環境と日付"><dt>環境</dt><dd>Google Play Console／Android／AdMob</dd><dt>確認した日</dt><dd>2026-12-13</dd></dl></div></div><nav class="colnav" aria-label="前後の話"><a class="colnav-prev" href="/series/tsumazuki-memo/2026-11-25-pdf-raster-black-png/"><small>&larr; 前の話</small>画像を書き出すと、PNGが、全面真っ黒になります</a><a class="colnav-list" href="/series/tsumazuki-memo/"><small>&uarr;</small>連載の一覧</a><a class="colnav-next" href="/series/tsumazuki-memo/2026-11-27-sales-no-notice/"><small>次の話 &rarr;</small>スタンプもアプリも、売れても通知は来ません。売上の反映は遅れます</a></nav><aside class="afoot"><div class="app-card"><a class="app-card-ic" href="/apps/plants-biyori/"><img decoding="async" src="/assets/img/icons/plants-biyori.webp" alt="" width="64" height="64" loading="lazy"></a><div class="app-card-tx"><b>プランツびより</b><span>観葉植物のお世話を記録・管理</span><div class="app-card-btn"><a class="btn" href="/go/plants-biyori/ios/">App Store</a><a class="btn line" href="/go/plants-biyori/android/">Google Play</a></div></div></div><div class="afoot-row"><a class="afoot-prev" href="/series/tsumazuki-memo/2026-11-25-pdf-raster-black-png/"><small>前の話</small>画像を書き出すと、PNGが、全面真っ黒になります</a><a class="afoot-mail" href="mailto:info@lubitaworks.com">おたよりを送る</a><a class="afoot-x" href="https://x.com/LUBITAWORKS" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button type="button" class="share-btn" data-url="https://lubitaworks.com/series/tsumazuki-memo/2026-11-26-play-console-ad-id-rating/" data-title="Google Playの公開準備で、見落としやすい3点（広告ID・レーティング・テスト課金）">共有する</button></div></aside><script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}var done=function(){el.textContent='URLをコピーしました'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}else{window.prompt('URLをコピーしてください',u)}})})})();</script></article>
+
+<footer class="site"><div class="fl"><a href="/company/">運営について</a><a href="mailto:info@lubitaworks.com">お問い合わせ</a><a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a><a href="/support/">アプリのサポート</a></div><div class="fl fl-lang"><a href="/en/support/" hreflang="en">English</a><a href="/ko/support/" hreflang="ko">한국어</a><a href="/zh-hant/support/" hreflang="zh-hant">繁體中文</a></div><div class="copy">© 2026 LUBITA WORKS</div></footer>
+<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+
+</div>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "600f4ab786ff431e86e684b2351ef444"}'></script>
+</body>
+</html>

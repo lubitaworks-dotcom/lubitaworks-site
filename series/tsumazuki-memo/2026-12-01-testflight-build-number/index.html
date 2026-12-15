@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TestFlightに、同じビルド番号は、もう一度上げられません｜連載 | LUBITA WORKS</title>
+<meta name="description" content="TestFlightへのアップロードが、ビルド番号の重複で失敗します。何度も踏んだ、一番多い失敗です。">
+<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/2026-12-01-testflight-build-number/">
+<meta property="og:title" content="TestFlightに、同じビルド番号は、もう一度上げられません｜連載 | LUBITA WORKS">
+<meta property="og:description" content="TestFlightへのアップロードが、ビルド番号の重複で失敗します。何度も踏んだ、一番多い失敗です。">
+<meta property="og:url" content="https://lubitaworks.com/series/tsumazuki-memo/2026-12-01-testflight-build-number/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site"><div class="brand"><a class="logo" href="/" aria-label="LUBITA WORKS"><img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a><span class="tagline">毎日ひとつ、うれしい発見。</span></div><nav class="site" aria-label="メイン"><a class="m" href="/column/">コラム</a><a class="m" href="/series/" aria-current="true">連載</a><a class="m" href="/works/">つくったもの</a><a class="m" href="/rubirubita/">るびるびた</a></nav></header>
+<div class="crumb"><a href="/">top</a> / <a href="/series/">連載</a> / <a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a> / TestFlightに、同じビルド番号は、もう一度上げられません</div>
+<article class="col-article"><header class="col-head"><p class="ser-kicker"><a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a></p><h1>TestFlightに、同じビルド番号は、もう一度上げられません</h1></header><p class="ser-date"><time datetime="2026-12-01">2026年12月1日</time></p><div class="col-wrap no-image"><div class="col-body prose"><h2>症状</h2>
+<p>ビルドを作り直して、TestFlightにアップロードしたら、失敗しました。エラー文に、前のビルドの番号（<code>previousBundleVersion</code>）が出ています。</p>
+<h2>原因</h2>
+<p>TestFlightは、<strong>同じビルド番号での再アップロードを受け付けません。</strong> 前回アップロードしたビルド番号より、大きい番号が必要です。バージョン（1.2.0のような表示用の番号）が同じでも、ビルド番号は別なので、毎回上げます。</p>
+<h2>対処</h2>
+<ul><li>Flutterでは、<code>pubspec.yaml</code> のバージョンの <code>+</code> のあとの数字を、前回より大きくして、作り直します</li><li>毎回の手作業が面倒なら、自動ビルドの側で、日時などから番号を作ります</li></ul>
+<h2>自動で番号を付けたときの落とし穴</h2>
+<ul><li>自動採番を、<strong>初回だけ試して満足しない</strong>ことです。1回目は、重複する過去のビルドがないので、採番が壊れていても、偶然成功します。<strong>2回目のアップロードまで確かめて</strong>、はじめて信用できます</li><li>アプリの作り方によっては、設定ファイルを書き換えても、ビルド機の上で反映されないことがありました。ビルドの命令に、番号を直接渡す方法のほうが、確実でした</li><li>生成された設定に、ビルド番号が固定の「1」で入ってしまい、どれだけ上書きしても反映されない例もありました。この場合は、設定の側に、番号を参照する指定を書きます</li></ul>
+<h2>最初に知っておけば</h2>
+<p>「バージョン」と「ビルド番号」は別物です。アップロードのたびに、ビルド番号は必ず上がる仕組みにしておきます。</p><dl class="note-env" aria-label="確認した環境と日付"><dt>環境</dt><dd>Flutter／TestFlight／自動ビルド</dd><dt>確認した日</dt><dd>2026-12-13</dd></dl></div></div><nav class="colnav" aria-label="前後の話"><a class="colnav-prev" href="/series/tsumazuki-memo/2026-11-30-test-link-app-unavailable/"><small>&larr; 前の話</small>テストのリンクを開くと、「アプリが利用できません」と出ます</a><a class="colnav-list" href="/series/tsumazuki-memo/"><small>&uarr;</small>連載の一覧</a><a class="colnav-next" href="/series/tsumazuki-memo/2026-12-02-windows-flutter-build-fails/"><small>次の話 &rarr;</small>Windowsで、Flutterのビルドやテストが、理由の分からない失敗をするとき</a></nav><aside class="afoot"><div class="app-card"><a class="app-card-ic" href="/apps/zettai-lock/"><img decoding="async" src="/assets/img/icons/zettai-lock.webp" alt="" width="64" height="64" loading="lazy"></a><div class="app-card-tx"><b>絶対ロック</b><span>時間が来るまで、本当に解除できないスマホ制限</span><div class="app-card-btn"><a class="btn" href="/go/zettai-lock/ios/">App Store</a></div></div></div><div class="afoot-row"><a class="afoot-prev" href="/series/tsumazuki-memo/2026-11-30-test-link-app-unavailable/"><small>前の話</small>テストのリンクを開くと、「アプリが利用できません」と出ます</a><a class="afoot-mail" href="mailto:info@lubitaworks.com">おたよりを送る</a><a class="afoot-x" href="https://x.com/LUBITAWORKS" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button type="button" class="share-btn" data-url="https://lubitaworks.com/series/tsumazuki-memo/2026-12-01-testflight-build-number/" data-title="TestFlightに、同じビルド番号は、もう一度上げられません">共有する</button></div></aside><script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}var done=function(){el.textContent='URLをコピーしました'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}else{window.prompt('URLをコピーしてください',u)}})})})();</script></article>
+
+<footer class="site"><div class="fl"><a href="/company/">運営について</a><a href="mailto:info@lubitaworks.com">お問い合わせ</a><a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a><a href="/support/">アプリのサポート</a></div><div class="fl fl-lang"><a href="/en/support/" hreflang="en">English</a><a href="/ko/support/" hreflang="ko">한국어</a><a href="/zh-hant/support/" hreflang="zh-hant">繁體中文</a></div><div class="copy">© 2026 LUBITA WORKS</div></footer>
+<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+
+</div>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "600f4ab786ff431e86e684b2351ef444"}'></script>
+</body>
+</html>

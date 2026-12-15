@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WindowsからiPhone実機を自動操作したい。「agent timed out」が出たときの直し方｜連載 | LUBITA WORKS</title>
+<meta name="description" content="Macなしで、Windowsから、iPhoneの画面取得とタップを動かす方法です。「timed out waiting for DeviceKit agent」の原因は、開発者用ディスクイメージの未読み込みでした。">
+<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/2026-11-21-iphone-automation-windows/">
+<meta property="og:title" content="WindowsからiPhone実機を自動操作したい。「agent timed out」が出たときの直し方｜連載 | LUBITA WORKS">
+<meta property="og:description" content="Macなしで、Windowsから、iPhoneの画面取得とタップを動かす方法です。「timed out waiting for DeviceKit agent」の原因は、開発者用ディスクイメージの未読み込みでした。">
+<meta property="og:url" content="https://lubitaworks.com/series/tsumazuki-memo/2026-11-21-iphone-automation-windows/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site"><div class="brand"><a class="logo" href="/" aria-label="LUBITA WORKS"><img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a><span class="tagline">毎日ひとつ、うれしい発見。</span></div><nav class="site" aria-label="メイン"><a class="m" href="/column/">コラム</a><a class="m" href="/series/" aria-current="true">連載</a><a class="m" href="/works/">つくったもの</a><a class="m" href="/rubirubita/">るびるびた</a></nav></header>
+<div class="crumb"><a href="/">top</a> / <a href="/series/">連載</a> / <a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a> / WindowsからiPhone実機を自動操作したい。「agent timed out」が出たときの直し方</div>
+<article class="col-article"><header class="col-head"><p class="ser-kicker"><a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a></p><h1>WindowsからiPhone実機を自動操作したい。「agent timed out」が出たときの直し方</h1></header><p class="ser-date"><time datetime="2026-11-21">2026年11月21日</time></p><div class="col-wrap no-image"><div class="col-body prose"><h2>症状</h2>
+<p>ClaudeからiPhoneの実機を操作しようとして（画面の取得、タップ）、次のエラーで止まります。</p>
+<blockquote><p>timed out waiting for DeviceKit agent to be ready</p></blockquote>
+<p>10月に最初に試したときは、同じ種類のエラー（当時は「WebDriverAgent」という表示）で止まり、「iPhoneのOSが新しすぎて、未対応なのだろう」と考えて、保留にしていました。</p>
+<h2>原因</h2>
+<p><strong>iPhoneの「開発者用ディスクイメージ」が、読み込まれていませんでした。</strong> 「OSが未対応」は、誤診でした。</p>
+<ul><li>iPhone側に入れる補助アプリ（DeviceKit agent）が動くには、開発者用のディスクイメージが、iPhoneに読み込まれている必要があります。</li><li>Macで開発していれば、Xcodeが自動でやってくれます。Windowsでは、自分で読み込む必要があります。</li><li><strong>iPhoneを再起動すると、外れます。</strong></li></ul>
+<h2>対処</h2>
+<p>Windowsでの手順です。</p>
+<ol><li><strong>iPhoneの準備</strong>: USBでつなぎ、デベロッパモードをオンにします。</li><li><strong>go-iosを入れる</strong>: <code>npm install -g go-ios</code>（無料・MIT）</li><li><strong>ディスクイメージを読み込む</strong>: <code>ios image auto --udid &lt;iPhoneのID&gt; --basedir &lt;作業フォルダ&gt;/ddi</code></li><li><strong>確かめる</strong>: <code>ios image list --udid &lt;iPhoneのID&gt;</code> が「none」でなければ、読み込めています。</li><li>画面取得とタップが動きます。</li></ol>
+<h3>途中で出たエラー</h3>
+<p>手順3で、次のエラーが出ました。</p>
+<blockquote><p>x509: certificate signed by unknown authority</p></blockquote>
+<p>WindowsにApple Root CA（Appleの証明書）が入っていなかったのが原因です。公式のApple Root CAを、Windowsの証明書ストア（現在のユーザーの「信頼されたルート証明機関」）に追加したら、読み込みに成功しました。</p>
+<blockquote><p>証明書を追加するのは、セキュリティ上、大きな操作です。必ず、Apple公式の配布元から取得したものだけを追加して、中身（拇印）を確かめてから行います。</p></blockquote>
+<h2>つながらなくなったとき（再接続のチェック）</h2>
+<p>次の順に、見ていきます。</p>
+<ol><li><strong>iPhoneは、ロック解除されているか。</strong> 画面がロックされると、補助アプリが応答しなくなります。ロックを解除すれば、戻ります。</li><li><strong>iPhoneを、再起動していないか。</strong> 再起動すると、開発者用ディスクイメージが外れます。手順3（<code>ios image auto</code>）をやり直して、<code>ios image list</code> で「none」でないことを確かめます。これが、いちばん多い原因です。</li><li><strong>補助アプリの署名の期限は、切れていないか。</strong> 署名には有効期限があります（わたしの場合は2027年10月）。切れる前に、署名を作り直して、入れ直します。署名に使う開発用の証明書と、プロファイルも、期限前に作り直します。</li></ol>
+<p>つながったあとは、まず、画面の要素の一覧を取って、<strong>いま、どの画面か</strong>を確かめてから操作します。</p>
+<h2>確認したこと</h2>
+<ul><li>2026年11月29日に、上の手順で、画面取得ができた</li><li>2026年12月2日、iOS 27.2.1の実機で、画面取得・要素の取得・タップ・文字入力・設定アプリの起動ができた</li><li>※同じ時期に、mobilecliのバージョンも、1.0.21から1.0.24に上がっていました。どちらが効いたのかは、切り分けていません。</li></ul>
+<h2>最初に知っておけば</h2>
+<p>「OSが新しすぎて未対応」と決めつけず、<strong>まず、ディスクイメージが読み込まれているかを確かめる</strong>と、早く解決できます。</p><dl class="note-env" aria-label="確認した環境と日付"><dt>環境</dt><dd>Windows 11／iPhone（iOS 27）／mobile-mcp（mobilecli）／go-ios／Claude Code</dd><dt>確認した日</dt><dd>2026-11-29（開通）／2026-12-02（iOS 27.2.1で確認）／2026-12-15（再接続の流れを整理）</dd></dl></div></div><nav class="colnav" aria-label="前後の話"><a class="colnav-prev" href="/series/tsumazuki-memo/2026-11-20-ios-marketing-version-higher/"><small>&larr; 前の話</small>ビルド番号を上げたのに、iOSのアップロードが「より高い版が必要」で失敗します</a><a class="colnav-list" href="/series/tsumazuki-memo/"><small>&uarr;</small>連載の一覧</a><a class="colnav-next" href="/series/tsumazuki-memo/2026-11-22-line-animated-duration-loop/"><small>次の話 &rarr;</small>LINEの動くスタンプが、再生時間やループで、エラーになります</a></nav><aside class="afoot"><div class="afoot-row"><a class="afoot-prev" href="/series/tsumazuki-memo/2026-11-20-ios-marketing-version-higher/"><small>前の話</small>ビルド番号を上げたのに、iOSのアップロードが「より高い版が必要」で失敗します</a><a class="afoot-mail" href="mailto:info@lubitaworks.com">おたよりを送る</a><a class="afoot-x" href="https://x.com/LUBITAWORKS" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button type="button" class="share-btn" data-url="https://lubitaworks.com/series/tsumazuki-memo/2026-11-21-iphone-automation-windows/" data-title="WindowsからiPhone実機を自動操作したい。「agent timed out」が出たときの直し方">共有する</button></div></aside><script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}var done=function(){el.textContent='URLをコピーしました'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}else{window.prompt('URLをコピーしてください',u)}})})})();</script></article>
+
+<footer class="site"><div class="fl"><a href="/company/">運営について</a><a href="mailto:info@lubitaworks.com">お問い合わせ</a><a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a><a href="/support/">アプリのサポート</a></div><div class="fl fl-lang"><a href="/en/support/" hreflang="en">English</a><a href="/ko/support/" hreflang="ko">한국어</a><a href="/zh-hant/support/" hreflang="zh-hant">繁體中文</a></div><div class="copy">© 2026 LUBITA WORKS</div></footer>
+<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+
+</div>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "600f4ab786ff431e86e684b2351ef444"}'></script>
+</body>
+</html>

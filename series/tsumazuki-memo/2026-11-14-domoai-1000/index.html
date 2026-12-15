@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DomoAIのプロンプトは1000字まで。超えると、警告なしで後半が切れます｜連載 | LUBITA WORKS</title>
+<meta name="description" content="長いプロンプトを貼っても、1000字を超えた分は何も言われずに切れます。ちゃんと書いたのに思った絵にならないときは、字数を疑ってください。">
+<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/2026-11-14-domoai-1000/">
+<meta property="og:title" content="DomoAIのプロンプトは1000字まで。超えると、警告なしで後半が切れます｜連載 | LUBITA WORKS">
+<meta property="og:description" content="長いプロンプトを貼っても、1000字を超えた分は何も言われずに切れます。ちゃんと書いたのに思った絵にならないときは、字数を疑ってください。">
+<meta property="og:url" content="https://lubitaworks.com/series/tsumazuki-memo/2026-11-14-domoai-1000/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="site"><div class="brand"><a class="logo" href="/" aria-label="LUBITA WORKS"><img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a><span class="tagline">毎日ひとつ、うれしい発見。</span></div><nav class="site" aria-label="メイン"><a class="m" href="/column/">コラム</a><a class="m" href="/series/" aria-current="true">連載</a><a class="m" href="/works/">つくったもの</a><a class="m" href="/rubirubita/">るびるびた</a></nav></header>
+<div class="crumb"><a href="/">top</a> / <a href="/series/">連載</a> / <a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a> / DomoAIのプロンプトは1000字まで。超えると、警告なしで後半が切れます</div>
+<article class="col-article"><header class="col-head"><p class="ser-kicker"><a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a></p><h1>DomoAIのプロンプトは1000字まで。超えると、警告なしで後半が切れます</h1></header><p class="ser-date"><time datetime="2026-11-14">2026年11月14日</time></p><div class="col-wrap no-image"><div class="col-body prose"><h2>症状</h2>
+<p>指示はちゃんと書いたはずなのに、出てきた絵や動画に、後半の指示が反映されていません。</p>
+<ul><li>「ゾンビや血は入れない」と書いたのに、入っている</li><li>動画の「最後は元のポーズに戻る」が効かず、ループがつながらない</li><li>文字入りの絵で、最後に書いた文字だけが入っていない</li></ul>
+<p>エラーも警告も出ないので、プロンプトのせいだと思って、言い回しを直し続けてしまいます。</p>
+<h2>原因</h2>
+<p>DomoAIのプロンプトには、<strong>1000字</strong>の上限があります。静止画でも動画でも同じです。</p>
+<p>超えた分は、警告なしで、後ろから切り捨てられます。貼り付けは成功したように見えるので、気づきません。</p>
+<h2>対処</h2>
+<ul><li><strong>1000字以内に収めてから貼ります。</strong> 書き終わったら、文字数を数えます。エディタの文字数表示や、文字数カウントのツールで十分です。</li><li><strong>大事な指示は前に書きます。</strong> 画風、主役、画面に入れる文字を、先に書きます。「入れないもの」は最後にして、切れても致命的にならない短さにします。</li><li><strong>共通の画風の文を、毎回前に付ける場合は、その字数も数えます。</strong> 前置きで300字使えば、残りは700字です。</li><li><strong>長くなったら、短縮版を作ります。</strong> 同じ意味で言い換えたり、重複した説明を削ったりします。</li><li><strong>切れたことは、黙っていて分かりません。</strong> なので、毎回自分で字数を確認します。</li><li><strong>プロンプトをAIに書いてもらう場合は、最初に「1000文字を超えないように」と指示します。</strong> AIは、共通の前置き（画風や人物の説明）を別に作ることがあります。その前置きも含めた、貼り付けるプロンプト全体で1000文字以内になるように書いてもらいます。</li></ul>
+<h2>確認したこと</h2>
+<ul><li>動画: 動くスタンプの制作で、プロンプトを「各1000字以内」に収めて、安定して動いた（2026年10〜11月）</li><li>静止画: 1000字を超えるプロンプトを使っていたことが後から分かった（2026年12月）。静止画も同じ上限（確認した日: 2026年12月12日）</li></ul>
+<h2>最初に知っておけば</h2>
+<p>長い指示を細かく書くほど、後ろが切れやすくなります。「短く、前に大事なことを」を、最初の習慣にしておくと安心です。</p><dl class="note-env" aria-label="確認した環境と日付"><dt>環境</dt><dd>DomoAI（Web版）／静止画・動画のどちらも同じ</dd><dt>確認した日</dt><dd>2026-12-13</dd></dl></div></div><nav class="colnav" aria-label="前後の話"><a class="colnav-prev" href="/series/tsumazuki-memo/2026-11-13-codemagic-free-minutes/"><small>&larr; 前の話</small>iOSの自動ビルドが、月の途中で、急に動かなくなります</a><a class="colnav-list" href="/series/tsumazuki-memo/"><small>&uarr;</small>連載の一覧</a><a class="colnav-next" href="/series/tsumazuki-memo/2026-11-15-drift-restore-stale-screen/"><small>次の話 &rarr;</small>バックアップを復元しても、再起動するまで、画面が古い一覧のままです</a></nav><aside class="afoot"><div class="app-card sticker-card"><a class="app-card-ic" href="/stickers/round-face-kanji-anime-nichijo/"><img decoding="async" src="/assets/img/stickers/round-face-kanji-anime-nichijo-thumb.webp" alt="" width="64" height="64" loading="lazy"></a><div class="app-card-tx"><b>動く！色で伝わる丸顔漢字【返事・日常編】</b><span>LINEスタンプ　24個　250円</span><div class="app-card-btn"><a class="btn" href="/stickers/round-face-kanji-anime-nichijo/">くわしく見る</a><a class="btn line" href="https://line.me/S/sticker/38016461" rel="noopener">LINEストア</a></div></div></div><div class="afoot-row"><a class="afoot-prev" href="/series/tsumazuki-memo/2026-11-13-codemagic-free-minutes/"><small>前の話</small>iOSの自動ビルドが、月の途中で、急に動かなくなります</a><a class="afoot-mail" href="mailto:info@lubitaworks.com">おたよりを送る</a><a class="afoot-x" href="https://x.com/LUBITAWORKS" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button type="button" class="share-btn" data-url="https://lubitaworks.com/series/tsumazuki-memo/2026-11-14-domoai-1000/" data-title="DomoAIのプロンプトは1000字まで。超えると、警告なしで後半が切れます">共有する</button></div></aside><script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}var done=function(){el.textContent='URLをコピーしました'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}else{window.prompt('URLをコピーしてください',u)}})})})();</script></article>
+
+<footer class="site"><div class="fl"><a href="/company/">運営について</a><a href="mailto:info@lubitaworks.com">お問い合わせ</a><a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a><a href="/support/">アプリのサポート</a></div><div class="fl fl-lang"><a href="/en/support/" hreflang="en">English</a><a href="/ko/support/" hreflang="ko">한국어</a><a href="/zh-hant/support/" hreflang="zh-hant">繁體中文</a></div><div class="copy">© 2026 LUBITA WORKS</div></footer>
+<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+
+</div>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "600f4ab786ff431e86e684b2351ef444"}'></script>
+</body>
+</html>
