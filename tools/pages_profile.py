@@ -39,7 +39,7 @@ def build(programs_path: Path | None = None) -> dict[str, str]:
 
   <h2 class="prof-h">おたより</h2>
   <div class="prof-box">
-    <p>おたよりは、メールで受け付けています。<a href="mailto:{MAIL}">{MAIL}</a>（ボタンで、メールアプリが開きます）</p>
+    <p>おたよりは、メールで受け付けています。</p>
     <a class="btn" href="mailto:{MAIL}">おたよりを送る</a>
   </div>
 
