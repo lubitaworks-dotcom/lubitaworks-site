@@ -269,6 +269,54 @@ def test_news_row_shape():
     assert "news-n" not in h
 
 
+# ---- 新着の帯（直近14日・最大3行）----
+import datetime as _dt
+
+_T = _dt.date.fromisoformat(TODAY)
+
+
+def _stk(slug, days_ago, **kw):
+    d = {"slug": slug, "name": f"名{slug}", "count": 24, "visible": True,
+         "release_date": (_T - _dt.timedelta(days=days_ago)).isoformat()}
+    d.update(kw)
+    return d
+
+
+def _items(stk, apps=()):
+    return pages_news.news_items(list(apps), stk)
+
+
+def test_strip_boundary():
+    h = pages_news.news_strip(_items([_stk("in", 14), _stk("out", 15)]), _T)
+    assert "/stickers/in/" in h and "/stickers/out/" not in h
+
+
+def test_strip_limit_and_order():
+    stk = [_stk("a", 1), _stk("b", 1), _stk("c", 1), _stk("d", 1)]
+    app = [{"slug": "ap", "name": "Ap", "devlog": [{"date": (_T - _dt.timedelta(days=1)).isoformat(), "version": "1", "note": "n"}]}]
+    h = pages_news.news_strip(_items(stk, app), _T)
+    assert h.count("<li") == 3 and "/apps/ap/" not in h     # 同日はスタンプが先
+    h2 = pages_news.news_strip(_items([_stk("old", 5), _stk("new", 1)]), _T)
+    assert h2.index("/stickers/new/") < h2.index("/stickers/old/")
+
+
+def test_strip_empty(tmp_path):
+    assert pages_news.news_strip(_items([_stk("x", 30)]), _T) == ""
+    h = top(tmp_path, apps=[], stickers=[_stk("x", 30)])
+    assert 'class="top-new"' not in h
+
+
+def test_strip_position(tmp_path):
+    cut(tmp_path, "2027-01-20-k", "2027-01-20")
+    h = top(tmp_path, apps=[], stickers=[_stk("n", 2)])
+    assert h.index("top-intro") < h.index('class="top-new"') < h.index("top-cut")
+
+
+def test_strip_region_note_and_link():
+    h = pages_news.news_strip(_items([_stk("tw", 1, region="TW", count=32, price_label="NT$30")]), _T)
+    assert "日本では購入できません" in h and 'href="/stickers/tw/"' in h and "NEW" in h
+
+
 def test_top_news_latest_five_and_more_link(tmp_path):
     h = top(tmp_path, apps=APPS, stickers=STK)
     block = h[h.index('class="top-news'):]

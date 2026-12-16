@@ -175,18 +175,20 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     latest_col = cols[0] if cols else None
     cut = todays_cut(arts, today)
     apps, stickers = pages_news.load_data(apps, stickers)
+    news = pages_news.news_items(apps, stickers)
     names = {p.slug: p.name for p in load_programs()}
 
     blocks = [
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
         _pickup(load_pickup(pickup_path, root, today), today),
         f'<p class="top-intro">{e(INTRO)}</p>',
+        pages_news.news_strip(news, today),   # 直近14日の新作（なければ出さない）
         _cut(cut, today) if cut else "",   # 毎日変わる今日の1カットを、コラム全文より先に見せる
         _column(latest_col, cols, root, today) if latest_col else "",
         _series(arts, names, today),
         _programs(),
         _apps(apps),
-        _news(pages_news.news_items(apps, stickers)),
+        _news(news),
     ]
     body = "\n".join(b for b in blocks if b)
 

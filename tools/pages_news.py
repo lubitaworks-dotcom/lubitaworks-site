@@ -2,6 +2,7 @@
 データは apps.json の devlog（アプリの更新）と stickers.json の release_date（スタンプの発売）。新しい順。"""
 from __future__ import annotations
 
+import datetime
 import json
 from html import escape as e
 
@@ -36,6 +37,18 @@ def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
     items = [i for i in items if i["date"] <= today]
     items.sort(key=lambda i: i["date"], reverse=True)
     return items
+
+
+def news_strip(items: list[dict], today, *, days: int = 14, limit: int = 3) -> str:
+    """トップの紹介文の下に出す「新着の帯」。直近 days 日以内（境界を含む）の新作を新しい順に最大 limit 行。0件なら空文字。"""
+    since = (today - datetime.timedelta(days=days)).isoformat()
+    rows = [i for i in items if i["date"] >= since][:limit]   # items は新しい順（同日はスタンプが先）
+    if not rows:
+        return ""
+    lis = "".join(
+        f'<li><span class="acard-new top-new-badge">NEW</span><span class="news-k">{e(i["label"])}</span>'
+        f'<a class="top-new-link" href="{e(i["href"])}">{e(i["note"])} →</a></li>' for i in rows)
+    return f'<section class="top-new" aria-label="新着"><ul class="top-new-list">{lis}</ul></section>'
 
 
 def news_list(items: list[dict], *, fold: int = 0, uid: str = "news") -> str:
