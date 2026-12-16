@@ -11,6 +11,9 @@ from lib import breadcrumb, page
 from site_parts import DATA
 
 
+LABEL = "つくったもの"   # お知らせの種類（サイトのメニュー名と同じ）
+
+
 def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
     """{date, label, note, href} の新しい順。日付が無い・未来の項目は載せない。
     同じ日付なら、スタンプ（先に入れる）→アプリの更新の順（sort は安定ソート）。"""
@@ -19,17 +22,17 @@ def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
     for s in stickers:
         if not s.get("release_date"):
             continue
-        if s.get("region"):   # 海外限定版は、日本では買えないので、国名と注記を添える
-            note = f'「{s["name"]}」を{parts.REGIONS[s["region"]]["name"]}で発売（{s["count"]}個入り。日本では購入できません）'
+        if s.get("region"):   # 海外限定版は、買える場所を前に出し、日本では買えないことを注記に残す
+            nm = parts.REGIONS[s["region"]]["name"]
+            note = f'LINEスタンプ「{s["name"]}」を{nm}のLINEで発売（{s["count"]}個入り。{nm}のみ・日本では購入できません）'
         else:
-            note = f'「{s["name"]}」を発売（{s["count"]}個入り）'
-        items.append({"date": s["release_date"], "label": f"LINEスタンプ{parts.region_tag(s)}", "note": note,
-                      "href": f"/stickers/{s['slug']}/"})
+            note = f'LINEスタンプ「{s["name"]}」を発売（{s["count"]}個入り）'
+        items.append({"date": s["release_date"], "label": LABEL, "note": note, "href": f"/stickers/{s['slug']}/"})
     for a in apps:
         for d in a.get("devlog", []):
             if d.get("date"):
-                items.append({"date": d["date"], "label": f'{a["name"]} {d["version"]}', "note": d["note"],
-                              "href": f'/apps/{a["slug"]}/'})
+                items.append({"date": d["date"], "label": LABEL,
+                              "note": f'アプリ「{a["name"]}」{d["version"]}：{d["note"]}', "href": f'/apps/{a["slug"]}/'})
     items = [i for i in items if i["date"] <= today]
     items.sort(key=lambda i: i["date"], reverse=True)
     return items
@@ -40,7 +43,7 @@ def news_list(items: list[dict], *, fold: int = 0, uid: str = "news") -> str:
     PCでは全件を今までどおり見せる（チェックボックスとボタンはCSSで隠す）。"""
     rows = "".join(
         f'<li class="news-item{" nx" if fold and n >= fold else ""}"><time class="news-d" datetime="{e(i["date"])}">{e(i["date"].replace("-", "."))}</time>'
-        f'<a class="news-t" href="{e(i["href"])}">{e(i["label"])}</a><span class="news-n">{e(i["note"])}</span></li>'
+        f'<span class="news-k">{e(i["label"])}</span><a class="news-t" href="{e(i["href"])}">{e(i["note"])}</a></li>'
         for n, i in enumerate(items))
     ul = f'<ul class="news-list">{rows}</ul>'
     if not fold or len(items) <= fold:

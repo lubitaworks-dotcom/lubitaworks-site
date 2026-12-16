@@ -244,6 +244,31 @@ def test_news_items_newest_first_and_links():
     assert [i["date"] for i in items] == sorted((i["date"] for i in items), reverse=True)
 
 
+def test_news_wording_sticker_jp():
+    it = pages_news.news_items([], STK)[0]
+    assert it["label"] == "つくったもの"
+    assert it["note"] == "LINEスタンプ「スタンプ壱」を発売（24個入り）"
+
+
+def test_news_wording_sticker_region():
+    stk = [{"slug": "s-tw", "name": "台湾版", "count": 32, "release_date": "2026-12-07", "visible": True, "region": "TW"}]
+    it = pages_news.news_items([], stk)[0]
+    assert it["note"] == "LINEスタンプ「台湾版」を台湾のLINEで発売（32個入り。台湾のみ・日本では購入できません）"
+
+
+def test_news_wording_app():
+    it = pages_news.news_items(APPS, [])[0]
+    assert it["label"] == "つくったもの"
+    assert it["note"] == "アプリ「Aアプリ」1.0.7：更新7"
+
+
+def test_news_row_shape():
+    h = pages_news.news_list(pages_news.news_items(APPS, STK))
+    assert 'class="news-k">つくったもの<' in h
+    assert '<a class="news-t" href="/stickers/s-one/">LINEスタンプ「スタンプ壱」を発売' in h
+    assert "news-n" not in h
+
+
 def test_top_news_latest_five_and_more_link(tmp_path):
     h = top(tmp_path, apps=APPS, stickers=STK)
     block = h[h.index('class="top-news'):]
