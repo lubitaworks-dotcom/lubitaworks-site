@@ -55,14 +55,9 @@ def favicons():
 
 
 def og():
-    """SNS共有用 1200x630。paper地にロゴ（ink）とルビタ。"""
-    img = Image.new("RGB", (1200, 630), (245, 246, 241))
-    logo = Image.open(STORE / "SNS素材" / "lockup_transparent_ink.png").convert("RGBA")
-    logo = logo.resize((880, round(logo.height * 880 / logo.width)), Image.LANCZOS)
-    img.paste(logo, ((1200 - logo.width) // 2, 150), logo)
-    r = Image.open(ROOT / "assets/img/rubita_normal_20.png").convert("RGBA").resize((160, 160), Image.NEAREST)
-    img.paste(r, ((1200 - 160) // 2, 360), r)
-    img.save(ROOT / "assets/img/og.png", optimize=True)
+    """SNS共有用 1200x630。2026-12-16 新ロゴ（編集部のOGP原画を切り出した assets/img/og-brand.jpg）に切替。
+    og-brand.jpg は手作業で作成済み（原画: 編集部/ロゴ/元画像_style_ref_OGP.png）。旧og.png（LWロゴ版）はもう参照しない。"""
+    print("og: assets/img/og-brand.jpg を使用（再生成なし）")
 
 
 if __name__ == "__main__":

@@ -47,7 +47,7 @@ FOOTER_TEXT = {
 SUPPORT_PATH = {"ja": "/support/", "en": "/en/support/", "zh-Hant": "/zh-hant/support/", "ko": "/ko/support/"}
 
 
-def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og.png", lang="ja"):
+def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og-brand.jpg", lang="ja"):
     """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。
     lang は ja（既定）・en・zh-Hant・ko。日本語以外はフッターの文言とサポートのリンク先が変わる。"""
     full_title = BRAND if title == "" else f"{title} | LUBITA WORKS"
