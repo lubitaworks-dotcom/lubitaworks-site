@@ -542,5 +542,22 @@
     "visible": true,
     "release_date": "2026-12-14",
     "short": "AI【新年編】"
+  },
+  {
+    "slug": "polite-ai-error-en",
+    "folder": "丁寧すぎるAI",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\LINEスタンプ試作\\AI口調スタンプ\\APNG_EN_シリーズ2",
+    "animated": true,
+    "name": "丁寧すぎるAI【ちょっぴりエラー編】英語版",
+    "chara": "ポリゴンAI",
+    "count": 24,
+    "price": 250,
+    "blurb": "青いローポリ人型のAIが、英語で謝って、訂正して、言い訳する動くスタンプ24個。\"Correcting my last correction\"など、英語のAIあるあるです。日本語版と同じ絵・同じ動きで、文字だけ英語です。",
+    "line_url": "https://line.me/S/sticker/38800046",
+    "alt": "青いローポリ人型のAIが、\"I apologize for the confusion\"や\"As an AI language model…\"などの英語の言葉で謝ったり言い訳をしたりする、動くスタンプ24個の一覧（一覧は1コマ目）",
+    "visible": true,
+    "release_date": "2026-12-17",
+    "series": "丁寧すぎるAI",
+    "short": "ちょっぴりエラー編 英語版"
   }
 ]
