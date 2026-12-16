@@ -253,7 +253,7 @@ def test_news_wording_sticker_jp():
 def test_news_wording_sticker_region():
     stk = [{"slug": "s-tw", "name": "台湾版", "count": 32, "release_date": "2026-12-07", "visible": True, "region": "TW"}]
     it = pages_news.news_items([], stk)[0]
-    assert it["note"] == "LINEスタンプ「台湾版」を台湾のLINEで発売（32個入り。台湾のみ・日本では購入できません）"
+    assert it["note"] == "LINEスタンプ「台湾版」を台湾のLINEで発売（32個入り。日本では購入できません）"
 
 
 def test_news_wording_app():

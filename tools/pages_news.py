@@ -25,7 +25,7 @@ def news_items(apps: list[dict], stickers: list[dict]) -> list[dict]:
             continue
         if s.get("region"):   # 海外限定版は、買える場所を前に出し、日本では買えないことを注記に残す
             nm = parts.REGIONS[s["region"]]["name"]
-            note = f'LINEスタンプ「{s["name"]}」を{nm}のLINEで発売（{s["count"]}個入り。{nm}のみ・日本では購入できません）'
+            note = f'LINEスタンプ「{s["name"]}」を{nm}のLINEで発売（{s["count"]}個入り。日本では購入できません）'
         else:
             note = f'LINEスタンプ「{s["name"]}」を発売（{s["count"]}個入り）'
         items.append({"date": s["release_date"], "label": LABEL, "note": note, "href": f"/stickers/{s['slug']}/"})
