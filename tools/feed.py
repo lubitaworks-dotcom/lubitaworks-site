@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 30
 
 
+def _clean(s: str) -> str:
+    """XML 1.0 で許されない制御文字（タブ・改行以外の0x00〜0x1F）を除く。"""
+    return "".join(ch for ch in s if ch in "\t\n\r" or ord(ch) >= 0x20)
+
+
 def _ts(d: datetime.date) -> str:
     return f"{d.isoformat()}T00:00:00+09:00"
 
@@ -24,8 +29,8 @@ def build_feed(root: Path, today: datetime.date) -> str:
     entries = []
     for a in arts:
         url = SITE + home_href(a)
-        summ = f"<summary>{escape(a.summary)}</summary>" if a.summary else ""
-        entries.append(f"<entry><title>{escape(a.title)}</title><link href=\"{escape(url)}\"/><id>{escape(url)}</id>"
+        summ = f"<summary>{escape(_clean(a.summary))}</summary>" if a.summary else ""
+        entries.append(f"<entry><title>{escape(_clean(a.title))}</title><link href=\"{escape(url)}\"/><id>{escape(url)}</id>"
                        f"<updated>{_ts(a.date)}</updated>{summ}</entry>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
             f'<title>LUBITA WORKS</title><subtitle>毎日ひとつ、うれしい発見。</subtitle>'

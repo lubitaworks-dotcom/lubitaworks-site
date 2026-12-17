@@ -67,7 +67,7 @@ def _list(shown, months, today, ym: str | None = None) -> str:
         lead = f"{_ym_ja(ym)}の1カット。"
     else:
         title, path, crumb = "今日の1カット", "/cut/", breadcrumb(("今日の1カット", None))
-        desc = "映画のなかのひとつの場面を、毎日ひとつ。これまでの1カットを新しい順に並べています。"
+        desc = "映画のなかのひとつの場面を、毎日ひとつ。最近の1カットと、月ごとの一覧への入口です。"
         lead = "映画のなかの、ひとつの場面から。毎日ひとつ、うれしい発見。"
     body = (f'<section class="blk"><div class="tag">CUT</div><h1 class="hh">{e(title.split("｜")[0])}'
             f'{"｜" + e(_ym_ja(ym)) if ym else ""}</h1><p class="muted">{lead}</p>{_chips(months, ym)}{inner}</section>')

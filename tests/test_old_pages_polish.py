@@ -41,3 +41,24 @@ def test_app_detail_breadcrumb_uses_name_not_slug():
         slug = path.strip("/").split("/")[-1]
         crumb = h.split('class="crumb"')[1].split("</div>")[0]
         assert not crumb.endswith(f"/ {slug}"), path
+
+
+def test_stickers_list_heading_loses_gt_marker_in_css():
+    css = (Path(__file__).resolve().parent.parent / "assets/css/site.css").read_text(encoding="utf-8")
+    assert ".zhead h1.hh.hs::before" in css and "content: none" in css.split(".zhead h1.hh.hs::before")[1].split("}")[0]
+
+
+def test_feed_strips_control_characters():
+    import datetime
+    import xml.etree.ElementTree as ET
+    from tests.test_pages_top import col
+    import feed
+    root = Path(__file__).resolve().parent
+    # 制御文字の除去は _clean で行う
+    assert feed._clean("a\x08b\x0bc\td\n") == "abc\td\n"
+
+
+def test_cut_index_description_matches_what_is_shown():
+    import pages_cut
+    src = (Path(__file__).resolve().parent.parent / "tools/pages_cut.py").read_text(encoding="utf-8")
+    assert "これまでの1カットを新しい順に並べています" not in src

@@ -972,3 +972,8 @@ section.works-feature .btn.line:hover, section.works-stickers .btn.line:hover, .
 @media (max-width: 640px) { .wf-card { padding: 14px; } }
 .btn.line.dot { border-radius: 999px; border-width: 1px; font-weight: 700; font-size: 14px; min-height: 40px; padding: 6px 20px; color: var(--ac); border-color: var(--ac); background: transparent; }
 .btn.line.dot:hover { background: var(--ac); color: var(--onac); filter: none; }
+/* /stickers/ 一覧の見出し（zhead）も「>」をやめてアンバーの縦線に。セットのチップは細枠に */
+.zhead h1.hh.hs { padding-left: 12px; border-left: 5px solid var(--amf); gap: 0; }
+.zhead h1.hh.hs::before { content: none; }
+.stk .chips span, .stk-li .chips span { border-width: 1px; border-radius: 999px; }
+.zhead .rubita-frame { border-width: 1px; }
