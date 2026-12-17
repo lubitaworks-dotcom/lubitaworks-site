@@ -73,3 +73,12 @@ def test_jsonld_cannot_break_out_of_script(tmp_path):
     ld_block = ld_block[:ld_block.index("</script>") + len("</script>")]
     assert "<b>" not in ld_block and "&題" not in ld_block          # 生の記号が残らない
     assert _ld(h)["headline"] == "危ない</script><b>&題"           # JSONとしては元の題名に戻る
+
+
+def test_series_index_shows_published_count(tmp_path):
+    ser(tmp_path, "2027-01-03-s", "2027-01-03")
+    ser(tmp_path, "2027-01-04-s", "2027-01-04")
+    ser(tmp_path, "2027-02-04-f", "2027-02-04")          # 未来は数えない
+    h = pages_series.build(tmp_path)["/series/"]
+    assert re.search(r'<p class="ser-count">公開2本</p>', h)
+    assert h.count('class="ser-count"') == 1             # 公開0本の企画には出さない

@@ -31,7 +31,7 @@ def seed(root):
 
 
 def cards(h):
-    return len(re.findall(r'class="acard"', h))
+    return len(re.findall(r'class="acard[ "]', h))
 
 
 def test_index_shows_latest_12_and_month_chips(tmp_path):

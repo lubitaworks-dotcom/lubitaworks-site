@@ -73,7 +73,7 @@ def test_top_series_excludes_column_and_cut(tmp_path):
         ser(tmp_path, f"2027-01-{i:02d}-s", f"2027-01-{i:02d}", title=f"連載その{i}")
     h = top(tmp_path)
     block = h[h.index('class="top-series'):h.index('class="top-progs"')]
-    assert block.count('class="acard"') == 6
+    assert len(re.findall(r'class="acard[ "]', block)) == 6        # 絵のない記事は文字カード（class="acard acard-text"）
     assert "カット一本目" not in block and "コラム一本目" not in block
     assert block.index("連載その7") < block.index("連載その2") and "連載その1<" not in block   # 新しい順・6本まで
 
@@ -373,7 +373,7 @@ def test_news_hides_future_dates():
 def test_series_card_has_program_label(tmp_path):
     ser(tmp_path, "2027-01-19-s", "2027-01-19", title="連載ラベル")
     h = top(tmp_path)
-    assert '<span class="acard-prog">ひとり撮影所</span>' in h
+    assert '<span class="acard-band">ひとり撮影所</span>' in h       # 絵のない記事は、企画名の帯つきの文字カード
 
 
 def test_app_tile_black_store_buttons_via_go(tmp_path):

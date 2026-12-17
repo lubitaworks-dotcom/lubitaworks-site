@@ -153,36 +153,26 @@ def _ymd(d: datetime.date) -> str:
     return d.strftime("%Y.%m.%d")
 
 
-def _tag_thumb(a: Article) -> str | None:
-    """記事に画像が無いとき、企画のタグ別画像（programs.json の tag_thumbs）を、記事の最初に合うタグから選ぶ。画像ファイルが無ければ使わない。"""
-    if not a.program or not a.tags:
-        return None
-    p = next((x for x in load_programs() if x.slug == a.program), None)
-    if p is None or not p.tag_thumbs:
-        return None
-    by = dict(p.tag_thumbs)
-    for t in a.tags:
-        if t in by and has_asset(by[t]):
-            return by[t]
-    return None
-
-
 def article_card(a: Article, today: datetime.date | None = None, label: str | None = None) -> str:
     today = today or today_jst()
     days = (today - a.date).days
     badge = '<span class="acard-new">NEW</span>' if 0 <= days <= NEW_DAYS else ""
-    img = a.image or a.thumb or _tag_thumb(a)
-    if img:
-        thumb = f'<img src="{e(img)}" alt="" width="640" height="360" loading="lazy">'
-    else:
-        thumb = '<span class="acard-ph" aria-hidden="true"></span>'
+    img = a.image or a.thumb   # 専用の画像がある記事だけ絵を出す。企画の共通画像は使わない（同じ絵が並んで単調になるため）
     date = f'<time class="acard-date" datetime="{a.date.isoformat()}">{_ymd(a.date)}</time>'
     if label:   # 企画名つき（トップの連載欄）: NEW・企画名・日付の順
         meta = f'{badge}<span class="acard-prog">{e(label)}</span>{date}'
     else:
         meta = f'{date}{badge}'
-    return (f'<a class="acard" href="{e(home_href(a))}"><span class="acard-img">{thumb}</span>'
-            f'<span class="acard-meta">{meta}</span>'
+    if img:
+        thumb = f'<img src="{e(img)}" alt="" width="640" height="360" loading="lazy">'
+        return (f'<a class="acard" href="{e(home_href(a))}"><span class="acard-img">{thumb}</span>'
+                f'<span class="acard-meta">{meta}</span>'
+                f'<span class="acard-title">{e(a.title)}</span></a>')
+    # 絵なしの文字カード: 企画名の帯＋日付＋題名
+    band_name = label or next((p.name for p in load_programs() if p.slug == a.program), "")
+    band = f'<span class="acard-band">{e(band_name)}</span>' if band_name else ""
+    return (f'<a class="acard acard-text" href="{e(home_href(a))}">{band}'
+            f'<span class="acard-meta">{date}{badge}</span>'
             f'<span class="acard-title">{e(a.title)}</span></a>')
 
 

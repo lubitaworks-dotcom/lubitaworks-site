@@ -75,9 +75,10 @@ def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
         else:
             latest = '<p class="ser-latest muted">準備中</p>'
         href = f"/series/{p.slug}/"
+        count = f'<p class="ser-count">公開{len(pub)}本</p>' if pub else ""
         rows.append(f'<li class="ser-row"><a class="ser-banner" href="{e(href)}">{_banner(p)}</a>'
                     f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}{_sub(p)}</a></h2>'
-                    f'<p class="ser-lead">{e(p.lead)}</p>{latest}</div></li>')
+                    f'<p class="ser-lead">{e(p.lead)}</p>{count}{latest}</div></li>')
     body = (f'<section class="blk"><div class="tag">SERIES</div><h1 class="hh">連載</h1>'
             f'<p class="muted">毎日ひとつ、うれしい発見。続きものの読みものを、企画ごとに。</p>'
             f'<ul class="ser-rows">{"".join(rows)}</ul></section>')

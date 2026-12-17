@@ -149,12 +149,19 @@ def test_sticker_card_and_footer():
         site_parts.sticker_card("nope")
 
 
-def test_card_thumb_prefers_thumb_then_tag_image(tmp_path, monkeypatch):
+def test_card_uses_own_image_or_thumb_else_text_card(monkeypatch):
     import site_parts as sp
-    prog = sp.Program("p", "P", "l", "/b.png", 1, ("t",), "", (("アプリ開発", "/assets/img/series/note-app.webp"),))
+    prog = sp.Program("p", "企画P", "l", "/b.png", 1, ("t",), "", ())
     monkeypatch.setattr(sp, "load_programs", lambda path=None: [prog])
-    monkeypatch.setattr(sp, "has_asset", lambda u: u.endswith("note-app.webp"))
-    a = art(section="series", program="p", kind="note", tags=("アプリ開発",))
-    assert 'src="/assets/img/series/note-app.webp"' in article_card(a, today=TODAY)
-    assert 'src="/x.webp"' in article_card(art(section="series", program="p", kind="note", tags=("アプリ開発",), thumb="/x.webp"), today=TODAY)
-    assert "acard-ph" in article_card(art(section="series", program="p", kind="note", tags=("映像",)), today=TODAY)
+    own = article_card(art(section="series", program="p", kind="note", image="/own.webp"), today=TODAY)
+    assert 'src="/own.webp"' in own and "acard-text" not in own
+    th = article_card(art(section="series", program="p", kind="note", thumb="/x.webp"), today=TODAY)
+    assert 'src="/x.webp"' in th and "acard-text" not in th
+    # 専用の画像が無い記事（企画の共通画像は使わない）は、絵なしの文字カード。企画名の帯・日付・題名
+    txt = article_card(art(section="series", program="p", kind="note", tags=("アプリ開発",), title="文字題"), today=TODAY)
+    assert 'class="acard acard-text"' in txt and "<img" not in txt and "acard-ph" not in txt
+    assert '<span class="acard-band">企画P</span>' in txt and "文字題" in txt
+    lab = article_card(art(section="series", program="p", kind="note"), today=TODAY, label="ラベル名")
+    assert '<span class="acard-band">ラベル名</span>' in lab
+    plain = article_card(art(section="column"), today=TODAY)     # 企画のない記事（コラム）は帯を出さない
+    assert "acard-text" in plain and "acard-band" not in plain
