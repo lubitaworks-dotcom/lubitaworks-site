@@ -979,3 +979,7 @@ section.works-feature .btn.line:hover, section.works-stickers .btn.line:hover, .
 .zhead .rubita-frame { border-width: 1px; }
 /* 画像つきの記事と文字カードが混ざる一覧では、文字カードを隣の高さに引き伸ばさない（下が大きく空くため）。文字カードだけの一覧は高さをそろえる */
 .series-grid:has(.acard:not(.acard-text)) > li > .acard-text { flex: none; align-self: flex-start; width: 100%; }
+/* 記事カードの高さをそろえる: タイトルは2行分の高さを確保し、同じ行のカードは下端もそろえる（1行と2行で凸凹しないように） */
+.series-grid > li > .acard:not(.acard-text) { flex: 1; }
+.series-grid .acard:not(.acard-text) .acard-title { min-height: 3em; }
+.top-series .acard:not(.acard-text) .acard-title { min-height: 3.1em; }
