@@ -129,7 +129,8 @@ def _footer(lang, f):
                  '<a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a>'
                  '<a href="/support/">アプリのサポート</a>')
         langs = "".join(f'<a href="{h}" hreflang="{h.strip("/").split("/")[0]}">{n}</a>' for n, h in LANG_LINKS)
-        return (f'<footer class="site"><div class="fl">{links}</div><div class="fl fl-lang">{langs}</div>'
+        follow = f'<a href="{X_URL}" rel="noopener">X（@LUBITAWORKS）</a><a href="/feed.xml">RSS</a>'
+        return (f'<footer class="site"><div class="fl fl-follow">{follow}</div><div class="fl">{links}</div><div class="fl fl-lang">{langs}</div>'
                 f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
     tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""
     return (f'<footer class="site"><div class="fl"><a href="/company/">{f["about"]}</a><a href="{SUPPORT_PATH[lang]}">{f["support"]}</a>{tokushoho}</div>'
@@ -137,7 +138,7 @@ def _footer(lang, f):
             f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
 
 
-def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og-site.jpg", lang="ja", full_title=None):
+def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/img/og-site.jpg", lang="ja", full_title=None, og_type="website"):
     """共通のヘッド・ヘッダー・フッターで包んだHTMLを返す。path は '/apps/gensyu-log/' の形。
     lang は ja（既定）・en・zh-Hant・ko。日本語以外はフッターの文言とサポートのリンク先が変わる。"""
     if full_title is None:   # full_title を渡すと、そのままタイトルにする（トップ用）
@@ -154,13 +155,14 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 <meta property="og:title" content="{escape(full_title)}">
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:url" content="{SITE}{path}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:image" content="{SITE}{escape(og_image)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/site.css">
+<link rel="alternate" type="application/atom+xml" title="LUBITA WORKS" href="/feed.xml">
 {head_extra}</head>
 <body>
 <div class="wrap">
