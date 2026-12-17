@@ -266,6 +266,31 @@ def more_block(heading: str, inner: str, label: str | None = None) -> str:
 MORE_LINKS = '<p class="rd-links"><a href="/series/">連載を読む</a><a href="/cut/">今日の1カットを見る</a></p>'
 
 
+def article_jsonld(a: Article, image: str | None = None) -> str:
+    """記事ページの構造化データ（Article）。検索結果での扱いを助ける。画像は絶対URLにする。"""
+    d = {"@context": "https://schema.org", "@type": "Article", "headline": a.title, "datePublished": a.date.isoformat(),
+         "mainEntityOfPage": SITE + home_href(a), "inLanguage": "ja",
+         "author": {"@type": "Organization", "name": "LUBITA WORKS"},
+         "publisher": {"@type": "Organization", "name": "LUBITA WORKS", "url": SITE + "/"}}
+    img = a.image or image
+    if img:
+        d["image"] = SITE + img
+    raw = json.dumps(d, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")   # </script> で抜けられないように
+    return '<script type="application/ld+json">' + raw + "</script>\n"
+
+
+def site_blurb() -> str:
+    """記事の末尾に置く、サイトの紹介と追いかける入口（検索から来た人が、サイトの全体に気づけるように）。"""
+    return ('<aside class="site-blurb" aria-label="このサイトについて"><p><b>LUBITA WORKS</b>は、コラム・連載・今日の1カットを毎日届ける、'
+            '読みもののサイトです。アプリやLINEスタンプもつくっています。</p>'
+            f'<p class="sb-links"><a href="/">トップへ</a><a href="{X_URL}" rel="noopener">Xで更新を見る</a><a href="/feed.xml">RSS</a></p></aside>')
+
+
+def others_block(heading: str, items: list[Article], limit: int = 3) -> str:
+    """連載・1カットの記事末の「ほかの読みもの」。items は新しい順の候補（自分は除いて渡す）。0件なら何も出さない。"""
+    return more_block(heading, reads_list(items[:limit]), "ほかの読みもの")
+
+
 def todays_cut(articles: list[Article], today: datetime.date | None = None) -> Article | None:
     """今日の1カット: 公開日が今日の cut があればそれ、無ければ直近の公開済み。1本も無ければ None。
     権利の確認状況は扱わない（編集部の内部表にだけある）。"""

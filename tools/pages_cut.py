@@ -13,7 +13,7 @@ from content import Article, check_article, load_articles, today_jst
 from lib import breadcrumb, page
 from pages_column import _plain
 from render import render_body
-from site_parts import article_card, article_footer, home_href
+from site_parts import article_card, article_footer, article_jsonld, home_href, others_block, site_blurb
 
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = (("film", "作品名"), ("year", "公開年"), ("director", "監督"))
@@ -71,10 +71,11 @@ def _detail(a: Article, arts: list[Article], root: Path) -> str:
             f'<h1>{e(a.title)}</h1>'
             f'<p class="cut-credit">{e(a.meta["film"])}（{e(a.meta["year"])}）／監督：{e(a.meta["director"])}</p></header>'
             f'{fig}{one}<div class="cut-body prose">{text}</div>'
-            f'<nav class="colnav" aria-label="前後の1カット">{nav}</nav>{article_footer(a, prev=prev)}</article>')
+            f'<nav class="colnav" aria-label="前後の1カット">{nav}</nav>{article_footer(a, prev=prev)}'
+            f'{others_block("ほかの1カット", [x for x in reversed(same) if x is not a])}{site_blurb()}</article>')
     return page(title=f"{a.title}｜今日の1カット", desc=a.summary or _plain(a.body), path=home_href(a), body=body,
                 crumb=breadcrumb(("今日の1カット", "/cut/"), (a.title, None)),
-                og_image=a.image or "/assets/img/og-site.jpg")
+                og_image=a.image or "/assets/img/og-site.jpg", og_type="article", head_extra=article_jsonld(a))
 
 
 def build(root: Path = ROOT) -> dict[str, str]:

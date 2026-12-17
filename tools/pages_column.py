@@ -9,7 +9,8 @@ from content import load_articles, neighbors, today_jst
 from lib import breadcrumb, page
 from paging import page_path, page_title, pager_html, paginate
 from render import render_body
-from site_parts import MORE_LINKS, NEW_DAYS, article_footer, home_href, more_block, reads_list, recent_columns
+from site_parts import (MORE_LINKS, NEW_DAYS, article_footer, article_jsonld, home_href, more_block, reads_list,
+                        recent_columns, site_blurb)
 
 ROOT = Path(__file__).resolve().parent.parent
 WEEK = "月火水木金土日"
@@ -80,11 +81,11 @@ def _detail(a, arts, root: Path) -> str:
             f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>{fig}</div>'
             f'<nav class="colnav" aria-label="前後のコラム">{nav}</nav>'
             f'{article_footer(a, prev=prev)}'
-            f'{more_block("ほかの読みもの", reads_list(recent_columns(arts, a)) + MORE_LINKS)}</article>')
+            f'{more_block("ほかの読みもの", reads_list(recent_columns(arts, a)) + MORE_LINKS)}{site_blurb()}</article>')
     desc = a.summary or _plain(a.body)
     return page(title=f"{a.title}｜コラム", desc=desc, path=home_href(a), body=body,
                 crumb=breadcrumb(("コラム", "/column/"), (a.title, None)),
-                og_image=a.image or "/assets/img/og-site.jpg")
+                og_image=a.image or "/assets/img/og-site.jpg", og_type="article", head_extra=article_jsonld(a))
 
 
 def build(root: Path = ROOT) -> dict[str, str]:

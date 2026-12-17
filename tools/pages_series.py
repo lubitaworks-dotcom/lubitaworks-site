@@ -13,7 +13,7 @@ from lib import banner_img, breadcrumb, page
 from paging import page_path, page_title, pager_html, paginate
 from pages_column import _plain
 from render import render_body
-from site_parts import Program, article_card, article_footer, home_href, load_programs
+from site_parts import Program, article_card, article_footer, article_jsonld, home_href, load_programs, others_block, site_blurb
 
 ROOT = Path(__file__).resolve().parent.parent
 ROW_PER_PAGE = 20    # 行の一覧（制作のつまずき備忘録）
@@ -240,7 +240,8 @@ def _detail(a: Article, p: Program, same: list[Article], root: Path) -> str:
     nav_html = f'<nav class="colnav" aria-label="前後の話">{nav}</nav>'
     date = f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time>'
     head = f'<header class="col-head">{_kicker(a, p)}<h1>{e(a.title)}</h1></header>'
-    foot = article_footer(a, prev=prev)
+    others = [x for x in reversed(same) if x is not a]   # same は古い順。新しい順の他の話
+    foot = article_footer(a, prev=prev) + others_block("同じ連載のほかの話", others) + site_blurb()
     if a.kind == "script":
         hero = (f'<figure class="ep-hero"><img src="{e(a.image)}" alt="{e(a.title)}" width="1280" height="720"></figure>'
                 if a.image else "")
@@ -260,7 +261,7 @@ def _detail(a: Article, p: Program, same: list[Article], root: Path) -> str:
                 f'<div class="{cls}"><div class="col-body prose">{text}{env}</div>{fig}</div>{nav_html}{foot}</article>')
     return page(title=f"{a.title}｜連載", desc=a.summary or _plain(a.body), path=home_href(a), body=body,
                 crumb=breadcrumb(("連載", "/series/"), (p.name, prog_href), (a.title, None)),
-                og_image=a.image or p.banner)
+                og_image=a.image or p.banner, og_type="article", head_extra=article_jsonld(a, p.banner))
 
 
 def build(root: Path = ROOT) -> dict[str, str]:
