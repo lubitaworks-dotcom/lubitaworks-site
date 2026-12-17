@@ -977,3 +977,5 @@ section.works-feature .btn.line:hover, section.works-stickers .btn.line:hover, .
 .zhead h1.hh.hs::before { content: none; }
 .stk .chips span, .stk-li .chips span { border-width: 1px; border-radius: 999px; }
 .zhead .rubita-frame { border-width: 1px; }
+/* 画像つきの記事と文字カードが混ざる一覧では、文字カードを隣の高さに引き伸ばさない（下が大きく空くため）。文字カードだけの一覧は高さをそろえる */
+.series-grid:has(.acard:not(.acard-text)) > li > .acard-text { flex: none; align-self: flex-start; width: 100%; }
