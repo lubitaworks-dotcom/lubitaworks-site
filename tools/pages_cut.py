@@ -37,16 +37,50 @@ def _ymd_ja(d) -> str:
     return f"{d.year}年{d.month}月{d.day}日"
 
 
-def _list(arts, today) -> str:
-    if not arts:
+CUT_TOP = 12   # /cut/ に出す件数（新しい順）。それ以前は月別ページ /cut/YYYY-MM/ へ
+
+
+def _ym(a: Article) -> str:
+    return a.date.strftime("%Y-%m")
+
+
+def _ym_ja(ym: str) -> str:
+    return f"{int(ym[:4])}年{int(ym[5:])}月"
+
+
+def _chips(months: list[str], current: str | None = None) -> str:
+    """月別のチップ（新しい月が先）。記事のある月だけ。現在の月は aria-current。"""
+    items = "".join(
+        f'<a href="/cut/{m}/"{" aria-current=\"page\"" if m == current else ""}>{_ym_ja(m)}</a>' for m in months)
+    return f'<nav class="cut-months" aria-label="月別">{items}</nav>' if months else ""
+
+
+def _list(shown, months, today, ym: str | None = None) -> str:
+    if not shown:
         inner = '<p class="muted">準備中です。もうすこしお待ちください。</p>'
     else:
-        lis = "".join(f'<li>{article_card(a, today)}<p class="cut-film">{e(_film(a))}</p></li>' for a in arts)
+        lis = "".join(f'<li>{article_card(a, today)}<p class="cut-film">{e(_film(a))}</p></li>' for a in shown)
         inner = f'<ul class="series-grid cut-grid">{lis}</ul>'
-    body = (f'<section class="blk"><div class="tag">CUT</div><h1 class="hh">今日の1カット</h1>'
-            f'<p class="muted">映画のなかの、ひとつの場面から。毎日ひとつ、うれしい発見。</p>{inner}</section>')
-    return page(title="今日の1カット", desc="映画のなかのひとつの場面を、毎日ひとつ。これまでの1カットを新しい順に並べています。",
-                path="/cut/", body=body, crumb=breadcrumb(("今日の1カット", None)))
+    if ym:
+        title, path, crumb = f"今日の1カット｜{_ym_ja(ym)}", f"/cut/{ym}/", breadcrumb(("今日の1カット", "/cut/"), (_ym_ja(ym), None))
+        desc = f"映画のなかのひとつの場面を、毎日ひとつ。{_ym_ja(ym)}の1カットの一覧です。"
+        lead = f"{_ym_ja(ym)}の1カット。"
+    else:
+        title, path, crumb = "今日の1カット", "/cut/", breadcrumb(("今日の1カット", None))
+        desc = "映画のなかのひとつの場面を、毎日ひとつ。これまでの1カットを新しい順に並べています。"
+        lead = "映画のなかの、ひとつの場面から。毎日ひとつ、うれしい発見。"
+    body = (f'<section class="blk"><div class="tag">CUT</div><h1 class="hh">{e(title.split("｜")[0])}'
+            f'{"｜" + e(_ym_ja(ym)) if ym else ""}</h1><p class="muted">{lead}</p>{_chips(months, ym)}{inner}</section>')
+    return page(title=title, desc=desc, path=path, body=body, crumb=crumb)
+
+
+def _desc(a: Article) -> str:
+    """検索結果に出る説明文。作品名・公開年・監督名＋一言。短すぎれば、サイトの説明を足して50字以上にする。"""
+    one = a.summary or _plain(a.body)
+    d = f"『{a.meta['film']}』（{a.meta['year']}）{a.meta['director']}監督。{one}"
+    if len(d) < 50:
+        d += " 映画のなかの、ひとつの場面から。毎日ひとつ、うれしい発見。"
+    return d
 
 
 def _detail(a: Article, arts: list[Article], root: Path) -> str:
@@ -73,7 +107,7 @@ def _detail(a: Article, arts: list[Article], root: Path) -> str:
             f'{fig}{one}<div class="cut-body prose">{text}</div>'
             f'<nav class="colnav" aria-label="前後の1カット">{nav}</nav>{article_footer(a, prev=prev)}'
             f'{others_block("ほかの1カット", [x for x in reversed(same) if x is not a])}{site_blurb()}</article>')
-    return page(title=f"{a.title}｜今日の1カット", desc=a.summary or _plain(a.body), path=home_href(a), body=body,
+    return page(title=f"{a.title}｜今日の1カット", desc=_desc(a), path=home_href(a), body=body,
                 crumb=breadcrumb(("今日の1カット", "/cut/"), (a.title, None)),
                 og_image=a.image or "/assets/img/og-site.jpg", og_type="article", head_extra=article_jsonld(a))
 
@@ -83,7 +117,10 @@ def build(root: Path = ROOT) -> dict[str, str]:
     today = today_jst()
     arts = [a for a in load_articles(root, today) if a.section == "cut"]
     _check(arts)
-    out = {"/cut/": _list(arts, today)}
+    months = sorted({_ym(a) for a in arts}, reverse=True)
+    out = {"/cut/": _list(arts[:CUT_TOP], months, today)}
+    for ym in months:
+        out[f"/cut/{ym}/"] = _list([a for a in arts if _ym(a) == ym], months, today, ym)
     for a in arts:
         out[home_href(a)] = _detail(a, arts, root)
     return out
