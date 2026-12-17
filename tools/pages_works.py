@@ -97,7 +97,6 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     feat_st = [x for slug in FEATURE_STICKERS for x in stickers if x["slug"] == slug and x.get("visible")]
     jp_rest = [x for x in jp if x["slug"] not in set(FEATURE_STICKERS)]
     st_feature = (f"""<section class="works-feature wf-stickers" aria-labelledby="wfs-h">
-  <div class="tag">FEATURED</div>
   <h2 class="hh" id="wfs-h">注目のスタンプ</h2>
   <div class="wf-list wf-stk-list">{"".join(_feature_sticker(x) for x in feat_st)}</div>
 </section>
@@ -109,7 +108,6 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     app_cards = "".join(f"<li>{app_tile(a, 64)}</li>" for a in others)
     body = f"""<h1 class="sr-only">つくったもの</h1>
 <section class="works-feature" aria-labelledby="wf-h">
-  <div class="tag">FEATURED</div>
   <h2 class="hh" id="wf-h">注目のアプリ</h2>
   <div class="wf-list">{feature}</div>
 </section>

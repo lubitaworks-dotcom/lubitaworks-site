@@ -945,3 +945,30 @@ footer.site .fl-follow a { font-weight: 700; color: var(--ac); }
   .colfold:has(.colfold-chk:checked) .colfold-btn .cf-close { display: inline; }
   .colfold-chk:focus-visible ~ .colfold-btn { outline: 3px solid var(--amf); outline-offset: 2px; }
 }
+
+/* ===== 2026-12-17 旧デザインのページ（/works/・/stickers/・/apps/<slug>/）をトップの見た目にそろえる =====
+   白いカード＋1pxの細い枠＋下にティールの線、見出しはアンバーの縦線（「>」記号をやめる）、ボタンは細枠の丸いピル。対象はこの3種類のページだけ。 */
+section.works-feature h2.hh, section.works-apps h2.hh, section.works-stickers h2.hh,
+.stk h1.hh, .stk h2.hh, .stk + * h2.hh,
+.app-page h2.hh { padding-left: 12px; border-left: 5px solid var(--amf); gap: 0; }
+section.works-feature h2.hh::before, section.works-apps h2.hh::before, section.works-stickers h2.hh::before,
+.stk h1.hh::before, .stk h2.hh::before, .stk + * h2.hh::before,
+.app-page h2.hh::before { content: none; }
+section.works-feature h2.hh, section.works-apps h2.hh, section.works-stickers h2.hh { font-size: 19px; }
+/* カード: 太い枠をやめて、細い枠＋下のティールの線 */
+.wf-card, .app-card, .stk-tile, .stk, .stoc, .works-list .top-app, .pick { border: 1px solid var(--ln); border-bottom: 2px solid var(--ac); background: var(--pn); }
+.wf-card { padding: 20px; }
+.stk .art, .stk .sheet, .stk .shcap { border-color: var(--ln); }
+.stk .art { border-width: 1px; }
+.stk-tile { transition: border-color .15s; }
+.stk-tile:hover { border-bottom-color: var(--amf); }
+/* ボタン: 細枠のピル（主ボタンはティールの塗り） */
+section.works-feature .btn, section.works-apps .btn, section.works-stickers .btn, .stk .btn, .app-card-btn .btn { border-radius: 999px; border-width: 1px; font-weight: 700; font-size: 14px; min-height: 40px; padding: 6px 20px; }
+section.works-feature .btn.line, section.works-stickers .btn.line, .stk .btn.line, .stoc + * .btn.line { background: transparent; color: var(--ac); border-color: var(--ac); }
+section.works-feature .btn.line:hover, section.works-stickers .btn.line:hover, .stk .btn.line:hover { background: var(--ac); color: var(--onac); filter: none; }
+.works-list .top-app-btn a { border-radius: 999px; }
+/* 絞り込み（スタンプの目次）のチップ */
+.stoc .cs a { border-width: 1px; border-radius: 999px; }
+@media (max-width: 640px) { .wf-card { padding: 14px; } }
+.btn.line.dot { border-radius: 999px; border-width: 1px; font-weight: 700; font-size: 14px; min-height: 40px; padding: 6px 20px; color: var(--ac); border-color: var(--ac); background: transparent; }
+.btn.line.dot:hover { background: var(--ac); color: var(--onac); filter: none; }

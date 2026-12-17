@@ -116,12 +116,12 @@ def build(root=ROOT):
     out = {}
     for a in apps:
         path = f"/apps/{a['slug']}/"
-        crumb = breadcrumb(("つくったもの", "/works/"), (a["slug"], None))
+        crumb = breadcrumb(("つくったもの", "/works/"), (a["name"], None))
         # iPhoneのSafariで、ページ上部にApp Storeへの案内（スマートアプリバナー）を出す
         head_extra = f'<meta name="apple-itunes-app" content="app-id={a["apple_id"]}">\n'
         # アプリ専用のSNS共有画像があれば使う（assets/img/og/{slug}.png）
         og = f"/assets/img/og/{a['slug']}.png"
         og_image = og if (ROOT / og.lstrip("/")).exists() else "/assets/img/og-site.jpg"
         out[path] = page(title=a["name"], path=path, crumb=crumb, head_extra=head_extra, og_image=og_image,
-                         desc=f"{a['name']}（{a['tagline']}）。{a['blurb']}", body=_body(a, apps, articles))
+                         desc=f"{a['name']}（{a['tagline']}）。{a['blurb']}", body=f'<div class="app-page">{_body(a, apps, articles)}</div>')
     return out
