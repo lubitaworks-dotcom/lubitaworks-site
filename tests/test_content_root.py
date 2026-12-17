@@ -227,8 +227,9 @@ def test_pickup_slide_image_staged_from_content_repo(sites):
     import json
     pub, cdir = sites
     (cdir / "assets/img/series").mkdir(parents=True, exist_ok=True)
-    (cdir / "assets/img/series/pk-now.webp").write_bytes(b"NOW")
-    (cdir / "assets/img/series/pk-later.webp").write_bytes(b"LATER")
+    from PIL import Image
+    for n in ("pk-now", "pk-later"):
+        Image.new("RGB", (1280, 720), (10, 120, 110) if n == "pk-now" else (200, 40, 40)).save(cdir / f"assets/img/series/{n}.webp", "WEBP")
     (pub / "tools/data").mkdir(parents=True, exist_ok=True)
     (pub / "tools/data/pickup.json").write_text(json.dumps({"autoplay": True, "interval_seconds": 6, "slides": [
         {"image": "/assets/img/series/pk-now.webp", "href": "/series/a/", "alt": "a", "from": "2027-01-05"},
@@ -236,5 +237,7 @@ def test_pickup_slide_image_staged_from_content_repo(sites):
     stage = pub / ".stg"
     stage.mkdir()
     build.stage_assets(pub, stage, TODAY)
-    assert (stage / "assets/img/series/pk-now.webp").read_bytes() == b"NOW"
+    assert (stage / "assets/img/series/pk-now.webp").read_bytes() == (cdir / "assets/img/series/pk-now.webp").read_bytes()
+    assert (stage / "assets/img/series/pk-now-720.webp").is_file()          # srcset の720px版もできる
     assert not (stage / "assets/img/series/pk-later.webp").exists()
+    assert not (stage / "assets/img/series/pk-later-720.webp").exists()

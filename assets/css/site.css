@@ -910,3 +910,38 @@ nav.site a::after { content: ""; position: absolute; inset: 0 -8px; }        /* 
   .stk-li .btn { min-height: 44px; padding: 0 8px; font-size: 12px; }
   .stk-li summary.shcap { min-height: 44px; padding: 4px 12px; }
 }
+
+/* ---- 2026-12-17 追加: 文字カード・件数・サイト紹介枠・月別チップ・フッターのフォロー ---- */
+.acard-text { padding: 0 0 10px; gap: 6px; background: var(--pn); border: 1px solid var(--ln); border-top: 3px solid var(--ac); box-sizing: border-box; }
+.acard-text .acard-band { display: block; padding: 6px 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ach); background: color-mix(in srgb, var(--ac) 9%, var(--pn)); }
+.acard-text .acard-meta { padding: 2px 10px 0; flex-wrap: wrap; gap: 4px 8px; }
+.acard-text .acard-title { padding: 0 10px; font-size: 14px; overflow-wrap: anywhere; }
+.top-series .acard-text { padding-bottom: 8px; border-top: 3px solid var(--ac); }
+.top-series .acard-text .acard-band { font-size: 11px; padding: 5px 8px; }
+.top-series .acard-text .acard-meta { padding: 2px 8px 0; font-size: 11px; }
+.top-series .acard-text .acard-title { padding: 0 8px; font-size: 12px; }
+.series-grid > li { display: flex; flex-direction: column; }
+.series-grid > li > .acard-text { flex: 1; }
+.ser-count { margin: -4px 0 8px; font-size: 12px; font-weight: 700; color: var(--am); }
+.site-blurb { margin: 32px 0 0; padding: 14px 16px; background: color-mix(in srgb, var(--ac) 6%, var(--pn)); border: 1px solid var(--ln); border-left: 3px solid var(--amf); font-size: 13px; line-height: 1.9; }
+.site-blurb p { margin: 0; }
+.site-blurb .sb-links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site-blurb .sb-links a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 700; color: var(--ac); }
+.cut-months { margin: 10px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cut-months a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--ac); border-radius: 999px; color: var(--ac); font-size: 13px; font-weight: 700; text-decoration: none; background: transparent; }
+.cut-months a:hover, .cut-months a[aria-current] { background: var(--ac); color: var(--onac); }
+footer.site .fl-follow { margin-bottom: 2px; }
+footer.site .fl-follow a { font-weight: 700; color: var(--ac); }
+/* トップのコラム: スマホだけ途中で折りたたむ（CSSだけ）。PCは全文のまま */
+.colfold-chk, .colfold-btn { display: none; }
+@media (max-width: 640px) {
+  .colfold { position: relative; }
+  .colfold-chk { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .colfold:not(:has(.colfold-chk:checked)) .col-wrap { max-height: 560px; overflow: hidden; }
+  .colfold:not(:has(.colfold-chk:checked)) .col-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 56px; height: 90px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+  .colfold-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; border: 1.5px solid var(--ac); background: var(--pn); color: var(--ac); font-size: 14px; font-weight: 700; cursor: pointer; position: relative; }
+  .colfold-btn .cf-close { display: none; }
+  .colfold:has(.colfold-chk:checked) .colfold-btn .cf-open { display: none; }
+  .colfold:has(.colfold-chk:checked) .colfold-btn .cf-close { display: inline; }
+  .colfold-chk:focus-visible ~ .colfold-btn { outline: 3px solid var(--amf); outline-offset: 2px; }
+}

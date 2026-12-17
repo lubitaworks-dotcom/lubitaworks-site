@@ -15,3 +15,14 @@ def test_collect_chars_includes_content(tmp_path):
 
 def test_collect_chars_default_root_still_works():
     assert "あ" in build.collect_chars()
+
+
+def test_pickup_variant_720_is_created_and_smaller(tmp_path):
+    from PIL import Image
+
+    import build
+    src, dst = tmp_path / "a.webp", tmp_path / "out" / "a-720.webp"
+    Image.new("RGB", (1280, 720), (200, 120, 40)).save(src, "WEBP")
+    build.pickup_variant(src, dst)
+    im = Image.open(dst)
+    assert im.size == (720, 405) and dst.stat().st_size > 0

@@ -104,6 +104,16 @@ def _clean(path: Path):
         raise RuntimeError(f"前回の作業フォルダ {path.name} を消せません（開いているファイルを閉じてから消してください）: {e}") from e
 
 
+def pickup_variant(src: Path, dst: Path, width: int = 720) -> None:
+    """ピックアップ画像の幅720px版を作る（スマホで半分の重さにするため。srcset の候補）。失敗したら例外（候補だけ404になるのを防ぐ）。"""
+    from PIL import Image
+    with Image.open(src) as im:
+        h = round(im.height * width / im.width)
+        out = im.convert("RGB").resize((width, h), Image.LANCZOS)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    out.save(dst, "WEBP", quality=80, method=6)
+
+
 def stage_assets(root: Path, stage: Path, today=None):
     """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/img/... へコピーする。
     対象はレンダラ・frontmatter が検証して通した画像URLだけ（本文の文字列は拾わない）。
@@ -139,7 +149,12 @@ def stage_assets(root: Path, stage: Path, today=None):
     for s in load_pickup(root=root, today=today)["slides"]:
         rel = s["image"]
         src = croot / rel.lstrip("/")
-        if (root / rel.lstrip("/")).is_file() or not src.is_file():
+        own = root / rel.lstrip("/")
+        if rel.endswith(".webp") and (own.is_file() or src.is_file()):   # srcset の720px版（ページ側が必ず参照する）
+            v = stage / (rel[:-5] + "-720.webp").lstrip("/")
+            pickup_variant(own if own.is_file() else src, v)
+            copied.append(v)
+        if own.is_file() or not src.is_file():
             continue
         if not COPYABLE_IMAGE_RE.fullmatch(rel):
             raise ValueError(f"ピックアップ: 原稿リポジトリから公開側へコピーできない場所の画像です: {rel}")

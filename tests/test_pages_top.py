@@ -389,3 +389,29 @@ def test_column_caption_optional(tmp_path):
     p.write_bytes(b"\x89PNG")
     col(tmp_path, "2027-01-19-c", "2027-01-19", image="/assets/img/column/a.png", caption="画像の説明です")
     assert '<p class="col-cap">画像の説明です</p>' in top(tmp_path)
+
+
+# ---- 軽量化: ピックアップ画像の720px版（srcset）・スマホのコラム折りたたみ ----
+def test_pickup_webp_slides_get_720_srcset(tmp_path):
+    f = pickup_file(tmp_path, [{**slide(1), "image": "/assets/img/pickup/a.webp"}, slide(2)])
+    h = top(tmp_path, pickup_path=f)
+    tags = re.findall(r"<img[^>]*pickup/[^>]*>", h)
+    assert 'srcset="/assets/img/pickup/a-720.webp 720w, /assets/img/pickup/a.webp 1280w"' in tags[0]
+    assert 'sizes="(max-width: 1000px) 100vw, 1000px"' in tags[0]
+    assert "srcset" not in tags[1]            # PNG には付けない（720版を作らない）
+
+
+def test_top_column_mobile_fold_is_css_only_and_keeps_full_text(tmp_path):
+    col(tmp_path, "2027-01-19-b", "2027-01-19", title="折りたたみ題", body="冒頭です。\n\n最後の段落です。")
+    h = top(tmp_path)
+    block = h[h.index('class="top-column'):h.index("top-series") if "top-series" in h else None]
+    assert 'class="colfold-chk"' in block and 'class="colfold-btn"' in block and "続きを読む" in block
+    assert "冒頭です。" in block and "最後の段落です。" in block      # HTMLからは切り詰めない（CSSで隠すだけ）
+    assert "onclick" not in block                                        # 折りたたみにJSを使わない（チェックボックスだけ）
+
+
+def test_column_article_page_has_no_fold(tmp_path):
+    import pages_column
+    col(tmp_path, "2027-01-19-b", "2027-01-19")
+    h = next(v for k, v in pages_column.build(tmp_path).items() if "2027-01-19-b" in k)
+    assert "colfold" not in h

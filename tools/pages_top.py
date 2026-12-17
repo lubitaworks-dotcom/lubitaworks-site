@@ -82,8 +82,12 @@ def _pickup(pk: dict, today) -> str:
             if s.get("title"):
                 sub = f'<small class="pk-cap-s">{e(s["subtitle"])}</small>' if s.get("subtitle") else ""
                 cap = f'<span class="pk-cap"><b class="pk-cap-t">{e(s["title"])}</b>{sub}</span>'
+            img = s["image"]
+            sset = ""
+            if img.endswith(".webp"):   # 720px版はビルドが作る（build.pickup_variant）。スマホは小さい方を読む
+                sset = f' srcset="{e(img[:-5])}-720.webp 720w, {e(img)} 1280w" sizes="(max-width: 1000px) 100vw, 1000px"'
             parts.append(f'<a class="pk-slide{" is-active" if i == 0 else ""}" href="{e(s["href"])}">'
-                         f'<img src="{e(s["image"])}" alt="{e(s["alt"])}" width="1280" height="720"{lead}>{cap}</a>')
+                         f'<img src="{e(img)}"{sset} alt="{e(s["alt"])}" width="1280" height="720"{lead}>{cap}</a>')
         stage = "".join(parts)
     else:
         stage = _fallback()
@@ -114,9 +118,12 @@ def _column(a: Article, cols: list[Article], root: Path, today) -> str:
             f'<p class="col-meta">{new}<a class="col-meta-k" href="/column/">コラム</a><a href="/rubirubita/">るびるびた</a>'
             f'<time datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time></p>'
             f'<h2><a href="{e(home_href(a))}">{e(a.title)}</a></h2></header>'
+            # スマホ（幅640px以下）だけ、本文を途中まで見せて「続きを読む」で開く（CSSだけ。HTMLの本文は全文のまま）
+            f'<div class="colfold"><input type="checkbox" class="colfold-chk" id="colfold" aria-label="コラムの続きを読む">'
             f'<div class="{cls}"><div class="col-body prose">{render_body(a, root)}'
             f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>'
             f'{fig}</div>'
+            f'<label class="colfold-btn" for="colfold"><span class="cf-open">続きを読む</span><span class="cf-close">閉じる</span></label></div>'
             f'{article_footer(a, prev=prev)}</article></section>')
 
 
