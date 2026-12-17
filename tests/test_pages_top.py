@@ -415,3 +415,24 @@ def test_column_article_page_has_no_fold(tmp_path):
     col(tmp_path, "2027-01-19-b", "2027-01-19")
     h = next(v for k, v in pages_column.build(tmp_path).items() if "2027-01-19-b" in k)
     assert "colfold" not in h
+
+
+def _fold_classes(tmp_path, body):
+    col(tmp_path, "2027-01-19-b", "2027-01-19", title="長さ試験", body=body)
+    h = top(tmp_path)
+    return re.search(r'<div class="(colfold[^"]*)"', h).group(1).split()
+
+
+def test_top_column_fold_depends_on_length(tmp_path):
+    """短いコラムには「続きを読む」を出さない（押しても何も起きないボタンになるため）。PCはスマホより長いときだけ畳む。"""
+    short = _fold_classes(tmp_path, "短い本文です。\n")
+    mid = _fold_classes(tmp_path, ("あ" * 100 + "\n\n") * 6)       # 約600字: スマホだけ畳む
+    long_ = _fold_classes(tmp_path, ("あ" * 100 + "\n\n") * 12)    # 約1200字: スマホもPCも畳む
+    assert "cf-m" not in short and "cf-pc" not in short
+    assert "cf-m" in mid and "cf-pc" not in mid
+    assert "cf-m" in long_ and "cf-pc" in long_
+
+
+def test_top_column_fold_css_covers_pc_and_mobile():
+    css = (Path(__file__).resolve().parent.parent / "assets/css/site.css").read_text(encoding="utf-8")
+    assert ".colfold.cf-pc" in css and ".colfold.cf-m" in css

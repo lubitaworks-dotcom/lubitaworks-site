@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 from html import escape as e
 from pathlib import Path
 
@@ -103,6 +104,9 @@ def _pickup(pk: dict, today) -> str:
 
 
 # ---------- コラム全文（コラムの個別ページと同じ部品・クラス） ----------
+FOLD_MOBILE_CHARS = 400   # この文字数以上のコラムは、スマホで途中まで折りたたむ
+FOLD_PC_CHARS = 800       # PCで折りたたむ文字数（PCは横が広く、同じ文字数でも短く見える）
+
 def _column(a: Article, cols: list[Article], root: Path, today) -> str:
     prev, _ = neighbors(cols, a)
     new = '<span class="acard-new">NEW</span>' if 0 <= (today - a.date).days <= NEW_DAYS else ""
@@ -114,13 +118,17 @@ def _column(a: Article, cols: list[Article], root: Path, today) -> str:
         cls = "col-wrap"
     else:
         fig, cls = "", "col-wrap no-image"
+    body_html = render_body(a, root)
+    n = len(re.sub(r"<[^>]+>", "", body_html).strip())   # 本文の文字数（タグを除く）
+    fold = ("" + (" cf-m" if n >= FOLD_MOBILE_CHARS else "") + (" cf-pc" if n >= FOLD_PC_CHARS else ""))
     return (f'<section class="top-column" aria-label="コラム"><article class="col-article"><header class="col-head">'
             f'<p class="col-meta">{new}<a class="col-meta-k" href="/column/">コラム</a><a href="/rubirubita/">るびるびた</a>'
             f'<time datetime="{a.date.isoformat()}">{a.date.strftime("%Y.%m.%d")}</time></p>'
             f'<h2><a href="{e(home_href(a))}">{e(a.title)}</a></h2></header>'
-            # スマホ（幅640px以下）だけ、本文を途中まで見せて「続きを読む」で開く（CSSだけ。HTMLの本文は全文のまま）
-            f'<div class="colfold"><input type="checkbox" class="colfold-chk" id="colfold" aria-label="コラムの続きを読む">'
-            f'<div class="{cls}"><div class="col-body prose">{render_body(a, root)}'
+            # 長いコラムは、本文を途中まで見せて「続きを読む」で開く（CSSだけ。HTMLの本文は全文のまま）。
+            # スマホは約400字から、PCは約800字から。短いコラムには出さない（cf-m / cf-pc が付かなければボタンも出ない）
+            f'<div class="colfold{fold}"><input type="checkbox" class="colfold-chk" id="colfold" aria-label="コラムの続きを読む">'
+            f'<div class="{cls}"><div class="col-body prose">{body_html}'
             f'<p class="col-sign"><a href="/rubirubita/">るびるびた</a></p></div>'
             f'{fig}</div>'
             f'<label class="colfold-btn" for="colfold"><span class="cf-open">続きを読む</span><span class="cf-close">閉じる</span></label></div>'

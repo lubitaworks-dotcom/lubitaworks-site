@@ -932,18 +932,24 @@ nav.site a::after { content: ""; position: absolute; inset: 0 -8px; }        /* 
 .cut-months a:hover, .cut-months a[aria-current] { background: var(--ac); color: var(--onac); }
 footer.site .fl-follow { margin-bottom: 2px; }
 footer.site .fl-follow a { font-weight: 700; color: var(--ac); }
-/* トップのコラム: スマホだけ途中で折りたたむ（CSSだけ）。PCは全文のまま */
+/* トップのコラム: 長いときは途中で折りたたむ（CSSだけ）。スマホは cf-m、PCは cf-pc が付いたときだけ。短いコラムにはボタンも出ない */
 .colfold-chk, .colfold-btn { display: none; }
+.colfold { position: relative; }
+.colfold-chk { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.colfold-btn { align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; border: 1.5px solid var(--ac); background: var(--pn); color: var(--ac); font-size: 14px; font-weight: 700; cursor: pointer; position: relative; }
+.colfold-btn .cf-close { display: none; }
+.colfold:has(.colfold-chk:checked) .colfold-btn .cf-open { display: none; }
+.colfold:has(.colfold-chk:checked) .colfold-btn .cf-close { display: inline; }
+.colfold-chk:focus-visible ~ .colfold-btn { outline: 3px solid var(--amf); outline-offset: 2px; }
 @media (max-width: 640px) {
-  .colfold { position: relative; }
-  .colfold-chk { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  .colfold:not(:has(.colfold-chk:checked)) .col-wrap { max-height: 560px; overflow: hidden; }
-  .colfold:not(:has(.colfold-chk:checked)) .col-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 56px; height: 90px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
-  .colfold-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; border: 1.5px solid var(--ac); background: var(--pn); color: var(--ac); font-size: 14px; font-weight: 700; cursor: pointer; position: relative; }
-  .colfold-btn .cf-close { display: none; }
-  .colfold:has(.colfold-chk:checked) .colfold-btn .cf-open { display: none; }
-  .colfold:has(.colfold-chk:checked) .colfold-btn .cf-close { display: inline; }
-  .colfold-chk:focus-visible ~ .colfold-btn { outline: 3px solid var(--amf); outline-offset: 2px; }
+  .colfold.cf-m .colfold-btn { display: flex; }
+  .colfold.cf-m:not(:has(.colfold-chk:checked)) .col-wrap { max-height: 560px; overflow: hidden; }
+  .colfold.cf-m:not(:has(.colfold-chk:checked)) .col-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 56px; height: 90px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+}
+@media (min-width: 641px) {
+  .colfold.cf-pc .colfold-btn { display: flex; }
+  .colfold.cf-pc:not(:has(.colfold-chk:checked)) .col-wrap { max-height: 640px; overflow: hidden; }
+  .colfold.cf-pc:not(:has(.colfold-chk:checked)) .col-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 56px; height: 110px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
 }
 
 /* ===== 2026-12-17 旧デザインのページ（/works/・/stickers/・/apps/<slug>/）をトップの見た目にそろえる =====
