@@ -302,7 +302,7 @@ def article_images(article: Article, root: Path | None = None) -> list[str]:
         found = list(_COLLECT)
     finally:
         _COLLECT = None
-    return ([article.image] if article.image else []) + found
+    return ([article.image] if article.image else []) + ([article.thumb] if article.thumb else []) + found
 
 
 def published_images(root: Path, today=None) -> set[str]:

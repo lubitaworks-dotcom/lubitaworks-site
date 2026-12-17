@@ -241,3 +241,28 @@ def test_pickup_slide_image_staged_from_content_repo(sites):
     assert (stage / "assets/img/series/pk-now-720.webp").is_file()          # srcset の720px版もできる
     assert not (stage / "assets/img/series/pk-later.webp").exists()
     assert not (stage / "assets/img/series/pk-later-720.webp").exists()
+
+
+def _series_with_thumb(cdir, thumb_rel, make_file=True):
+    p = cdir / "content" / "series" / "tsumazuki-memo" / "m1.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(f"---\ntitle: メモ1\ndate: 2027-01-05\nkind: note\ntags: アプリ開発\nthumb: {thumb_rel}\n---\n本文\n", encoding="utf-8")
+    if make_file:
+        im = cdir / thumb_rel.lstrip("/")
+        im.parent.mkdir(parents=True, exist_ok=True)
+        im.write_bytes(b"RIFFthumb")
+
+
+def test_thumb_image_is_staged_from_content_repo(sites):
+    """thumb（新着カードの絵）も公開用へコピーされる。コピーされないと本番で404になる。"""
+    pub, cdir = sites
+    _series_with_thumb(cdir, "/assets/img/series/note-x.webp")
+    build.stage_assets(pub, pub / ".stage", TODAY)
+    assert (pub / ".stage/assets/img/series/note-x.webp").read_bytes() == b"RIFFthumb"
+
+
+def test_missing_thumb_file_is_an_error(sites):
+    pub, cdir = sites
+    _series_with_thumb(cdir, "/assets/img/series/note-missing.webp", make_file=False)
+    with pytest.raises(ValueError):
+        content.load_articles(pub, TODAY)

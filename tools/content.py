@@ -130,6 +130,12 @@ def _load_one(path: Path, root: Path, content_dir: Path) -> Article:
             resolve_in_root(root, image)
         except ValueError as e:
             raise ValueError(f"{path}: {e}") from None
+    thumb = meta.get("thumb") or None
+    if thumb:
+        try:
+            resolve_in_root(root, thumb)
+        except ValueError as e:
+            raise ValueError(f"{path}: thumb: {e}") from None
     parts = path.relative_to(content_dir).parts
     section = parts[0]
     if len(parts) < 2 or section not in SECTIONS:
