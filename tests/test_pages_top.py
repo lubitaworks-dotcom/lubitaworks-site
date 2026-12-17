@@ -148,6 +148,39 @@ def test_top_apps_link_via_go(tmp_path):
     assert 'href="/works/"' in block
 
 
+# ---- つくったもの: LINEスタンプの段 ----
+def _stamp(slug, rel, **kw):
+    d = {"slug": slug, "name": f"スタンプ{slug}", "count": 40, "visible": True, "release_date": rel,
+         "line_url": f"https://line.me/S/sticker/{slug}"}
+    d.update(kw)
+    return d
+
+
+def _apps_block(h):
+    return h[h.index('class="top-apps'):h.index('class="top-news')]
+
+
+def test_top_stamps_row_uses_main_image_and_links(tmp_path):
+    b = _apps_block(top(tmp_path, apps=APPS, stickers=[_stamp("aa", "2026-12-06", animated=True)]))
+    assert 'src="/assets/img/stickers/aa-main.webp"' in b      # 動くスタンプでも、メイン画像
+    assert 'href="/stickers/aa/"' in b and "40個入り" in b
+    assert "スタンプaa" in re.sub(r"<[^>]+>", "", b)             # 名前は折り返し用の span に分かれるので、タグを除いて見る
+    assert 'href="https://line.me/S/sticker/aa"' in b
+
+
+def test_top_stamps_newest_four_japan_only(tmp_path):
+    stk = [_stamp(f"s{i}", f"2026-12-0{i}") for i in range(1, 7)] + [_stamp("tw", "2026-12-09", region="TW", price_label="NT$30")]
+    b = _apps_block(top(tmp_path, apps=APPS, stickers=stk))
+    assert b.count('class="top-app top-stk"') == 4
+    assert "/stickers/tw/" not in b and "/stickers/s6/" in b and "/stickers/s3/" in b and "/stickers/s2/" not in b
+    assert b.index("/stickers/s6/") < b.index("/stickers/s5/")
+
+
+def test_top_stamps_none_no_row(tmp_path):
+    b = _apps_block(top(tmp_path, apps=APPS, stickers=[]))
+    assert "top-stk" not in b
+
+
 # ---- ピックアップ ----
 def test_pickup_two_slides(tmp_path):
     f = pickup_file(tmp_path, [slide(1), slide(2)], autoplay=True, interval=7)

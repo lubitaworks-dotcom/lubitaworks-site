@@ -8,6 +8,7 @@ from html import escape as e
 from pathlib import Path
 
 import pages_news
+import parts
 from content import Article, load_articles, neighbors, today_jst
 from lib import SITE, TAGLINE, X_URL, banner_img, page
 from pages_column import WEEK
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TITLE = f"LUBITA WORKS｜{TAGLINE}"
 DESC = "LUBITA WORKS（ルビタワークス）は、毎日ひとつ、うれしい発見を届ける読みもののサイト。コラム・連載・今日の1カットと、アプリ・LINEスタンプを並べています。"
 SERIES_COUNT = 6      # 連載の欄（3列×2行）
+TOP_STAMPS = 4        # つくったものの欄に出すスタンプのセット数（日本向けの新しい順）
 TOP_APPS = 4          # つくったものの欄（もっと見る → /works/）
 INTRO = "LUBITA WORKS は、アプリやLINEスタンプをつくる個人のサイトです。毎日ひとつ、読みものを更新しています。"   # 初見向けの説明（運営者の氏名・住所は出さない）
 TOP_NEWS = 5          # お知らせの欄（もっと見る → /news/）
@@ -149,7 +151,19 @@ def _programs() -> str:
     return f'<section class="top-progs-sec top-sec">{_head("企画からえらぶ")}<ul class="top-progs">{lis}</ul></section>'
 
 
-def _apps(apps: list[dict]) -> str:
+def _stamp_tile(x: dict) -> str:
+    """スタンプ1セットのタイル。画像はスタンプのメイン画像（動くスタンプも同じ）。アプリのタイルと同じ寸法・並び。"""
+    s = e(x["slug"])
+    btns = f'<a href="/stickers/{s}/">詳しく見る</a>'
+    if x.get("line_url"):
+        btns += f'<a href="{e(x["line_url"])}">LINEで見る</a>'
+    return (f'<div class="top-app top-stk"><a class="top-app-ic" href="/stickers/{s}/">'
+            f'<img src="/assets/img/stickers/{s}-main.webp" alt="" width="240" height="240" loading="lazy"></a>'
+            f'<a class="top-app-nm" href="/stickers/{s}/">{parts.nb(x["name"])}</a>'
+            f'<span class="top-app-tg">{x["count"]}個入り</span><div class="top-app-btn">{btns}</div></div>')
+
+
+def _apps(apps: list[dict], stickers: list[dict]) -> str:
     # 注目のアプリ（絶対ロック・二度寝ロック。apps.json に無いものは飛ばす）→ works_order.json の順
     order = load_works_order()   # 並び順は実データで検証し、渡された apps に書かれた slug が無ければ読み飛ばす
     feat = [s for s, _, _ in FEATURE]
@@ -157,8 +171,13 @@ def _apps(apps: list[dict]) -> str:
     first = [by[s] for s in feat if s in by]
     rest = apply_order([a for a in apps if a["slug"] not in feat], order["apps"])
     lis = "".join(f'<li>{app_tile(a)}</li>' for a in (first + rest)[:TOP_APPS])
+    stamps = parts.jp_stickers(parts.newest_first(x for x in stickers if x.get("visible")))[:TOP_STAMPS]
+    stk = ""
+    if stamps:   # 海外限定版は出さない（日本では買えない）。新しい順
+        slis = "".join(f'<li>{_stamp_tile(x)}</li>' for x in stamps)
+        stk = f'<h3 class="top-sub">LINEスタンプ</h3><ul class="top-appgrid top-stkgrid">{slis}</ul>'
     return (f'<section class="top-apps top-sec">{_head("つくったもの", "/works/")}'
-            f'<ul class="top-appgrid">{lis}</ul></section>')
+            f'<h3 class="top-sub">アプリ</h3><ul class="top-appgrid">{lis}</ul>{stk}</section>')
 
 
 def _news(items: list[dict]) -> str:
@@ -187,7 +206,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
         _column(latest_col, cols, root, today) if latest_col else "",
         _series(arts, names, today),
         _programs(),
-        _apps(apps),
+        _apps(apps, stickers),
         _news(news),
     ]
     body = "\n".join(b for b in blocks if b)
