@@ -82,7 +82,7 @@ def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
     body = (f'<section class="blk"><div class="tag">SERIES</div><h1 class="hh">連載</h1>'
             f'<p class="muted">毎日ひとつ、うれしい発見。続きものの読みものを、企画ごとに。</p>'
             f'<ul class="ser-rows">{"".join(rows)}</ul></section>')
-    return page(title="連載", desc="ひとり撮影所・Cafe de 桃色・制作のつまずき備忘録・ロケハン日記。企画ごとの連載の入口です。",
+    return page(title="連載", desc="ひとり撮影所・Cafe de 桃色・制作のつまずき備忘録・街角レポ。企画ごとの連載の入口です。",
                 path="/series/", body=body, crumb=breadcrumb(("連載", None)))
 
 
@@ -170,7 +170,7 @@ def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today) 
                            crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)}
     rows = p.slug == "tsumazuki-memo"
     per = p.per_page if p.per_page > 0 else (ROW_PER_PAGE if rows else CARD_PER_PAGE)
-    cls = "big" if p.slug == "rokehan-nikki" else ""
+    cls = "big" if p.slug == "machikado-report" else ""
     pub = sorted(arts, key=lambda a: (a.date, a.slug), reverse=True)   # 新しい順
     keys = dict(p.tag_keys)
     out: dict[str, str] = {}

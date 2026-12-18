@@ -2,5 +2,5 @@
   {"slug": "hitori-satsueijo", "name": "ひとり撮影所", "lead": "ひとりで行う日々の制作活動。その裏側とひらめきを綴る連載。", "banner": "/assets/img/banner/hitori-satsueijo.png", "order": 1, "tag_keys": {"制作": "making"}, "tags": ["制作"]},
   {"slug": "machikado-no-mise", "name": "Cafe de 桃色", "subtitle": "全5話完結のショートストーリー", "lead": "同じ街で起きる、5話で完結する小さな物語。", "banner": "/assets/img/banner/machikado-no-mise.png", "order": 2, "tags": ["物語", "ショートストーリー"]},
   {"slug": "tsumazuki-memo", "name": "制作のつまずき備忘録", "lead": "アプリや絵づくりでつまずいたところと、抜け出した方法の記録。", "banner": "/assets/img/banner/tsumazuki-memo.png", "order": 3, "tag_keys": {"アプリ開発": "app", "LINEスタンプ": "line", "画像生成": "image", "映像": "video"}, "tags": ["アプリ開発", "LINEスタンプ", "画像生成", "映像"]},
-  {"slug": "rokehan-nikki", "name": "ロケハン日記", "lead": "撮影場所を探して歩いた街の発見を、写真とひとことで。", "banner": "/assets/img/banner/rokehan-nikki.png", "order": 4, "tags": ["街歩き", "ロケハン"]}
+  {"slug": "machikado-report", "name": "街角レポ", "lead": "街を歩いて見つけたものを、写真とひとことでお届けするレポート。", "banner": "/assets/img/banner/machikado-report.png", "order": 4, "tags": ["街歩き", "ロケハン"]}
 ]

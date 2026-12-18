@@ -9,7 +9,7 @@ import content
 import pages_series
 from site_parts import home_href
 
-MK, HI, TS, RK = "machikado-no-mise", "hitori-satsueijo", "tsumazuki-memo", "rokehan-nikki"
+MK, HI, TS, RK = "machikado-no-mise", "hitori-satsueijo", "tsumazuki-memo", "machikado-report"
 
 
 def write(root: Path, program: str, slug: str, date: str, title="題", kind="script", body=None, **fm):
@@ -194,15 +194,15 @@ def test_note_shows_env_box(tmp_path):
     assert "note-env" not in pages_series.build(tmp_path)["/series/tsumazuki-memo/n2/"]
 
 
-def test_report_and_rokehan(tmp_path):
+def test_report_and_machikado_report(tmp_path):
     p = tmp_path / "assets/img/r/a.png"
     p.parent.mkdir(parents=True)
     p.write_bytes(b"\x89PNG")
     write(tmp_path, RK, "r1", "2027-01-05", title="路地", kind="report", image="/assets/img/r/a.png",
           body=":::photo-wide /assets/img/r/a.png | 路地\n\n歩いた。\n")
     out = pages_series.build(tmp_path)
-    assert "photo-wide" in out["/series/rokehan-nikki/r1/"]
-    assert "series-grid big" in out["/series/rokehan-nikki/"]
+    assert "photo-wide" in out["/series/machikado-report/r1/"]
+    assert "series-grid big" in out["/series/machikado-report/"]
 
 
 def test_home_href_series_without_program_raises():

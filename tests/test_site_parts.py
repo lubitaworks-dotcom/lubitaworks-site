@@ -49,7 +49,7 @@ def test_programs_have_banner_files():
 
 def test_programs_four_sorted_by_order():
     progs = load_programs()
-    assert [p.slug for p in progs] == ["hitori-satsueijo", "machikado-no-mise", "tsumazuki-memo", "rokehan-nikki"]
+    assert [p.slug for p in progs] == ["hitori-satsueijo", "machikado-no-mise", "tsumazuki-memo", "machikado-report"]
     assert [p.order for p in progs] == sorted(p.order for p in progs)
     assert progs[1].name == "Cafe de 桃色"
     assert progs[1].subtitle == "全5話完結のショートストーリー"
@@ -57,7 +57,7 @@ def test_programs_four_sorted_by_order():
 
 def test_home_href():
     assert home_href(art()) == "/column/s1/"
-    assert home_href(art(section="series", program="rokehan-nikki")) == "/series/rokehan-nikki/s1/"
+    assert home_href(art(section="series", program="machikado-report")) == "/series/machikado-report/s1/"
     assert home_href(art(section="cut")) == "/cut/s1/"
 
 
@@ -130,7 +130,7 @@ def test_load_pickup_validation(tmp_path):
 
 
 @pytest.mark.parametrize("section,program,label", [
-    ("column", None, "昨日のコラム"), ("series", "rokehan-nikki", "前の話"), ("cut", None, "昨日の1カット")])
+    ("column", None, "昨日のコラム"), ("series", "machikado-report", "前の話"), ("cut", None, "昨日の1カット")])
 def test_footer_prev_label_per_section(section, program, label):
     a = art(section=section, program=program)
     p = art(section=section, program=program, slug="p0")
