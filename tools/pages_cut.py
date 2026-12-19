@@ -109,7 +109,7 @@ def _detail(a: Article, arts: list[Article], root: Path) -> str:
             f'{others_block("ほかの1カット", [x for x in reversed(same) if x is not a])}{site_blurb()}</article>')
     return page(title=f"{a.title}｜今日の1カット", desc=_desc(a), path=home_href(a), body=body,
                 crumb=breadcrumb(("今日の1カット", "/cut/"), (a.title, None)),
-                og_image=a.image or "/assets/img/og-site.jpg", og_type="article", head_extra=article_jsonld(a))
+                og_image=a.image or "/assets/img/og-brand.jpg", og_type="article", head_extra=article_jsonld(a))
 
 
 def build(root: Path = ROOT) -> dict[str, str]:

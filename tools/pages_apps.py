@@ -121,7 +121,7 @@ def build(root=ROOT):
         head_extra = f'<meta name="apple-itunes-app" content="app-id={a["apple_id"]}">\n'
         # アプリ専用のSNS共有画像があれば使う（assets/img/og/{slug}.png）
         og = f"/assets/img/og/{a['slug']}.png"
-        og_image = og if (ROOT / og.lstrip("/")).exists() else "/assets/img/og-site.jpg"
+        og_image = og if (ROOT / og.lstrip("/")).exists() else "/assets/img/og-brand.jpg"
         out[path] = page(title=a["name"], path=path, crumb=crumb, head_extra=head_extra, og_image=og_image,
                          desc=f"{a['name']}（{a['tagline']}）。{a['blurb']}", body=f'<div class="app-page">{_body(a, apps, articles)}</div>')
     return out

@@ -262,7 +262,7 @@ def test_meta(tmp_path):
     out = pages_top.build(tmp_path)["/"]
     assert "<title>LUBITA WORKS｜毎日ひとつ、うれしい発見。</title>" in out
     assert 'property="og:title" content="LUBITA WORKS｜毎日ひとつ、うれしい発見。"' in out
-    assert 'og:image" content="https://lubitaworks.com/assets/img/og-site.jpg"' in out
+    assert 'og:image" content="https://lubitaworks.com/assets/img/og-brand.jpg"' in out
 
 
 # ---- NEWS ----
