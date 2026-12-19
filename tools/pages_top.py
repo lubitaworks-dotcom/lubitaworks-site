@@ -40,14 +40,14 @@ TOP_NEWS = 5          # お知らせの欄（もっと見る → /news/）
 PICKUP_JS = (
     "<script>(function(){var r=document.querySelector('.pk[data-autoplay]');if(!r)return;"
     "var s=[].slice.call(r.querySelectorAll('.pk-slide')),d=[].slice.call(r.querySelectorAll('.pk-dot')),"
-    "w=r.querySelector('.pk-dots');if(s.length<2||!w)return;"
+    "w=r.querySelector('.pk-dots'),ar=[].slice.call(r.querySelectorAll('.pk-arrow'));if(s.length<2||!w)return;"
     "var i=0,t=null,hold=false,mq=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');"
     "function go(n){i=(n+s.length)%s.length;s.forEach(function(el,k){el.classList.toggle('is-active',k===i)});"
     "d.forEach(function(el,k){el.setAttribute('aria-current',k===i?'true':'false')})}"
     "function stop(){if(t){clearInterval(t);t=null}}"
     "function start(){stop();if(r.getAttribute('data-autoplay')!=='true'||hold||document.hidden||(mq&&mq.matches))return;"
     "t=setInterval(function(){go(i+1)},(parseInt(r.getAttribute('data-interval'),10)||6)*1000)}"
-    "w.hidden=false;"
+    "w.hidden=false;ar.forEach(function(el){el.hidden=false;el.addEventListener('click',function(){go(i+(el.getAttribute('data-dir')==='prev'?-1:1));start()})});"
     "d.forEach(function(el,k){el.addEventListener('click',function(){go(k);start()})});"
     "r.addEventListener('pointerenter',function(ev){if(ev.pointerType==='mouse'){hold=true;stop()}});"
     "r.addEventListener('pointerleave',function(ev){if(ev.pointerType==='mouse'){hold=false;start()}});"
@@ -106,6 +106,8 @@ def _pickup(pk: dict, today) -> str:
         btns = "".join(f'<button type="button" class="pk-dot" aria-label="バナー {i} / {n}" aria-current="{"true" if i == 1 else "false"}"></button>'
                        for i in range(1, n + 1))
         dots = f'<div class="pk-dots" role="group" aria-label="バナーの切り替え" hidden>{btns}</div>'
+        dots += ('<button type="button" class="pk-arrow pk-prev" data-dir="prev" aria-label="前のバナー" hidden>◀</button>'
+                 '<button type="button" class="pk-arrow pk-next" data-dir="next" aria-label="次のバナー" hidden>▶</button>')
     date = _date_overlay(today)          # 日めくり: コラムに関係なく、ビルドした日（日本時間）の日付
     return (f'<section class="pk" data-autoplay="{"true" if pk["autoplay"] else "false"}" data-interval="{pk["interval_seconds"]}" '
             f'aria-label="ピックアップ"><div class="pk-stage">{stage}</div>{date}{dots}</section>{PICKUP_JS if len(slides) > 1 else ""}')
