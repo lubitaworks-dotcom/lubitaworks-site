@@ -203,3 +203,8 @@ def test_lists_quote_code_and_h3():
 def test_list_directly_after_paragraph_line_splits():
     h = squash(render_body(art("画面にこう出ます。\n- クローズドテスト\n- 12人")))
     assert h.startswith("<p>画面にこう出ます。</p><ul>") and h.count("<li>") == 2
+
+
+def test_screens3_block_is_three_columns_class(root):
+    h = render_body(art(":::screens3\n/assets/img/a.png\n/assets/img/b.png\n/assets/img/c.png\n", "report"), root)
+    assert 'class="gallery screens screens3"' in h and h.count("gallery-item") >= 3

@@ -252,12 +252,12 @@ def _render_report(lines: list[tuple[int, str]], root: Path) -> list[str]:
             out.append(_fig(root, name, arg, n))
         elif name == "video":
             out.append(_video(arg, n))
-        elif name in ("gallery", "screens"):   # screens = アプリ画面など縦長の画像を小さく並べる
+        elif name in ("gallery", "screens", "screens3"):   # screens = アプリ画面など縦長の画像を小さく並べる（2列）、screens3 = 3枚を横並び
             items, i = block_lines(i)
             if not items:
                 raise _where(n, f"{name} に画像がありません")
             figs = "".join(_fig(root, "gallery-item", t, k, zoom=True) for k, t in items)
-            cls = "gallery screens" if name == "screens" else "gallery"
+            cls = {"screens": "gallery screens", "screens3": "gallery screens screens3"}.get(name, "gallery")
             out.append(f'<div class="{cls}">{figs}</div>')
         elif name == "place":
             items, i = block_lines(i)
