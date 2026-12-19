@@ -9,7 +9,7 @@ import re
 from html import escape as e
 from pathlib import Path
 
-from content import Article, check_article, load_articles, today_jst
+from content import Article, check_article, load_articles, publish_date_jst, today_jst
 from lib import breadcrumb, page
 from pages_column import _plain
 from render import render_body
@@ -115,7 +115,7 @@ def _detail(a: Article, arts: list[Article], root: Path) -> str:
 def build(root: Path = ROOT) -> dict[str, str]:
     root = Path(root)
     today = today_jst()
-    arts = [a for a in load_articles(root, today) if a.section == "cut"]
+    arts = [a for a in load_articles(root, publish_date_jst()) if a.section == "cut"]
     _check(arts)
     months = sorted({_ym(a) for a in arts}, reverse=True)
     out = {"/cut/": _list(arts[:CUT_TOP], months, today)}

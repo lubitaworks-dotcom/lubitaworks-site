@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pages_news
 import parts
-from content import Article, load_articles, neighbors, today_jst
+from content import Article, load_articles, neighbors, publish_date_jst, today_jst
 from lib import SITE, TAGLINE, X_URL, banner_img, page
 from pages_column import WEEK
 from pages_works import FEATURE
@@ -203,18 +203,19 @@ def _news(items: list[dict]) -> str:
 def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[dict] | None = None,
           pickup_path: Path | None = None) -> dict[str, str]:
     root = Path(root)
-    today = today_jst()
-    arts = load_articles(root, today)          # 新しい順・公開済みのみ
+    today = today_jst()                        # 実際の今日（日めくり・NEW・新着の帯）
+    pub = publish_date_jst()                   # 記事を出す基準日（プレオープン中は開設日まで先に出す）
+    arts = load_articles(root, pub)            # 新しい順・公開済みのみ
     cols = [a for a in arts if a.section == "column"]
     latest_col = cols[0] if cols else None
-    cut = todays_cut(arts, today)
+    cut = todays_cut(arts, pub)
     apps, stickers = pages_news.load_data(apps, stickers)
     news = pages_news.news_items(apps, stickers)
     names = {p.slug: p.name for p in load_programs()}
 
     blocks = [
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
-        _pickup(load_pickup(pickup_path, root, today), today),
+        _pickup(load_pickup(pickup_path, root, pub), today),
         f'<p class="top-intro">{e(INTRO)}</p>',
         pages_news.news_strip(news, today),   # 直近14日の新作（なければ出さない）
         _cut(cut, today) if cut else "",   # 毎日変わる今日の1カットを、コラム全文より先に見せる

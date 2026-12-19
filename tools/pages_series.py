@@ -8,7 +8,7 @@ from __future__ import annotations
 from html import escape as e
 from pathlib import Path
 
-from content import Article, Upcoming, load_articles, load_upcoming, today_jst
+from content import Article, Upcoming, load_articles, load_upcoming, publish_date_jst, today_jst
 from lib import banner_img, breadcrumb, page
 from paging import page_path, page_title, pager_html, paginate
 from pages_column import _plain
@@ -269,8 +269,9 @@ def build(root: Path = ROOT) -> dict[str, str]:
     root = Path(root)
     today = today_jst()
     progs = load_programs()
-    arts = [a for a in load_articles(root, today) if a.section == "series"]
-    ups = load_upcoming(root, today)
+    pub = publish_date_jst()
+    arts = [a for a in load_articles(root, pub) if a.section == "series"]
+    ups = load_upcoming(root, pub)
     _check(arts, ups, progs)
     by_prog = {p.slug: [a for a in arts if a.program == p.slug] for p in progs}   # 新しい順
     out = {"/series/": _index(progs, by_prog)}

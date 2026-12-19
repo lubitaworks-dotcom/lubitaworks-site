@@ -54,9 +54,9 @@ def generate_pages():
 def validate_future(root: Path = ROOT, today=None, apps=None):
     """未来日（date > today）の記事も、frontmatter・画像の存在・本文の書式を検証だけする（何も出力しない）。
     日付が来て初めてビルドが落ちるのを防ぐ。問題があれば ValueError。"""
-    from content import _load_one, check_article, check_duplicates, content_root, today_jst
+    from content import _load_one, check_article, check_duplicates, content_root, publish_date_jst
     from render import render_body
-    today = today or today_jst()
+    today = today or publish_date_jst()
     content_dir = content_root(root) / "content"
     if apps is None:
         apps = {x["slug"] for x in json.loads((TOOLS / "data" / "apps.json").read_text(encoding="utf-8"))}
@@ -272,9 +272,9 @@ def build_site(root: Path = ROOT, generate=generate_pages, validate=validate_fut
 
 def _published_md(root: Path):
     """content/ の md のうち、公開済み（date <= today）のものだけ。未来日の記事の文字はフォントに入れない。"""
-    from content import content_root, parse_frontmatter, today_jst
+    from content import content_root, parse_frontmatter, publish_date_jst
     import datetime
-    today = today_jst()
+    today = publish_date_jst()
     out = []
     for p in sorted((content_root(root) / "content").rglob("*.md")):
         try:

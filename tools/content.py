@@ -72,6 +72,21 @@ def today_jst() -> datetime.date:
     return datetime.datetime.now(JST).date()
 
 
+def publish_date_jst() -> datetime.date:
+    """記事を出すかどうかを決める基準日。通常は今日（today_jst）。
+    環境変数 LUBITA_PUBLISH_UNTIL（YYYY-MM-DD）があれば max(今日, その日)＝プレオープン用に、その日付までの記事を先に出す。
+    指定日を過ぎれば今日が基準に戻るので、外し忘れても自然に失効する。日めくり・NEWなど「実際の今日」の表示は today_jst のまま。"""
+    today = today_jst()
+    env = (os.environ.get("LUBITA_PUBLISH_UNTIL") or "").strip()
+    if not env:
+        return today
+    try:
+        until = datetime.date.fromisoformat(env)
+    except ValueError as e:
+        raise ValueError(f"環境変数 LUBITA_PUBLISH_UNTIL は YYYY-MM-DD で書いてください: {env!r}") from e
+    return max(today, until)
+
+
 def content_root(root: Path) -> Path:
     """原稿(content/・記事画像)を読む場所。本リポジトリ(REPO_ROOT)のときだけ、環境変数 LUBITA_CONTENT、
     無ければ C:/dev/lubita-content（あれば）、さらに無ければ本リポジトリ直下。それ以外のroot（テスト用の一時フォルダ等）はそのまま。"""
@@ -191,7 +206,7 @@ def check_article(a: Article, known_apps: set[str] | None = None, known_stickers
 
 def load_articles(root: Path, today: datetime.date | None = None) -> list[Article]:
     root = Path(root)
-    today = today or today_jst()
+    today = today or publish_date_jst()
     content_dir = content_root(root) / "content"
     arts = [_load_one(p, root, content_dir) for p in sorted(content_dir.rglob("*.md"))]
     check_duplicates(arts)
@@ -213,7 +228,7 @@ class Upcoming:
 def load_upcoming(root: Path, today: datetime.date | None = None) -> list[Upcoming]:
     """連載(content/series/)の未来日付の話を、公開予定日の情報だけにして返す（検証は load_articles と同じ）。"""
     root = Path(root)
-    today = today or today_jst()
+    today = today or publish_date_jst()
     content_dir = content_root(root) / "content"
     out = []
     for p in sorted(content_dir.rglob("*.md")):

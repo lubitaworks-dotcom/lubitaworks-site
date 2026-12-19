@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from content import today_jst
+from content import publish_date_jst
 from feed import build_feed
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def build(root: Path = ROOT) -> dict[str, str]:
-    return {"/feed.xml": build_feed(Path(root), today_jst())}
+    return {"/feed.xml": build_feed(Path(root), publish_date_jst())}

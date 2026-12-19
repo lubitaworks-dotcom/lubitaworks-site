@@ -5,7 +5,7 @@ import re
 from html import escape as e
 from pathlib import Path
 
-from content import load_articles, neighbors, today_jst
+from content import load_articles, neighbors, publish_date_jst, today_jst
 from lib import breadcrumb, page
 from paging import page_path, page_title, pager_html, paginate
 from render import render_body
@@ -91,7 +91,7 @@ def _detail(a, arts, root: Path) -> str:
 def build(root: Path = ROOT) -> dict[str, str]:
     root = Path(root)
     today = today_jst()
-    arts = [a for a in load_articles(root, today) if a.section == "column"]
+    arts = [a for a in load_articles(root, publish_date_jst()) if a.section == "column"]
     out = _list_pages(arts, today)
     for a in arts:
         out[home_href(a)] = _detail(a, arts, root)
