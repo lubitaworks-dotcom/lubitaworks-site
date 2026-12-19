@@ -102,7 +102,7 @@ def current_section(path):
         if path.startswith(pre):
             return href
     return None
-LANG_LINKS = [("English", "/en/support/"), ("한국어", "/ko/support/"), ("繁體中文", "/zh-hant/support/")]
+LANG_LINKS = [("English (Support)", "/en/support/"), ("한국어 (Support)", "/ko/support/"), ("繁體中文 (Support)", "/zh-hant/support/")]
 
 
 def _header(lang, f, path=""):
@@ -178,12 +178,24 @@ def page(*, title, desc, path, body, crumb="", head_extra="", og_image="/assets/
 {_beacon()}</body>
 </html>
 """
+    if " data-zoom" in body:
+        html = html.replace("</body>", ZOOM_JS + "</body>", 1)
     return _LAZY_IMG.sub('<img decoding="async"', html)
 
 
+ZOOM_JS = ("<script>(function(){var im=[].slice.call(document.querySelectorAll('img[data-zoom]'));if(!im.length||!window.HTMLDialogElement)return;"
+           "var d=document.createElement('dialog');d.className='zoom';d.setAttribute('aria-label','拡大表示');"
+           "d.innerHTML='<img alt=\"\"><button type=\"button\">閉じる</button>';document.body.appendChild(d);"
+           "var z=d.querySelector('img');function open(el){z.src=el.currentSrc||el.src;z.alt=el.alt||'';d.showModal()}"
+           "d.addEventListener('click',function(){d.close()});"
+           "im.forEach(function(el){el.tabIndex=0;el.setAttribute('role','button');"
+           "el.addEventListener('click',function(){open(el)});"
+           "el.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open(el)}})})})();</script>")
+
+
 def breadcrumb(*parts):
-    """parts は (表示, href or None) の並び。先頭に top を付ける。"""
-    items = ['<a href="/">top</a>']
+    """parts は (表示, href or None) の並び。先頭に「トップ」を付ける。"""
+    items = ['<a href="/">トップ</a>']
     for label, href in parts:
         items.append(f'<a href="{href}">{escape(label)}</a>' if href else escape(label))
     return f'<div class="crumb">{" / ".join(items)}</div>'

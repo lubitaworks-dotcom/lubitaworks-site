@@ -208,3 +208,10 @@ def test_list_directly_after_paragraph_line_splits():
 def test_screens3_block_is_three_columns_class(root):
     h = render_body(art(":::screens3\n/assets/img/a.png\n/assets/img/b.png\n/assets/img/c.png\n", "report"), root)
     assert 'class="gallery screens screens3"' in h and h.count("gallery-item") >= 3
+
+
+def test_page_with_zoom_images_gets_zoom_script(root):
+    from tools.lib import page
+    h = page(title="t", desc="d", path="/x/", body='<img src="/a.png" alt="" data-zoom>')
+    assert "dialog" in h and "data-zoom" in h
+    assert "dialog.zoom" not in page(title="t", desc="d", path="/x/", body="<p>なし</p>")

@@ -47,6 +47,8 @@ PICKUP_JS = (
     "function stop(){if(t){clearInterval(t);t=null}}"
     "function start(){stop();if(r.getAttribute('data-autoplay')!=='true'||hold||document.hidden||(mq&&mq.matches))return;"
     "t=setInterval(function(){go(i+1)},(parseInt(r.getAttribute('data-interval'),10)||6)*1000)}"
+    "var sx=0,sy=0;r.addEventListener('touchstart',function(ev){var t=ev.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});"
+    "r.addEventListener('touchend',function(ev){var t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){go(i+(dx<0?1:-1));start()}},{passive:true});"
     "w.hidden=false;ar.forEach(function(el){el.hidden=false;el.addEventListener('click',function(){go(i+(el.getAttribute('data-dir')==='prev'?-1:1));start()})});"
     "d.forEach(function(el,k){el.addEventListener('click',function(){go(k);start()})});"
     "r.addEventListener('pointerenter',function(ev){if(ev.pointerType==='mouse'){hold=true;stop()}});"

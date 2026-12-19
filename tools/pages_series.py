@@ -64,21 +64,30 @@ def _banner(p: Program, lazy: bool = True, sizes: str = "(max-width: 640px) 100v
 
 
 # ---------- /series/ ----------
+def _row(p: Program, pub: list[Article]) -> str:
+    if pub:
+        a = pub[0]  # 新しい順
+        latest = (f'<p class="ser-latest"><small>最新</small> <a href="{e(home_href(a))}">{e(a.title)}</a> '
+                  f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time></p>')
+    else:
+        latest = '<p class="ser-latest muted">準備中</p>'
+    href = f"/series/{p.slug}/"
+    count = f'<p class="ser-count">公開{len(pub)}本</p>' if pub else ""
+    return (f'<li class="ser-row"><a class="ser-banner" href="{e(href)}">{_banner(p)}</a>'
+            f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}{_sub(p)}</a></h2>'
+            f'<p class="ser-lead">{e(p.lead)}</p>{count}{latest}</div></li>')
+
+
+def _others(p: Program, progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
+    """準備中の連載ページの行き止まりをなくす「ほかの連載」。記事のある連載だけ。"""
+    rows = "".join(_row(q, by_prog[q.slug]) for q in progs if q.slug != p.slug and by_prog.get(q.slug))
+    if not rows:
+        return ""
+    return f'<aside class="rd-more" aria-label="ほかの連載"><h2 class="rd-h">ほかの連載</h2><ul class="ser-rows">{rows}</ul></aside>'
+
+
 def _index(progs: list[Program], by_prog: dict[str, list[Article]]) -> str:
-    rows = []
-    for p in progs:
-        pub = by_prog.get(p.slug, [])
-        if pub:
-            a = pub[0]  # 新しい順
-            latest = (f'<p class="ser-latest"><small>最新</small> <a href="{e(home_href(a))}">{e(a.title)}</a> '
-                      f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time></p>')
-        else:
-            latest = '<p class="ser-latest muted">準備中</p>'
-        href = f"/series/{p.slug}/"
-        count = f'<p class="ser-count">公開{len(pub)}本</p>' if pub else ""
-        rows.append(f'<li class="ser-row"><a class="ser-banner" href="{e(href)}">{_banner(p)}</a>'
-                    f'<div class="ser-info"><h2><a href="{e(href)}">{e(p.name)}{_sub(p)}</a></h2>'
-                    f'<p class="ser-lead">{e(p.lead)}</p>{count}{latest}</div></li>')
+    rows = [_row(p, by_prog.get(p.slug, [])) for p in progs]
     body = (f'<section class="blk"><div class="tag">SERIES</div><h1 class="hh">連載</h1>'
             f'<p class="muted">毎日ひとつ、うれしい発見。続きものの読みものを、企画ごとに。</p>'
             f'<ul class="ser-rows">{"".join(rows)}</ul></section>')
@@ -155,17 +164,17 @@ def _hero(p: Program) -> str:
             f'<div><div class="tag">SERIES</div><h1 class="hh">{e(p.name)}{_sub(p)}</h1><p class="ser-lead">{e(p.lead)}</p></div></div>')
 
 
-def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today) -> dict[str, str]:
+def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today, others: str = "") -> dict[str, str]:
     """企画ページ /series/<企画>/（と …/page/N/）、タグの一覧 …/tag/<キー>/（と …/page/N/）。"""
     base = f"/series/{p.slug}/"
     desc = p.lead
     if p.slug == "machikado-no-mise":   # 話数一覧はページ分けしない
-        inner = _seasons(arts, ups) if (arts or ups) else '<p class="muted">準備中です。もうすこしお待ちください。</p>'
+        inner = _seasons(arts, ups) if (arts or ups) else '<p class="muted">準備中です。もうすこしお待ちください。</p>' + others
         body = f'<section class="blk">{_hero(p)}{inner}</section>'
         return {base: page(title=f"{p.name}｜連載", desc=desc, path=base, body=body,
                            crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)}
     if not arts:
-        body = f'<section class="blk">{_hero(p)}<p class="muted">準備中です。もうすこしお待ちください。</p></section>'
+        body = f'<section class="blk">{_hero(p)}<p class="muted">準備中です。もうすこしお待ちください。</p>{others}</section>'
         return {base: page(title=f"{p.name}｜連載", desc=desc, path=base, body=body,
                            crumb=breadcrumb(("連載", "/series/"), (p.name, None)), og_image=p.banner)}
     rows = p.slug == "tsumazuki-memo"
@@ -235,14 +244,14 @@ def _detail(a: Article, p: Program, same: list[Article], root: Path) -> str:
     nav = ""
     if prev:
         nav += f'<a class="colnav-prev" href="{e(home_href(prev))}"><small>&larr; 前の話</small>{e(prev.title)}</a>'
-    nav += f'<a class="colnav-list" href="{prog_href}"><small>&uarr;</small>連載の一覧</a>'
+    nav += f'<a class="colnav-list" href="{prog_href}"><small>&uarr;</small>{e(p.name)}の一覧</a>'
     if nxt:
         nav += f'<a class="colnav-next" href="{e(home_href(nxt))}"><small>次の話 &rarr;</small>{e(nxt.title)}</a>'
     nav_html = f'<nav class="colnav" aria-label="前後の話">{nav}</nav>'
     date = f'<time datetime="{a.date.isoformat()}">{_ymd_ja(a.date)}</time>'
     head = f'<header class="col-head">{_kicker(a, p)}<h1>{e(a.title)}</h1></header>'
     others = [x for x in reversed(same) if x is not a]   # same は古い順。新しい順の他の話
-    foot = article_footer(a, prev=prev) + others_block("同じ連載のほかの話", others) + site_blurb()
+    foot = article_footer(a) + others_block("同じ連載のほかの話", others) + site_blurb()
     if a.kind == "script":
         hero = (f'<figure class="ep-hero"><img src="{e(a.image)}" alt="{e(a.title)}" width="1280" height="720"></figure>'
                 if a.image else "")
@@ -277,7 +286,7 @@ def build(root: Path = ROOT) -> dict[str, str]:
     out = {"/series/": _index(progs, by_prog)}
     for p in progs:
         mine = by_prog[p.slug]
-        out.update(_program_pages(p, mine, [u for u in ups if u.program == p.slug and p.slug == "machikado-no-mise"], today))
+        out.update(_program_pages(p, mine, [u for u in ups if u.program == p.slug and p.slug == "machikado-no-mise"], today, _others(p, progs, by_prog)))
         same = sorted(mine, key=_order_key)
         for a in mine:
             out[home_href(a)] = _detail(a, p, same, root)

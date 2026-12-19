@@ -282,7 +282,7 @@ def test_sticker_details(monkeypatch):
     assert 'href="https://line.me/x"' in h and "LINEで見る" in h
     assert 'href="/stickers/"' in h and 'href="/works/"' in h
     assert 'og:image" content="https://' in h and "jp-main.webp" in h.split('og:image" content="')[1].split('"')[0]
-    assert '<div class="crumb"><a href="/">top</a> / <a href="/works/">つくったもの</a> / 日本向け</div>' in h
+    assert '<div class="crumb"><a href="/">トップ</a> / <a href="/works/">つくったもの</a> / 日本向け</div>' in h
     assert "購入できません" not in h
     t = out["/stickers/tw/"]
     assert "日本のLINEストアでは購入できません" in t and "台湾のLINEストアで見る" in t and "台湾名" in t

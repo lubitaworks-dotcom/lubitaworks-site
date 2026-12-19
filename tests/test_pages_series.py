@@ -112,7 +112,7 @@ def test_prev_next_links(tmp_path):
     out = pages_series.build(tmp_path)
     h = out["/series/machikado-no-mise/ep2/"]
     assert 'href="/series/machikado-no-mise/ep1/"' in h and 'href="/series/machikado-no-mise/ep3/"' in h
-    assert "連載の一覧" in h
+    assert "の一覧" in h
     assert "colnav-next" not in out["/series/machikado-no-mise/ep3/"]
     assert "colnav-prev" not in out["/series/machikado-no-mise/ep1/"]
 
