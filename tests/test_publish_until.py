@@ -108,3 +108,23 @@ def test_font_chars_include_jan5_but_not_jan6(tmp_path):
     sample(tmp_path)
     names = {p.name for p in site_build._published_md(tmp_path)}
     assert "2027-01-05-a.md" in names and "2027-01-06-b.md" not in names
+
+
+# ---- プレオープン中のトップの紹介文 ----
+def test_top_intro_announces_start_date_during_pre_open(tmp_path):
+    h = pages_top.build(tmp_path)["/"]
+    assert "2027年1月5日から、毎日更新をはじめます。" in h
+    assert "毎日ひとつ、読みものを更新しています。" not in h
+
+
+def test_top_intro_returns_to_normal_after_open_day(tmp_path, monkeypatch):
+    monkeypatch.setenv("LUBITA_TODAY", "2027-01-06")       # 指定日を過ぎたら、元の文に戻る
+    h = pages_top.build(tmp_path)["/"]
+    assert "毎日ひとつ、読みものを更新しています。" in h
+    assert "毎日更新をはじめます" not in h
+
+
+def test_top_intro_normal_without_setting(tmp_path, monkeypatch):
+    monkeypatch.delenv("LUBITA_PUBLISH_UNTIL")
+    h = pages_top.build(tmp_path)["/"]
+    assert "毎日ひとつ、読みものを更新しています。" in h

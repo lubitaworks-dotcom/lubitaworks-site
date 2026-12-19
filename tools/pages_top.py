@@ -24,7 +24,15 @@ DESC = "LUBITA WORKS（ルビタワークス）は、毎日ひとつ、うれし
 SERIES_COUNT = 6      # 連載の欄（3列×2行）
 TOP_STAMPS = 4        # つくったものの欄に出すスタンプのセット数（日本向けの新しい順）
 TOP_APPS = 4          # つくったものの欄（もっと見る → /works/）
-INTRO = "LUBITA WORKS は、アプリやLINEスタンプをつくる個人のサイトです。毎日ひとつ、読みものを更新しています。"   # 初見向けの説明（運営者の氏名・住所は出さない）
+INTRO_BASE = "LUBITA WORKS は、アプリやLINEスタンプをつくる個人のサイトです。"   # 初見向けの説明（運営者の氏名・住所は出さない）
+INTRO = INTRO_BASE + "毎日ひとつ、読みものを更新しています。"
+
+
+def intro_text(today, pub) -> str:
+    """トップの紹介文。プレオープン中（記事を出す基準日が今日より先）は、更新を始める日を案内する。その日を過ぎれば通常の文に戻る。"""
+    if pub > today:
+        return INTRO_BASE + f"{pub.year}年{pub.month}月{pub.day}日から、毎日更新をはじめます。"
+    return INTRO
 TOP_NEWS = 5          # お知らせの欄（もっと見る → /news/）
 
 # 外部読み込み・eval なし。JSが無ければ1枚目だけが見え、丸印は出ない（hidden のまま）。
@@ -216,7 +224,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
     blocks = [
         f'<h1 class="sr-only">{e(TITLE)}</h1>',
         _pickup(load_pickup(pickup_path, root, pub), today),
-        f'<p class="top-intro">{e(INTRO)}</p>',
+        f'<p class="top-intro">{e(intro_text(today, pub))}</p>',
         pages_news.news_strip(news, today),   # 直近14日の新作（なければ出さない）
         _cut(cut, today) if cut else "",   # 毎日変わる今日の1カットを、コラム全文より先に見せる
         _column(latest_col, cols, root, today) if latest_col else "",

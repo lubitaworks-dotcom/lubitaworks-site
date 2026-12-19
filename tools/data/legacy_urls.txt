@@ -45,3 +45,15 @@
 /zukan/4/
 /zukan/5/
 /zukan/6/
+/.nojekyll
+/CNAME
+/favicon.ico
+/sitemap.xml
+/zukan/7/
+/assets/img/og.png
+/assets/img/og-brand.jpg
+/assets/img/og-stickers-2.png
+/assets/img/og-stickers-newyear.png
+/assets/img/og/zettai-lock.png
+/assets/img/apple-touch-icon.png
+/assets/img/favicon-64.png
