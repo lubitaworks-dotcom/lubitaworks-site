@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした｜連載 | LUBITA WORKS</title>
+<meta name="description" content="動くスタンプは、メイン画像とタブ画像を別に作ります。本体を直したら、この2つとzipも作り直さないと、古い版が残ります。">
+<link rel="canonical" href="https://lubitaworks.com/series/tsumazuki-memo/2026-12-23-line-main-tab-rebuild/">
+<meta property="og:title" content="スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした｜連載 | LUBITA WORKS">
+<meta property="og:description" content="動くスタンプは、メイン画像とタブ画像を別に作ります。本体を直したら、この2つとzipも作り直さないと、古い版が残ります。">
+<meta property="og:url" content="https://lubitaworks.com/series/tsumazuki-memo/2026-12-23-line-main-tab-rebuild/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="alternate" type="application/atom+xml" title="LUBITA WORKS" href="/feed.xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした", "datePublished": "2026-12-23", "mainEntityOfPage": "https://lubitaworks.com/series/tsumazuki-memo/2026-12-23-line-main-tab-rebuild/", "inLanguage": "ja", "author": {"@type": "Organization", "name": "LUBITA WORKS"}, "publisher": {"@type": "Organization", "name": "LUBITA WORKS", "url": "https://lubitaworks.com/"}, "image": "https://lubitaworks.com/assets/img/banner/tsumazuki-memo.png"}</script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site"><div class="brand"><a class="logo" href="/" aria-label="LUBITA WORKS"><img src="/assets/img/logo/rubita-bust-68.png" srcset="/assets/img/logo/rubita-bust-68.png 2x, /assets/img/logo/rubita-bust-102.png 3x" width="29" height="34" alt="" aria-hidden="true"><span class="logo-t" aria-hidden="true"></span></a><span class="tagline">毎日ひとつ、うれしい発見。</span></div><nav class="site" aria-label="メイン"><a class="m" href="/column/">コラム</a><a class="m" href="/series/" aria-current="true">連載</a><a class="m" href="/works/">つくったもの</a><a class="m" href="/rubirubita/">るびるびた</a></nav></header>
+<div class="crumb"><a href="/">トップ</a> / <a href="/series/">連載</a> / <a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a> / スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした</div>
+<article class="col-article"><header class="col-head"><p class="ser-kicker"><a href="/series/tsumazuki-memo/">制作のつまずき備忘録</a></p><h1>スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした</h1></header><p class="ser-date"><time datetime="2026-12-23">2026年12月23日</time></p><div class="col-wrap no-image"><div class="col-body prose"><h2>症状</h2>
+<p>動くスタンプの本体の画像で、背景の黒みを直して、申請用のzipを作りました。ところが、申請の画面を見ると、<strong>メイン画像だけ、直す前の黒みが残っていました。</strong></p>
+<p>同じ見落としを、2作品（あけおめの動く版、ドヤちゅー隊）で、2回しました。</p>
+<h2>原因</h2>
+<p>メイン画像（240×240）は、本体とは別に作るファイルです。本体を直しても、メインは自動では更新されません。タブ画像も同じです。</p>
+<h2>対処</h2>
+<p><strong>本体を作り直したら、最後に、次の3つをセットでやり直します。</strong></p>
+<ol><li>メイン画像を作り直す</li><li>タブ画像を作り直す</li><li>申請用のzipを組み直す</li></ol>
+<p>直し忘れを防ぐために、「メイン作成→zip組み直し」を、1つのスクリプトにしました。実行したら、メインを、ピンクなどの目立つ背景に置いて、目で確かめます。黒みや、ふちの残りが分かります。</p>
+<h2>確認したこと</h2>
+<ul><li>メインのループ回数が0（無限）だと、LINE側でエラーになった（2026年10月）</li><li>メインを作り直してから、ピンク背景で目視する手順にしたら、見落としがなくなった</li></ul>
+<h2>最初に知っておけば</h2>
+<p>提出する画像は、「本体」「メイン」「タブ」「zip」の4つが別々のファイルです。1つ直したら、残りの3つも更新したかを、チェックリストにしておくと、安心です。</p><dl class="note-env" aria-label="確認した環境と日付"><dt>環境</dt><dd>LINEスタンプ（動くスタンプ）の提出用ファイル</dd><dt>確認した日</dt><dd>2026-10-31</dd></dl></div></div><nav class="colnav" aria-label="前後の話"><a class="colnav-prev" href="/series/tsumazuki-memo/2026-12-22-admob-ios-crash-on-launch/"><small>&larr; 前の話</small>広告を入れたアプリが、iPhoneで起動した瞬間に落ちます</a><a class="colnav-list" href="/series/tsumazuki-memo/"><small>&uarr;</small>制作のつまずき備忘録の一覧</a><a class="colnav-next" href="/series/tsumazuki-memo/2026-12-24-line-animated-duration-loop/"><small>次の話 &rarr;</small>LINEの動くスタンプが、再生時間やループで、エラーになります</a></nav><aside class="afoot"><div class="app-card sticker-card"><a class="app-card-ic" href="/stickers/doya-chu-anime/"><img decoding="async" src="/assets/img/stickers/doya-chu-anime-thumb.webp" alt="" width="64" height="64" loading="lazy"></a><div class="app-card-tx"><b>ドヤちゅー隊 動く！</b><span>LINEスタンプ　24個　250円</span><div class="app-card-btn"><a class="btn" href="/stickers/doya-chu-anime/">くわしく見る</a><a class="btn line" href="https://line.me/S/sticker/37709956" rel="noopener">LINEストア</a></div></div></div><div class="afoot-row"><a class="afoot-mail" href="mailto:info@lubitaworks.com">おたよりを送る</a><a class="afoot-x" href="https://x.com/LUBITAWORKS" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button type="button" class="share-btn" data-url="https://lubitaworks.com/series/tsumazuki-memo/2026-12-23-line-main-tab-rebuild/" data-title="スタンプの画像を直したのに、メイン画像とタブ画像が古いままでした">共有する</button></div></aside><script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){el.addEventListener('click',function(){var u=el.getAttribute('data-url'),t=el.getAttribute('data-title');if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return}var done=function(){el.textContent='URLをコピーしました'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('URLをコピーしてください',u)})}else{window.prompt('URLをコピーしてください',u)}})})})();</script><aside class="rd-more" aria-label="ほかの読みもの"><h2 class="rd-h">同じ連載のほかの話</h2><ul class="reads"><li><a href="/series/tsumazuki-memo/2027-01-05-ios-review-rejected/"><time datetime="2027-01-05">2027.01.05</time><span>iPhoneアプリの審査で却下された理由と、直し方（4回却下された記録）</span></a></li><li><a href="/series/tsumazuki-memo/2027-01-04-play-trader-status/"><time datetime="2027-01-04">2027.01.04</time><span>Google Playの「事業者（取引業者）ステータス」とは。2027年2月1日までの申告と、公開される情報</span></a></li><li><a href="/series/tsumazuki-memo/2027-01-03-flutter-japanese-path/"><time datetime="2027-01-03">2027.01.03</time><span>Flutterの環境づくりで最初につまずく2つ（日本語パスと開発者モード）</span></a></li></ul></aside><aside class="site-blurb" aria-label="このサイトについて"><p><b>LUBITA WORKS</b>は、コラム・連載・今日の1カットを毎日届ける、読みもののサイトです。アプリやLINEスタンプもつくっています。</p><p class="sb-links"><a href="/">トップへ</a><a href="https://x.com/LUBITAWORKS" rel="noopener">Xで更新を見る</a><a href="/feed.xml">RSS</a></p></aside></article>
+
+<footer class="site"><div class="fl fl-follow"><a href="https://x.com/LUBITAWORKS" rel="noopener">X（@LUBITAWORKS）</a><a href="/feed.xml">RSS</a></div><div class="fl"><a href="/company/">運営について</a><a href="mailto:info@lubitaworks.com">お問い合わせ</a><a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a><a href="/support/">アプリのサポート</a></div><div class="fl fl-lang"><a href="/en/support/" hreflang="en">English (Support)</a><a href="/ko/support/" hreflang="ko">한국어 (Support)</a><a href="/zh-hant/support/" hreflang="zh-hant">繁體中文 (Support)</a></div><div class="copy">© 2026 LUBITA WORKS</div></footer>
+<p class="legal">App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。</p>
+
+</div>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "600f4ab786ff431e86e684b2351ef444"}'></script>
+</body>
+</html>
