@@ -23,7 +23,15 @@ CARDS = [
 CARD_SIZE = 200
 
 
+# サイトが配信するフォントは assets/fonts にある。ZenKakuGothicNew は新サイトでは配信しない（画像を作るときだけ使う）ので、
+# 環境変数 LUBITA_FONT_SRC（既定 C:\dev\fonts_src）のTTFを直接読む。
+FONT_SRC = Path(os.environ.get("LUBITA_FONT_SRC", r"C:\dev\fonts_src"))
+_TTF_ALIAS = {"ZenKakuGothicNew-900.woff2": "ZenKakuGothicNew-Black.ttf", "ZenKakuGothicNew-700.woff2": "ZenKakuGothicNew-Bold.ttf"}
+
+
 def font(name, size):
+    if name in _TTF_ALIAS:
+        return ImageFont.truetype(str(FONT_SRC / _TTF_ALIAS[name]), size)
     f = TTFont(ROOT / "assets/fonts" / name)
     f.flavor = None
     b = io.BytesIO(); f.save(b); b.seek(0)

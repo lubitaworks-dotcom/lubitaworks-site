@@ -3,7 +3,7 @@ r"""あけおめ特集用のOGP画像（1200x630）を作る。使い方: python
 DomoAIの下絵（16:9。右に空の太陽）に、筆文字（2行・マゼンタ背景を抜く）を左に、最終版スタンプ「新年一番乗り！」1枚（白縁つき）を太陽の中心に大きく重ねる。
 素材: 秘書室/SNS素材/ブランド素材/年末年始2027/DomoAI素材/（環境変数 LUBITA_NEWYEAR_DOMOAI）の 下絵_*.png（最後の番号を使う）・筆文字_2行_*.png（最初）。
 スタンプ: 休憩室のあけおめスタンプ2027/色調整後（環境変数 LUBITA_NEWYEAR_ROOT）。
-フォント: assets/fonts（自前配信）。"""
+フォント: ArchivoBlack・DotGothic16 は assets/fonts、ZenKakuGothicNew は LUBITA_FONT_SRC のTTF。"""
 import io
 import os
 import sys
@@ -21,7 +21,15 @@ GOLD, CREAM, INK, RED_BOT = (236, 188, 70), (255, 246, 222), (28, 36, 34), (122,
 STICKERS = [("色調整後/03.png", 834, 283, 400)]
 
 
+# サイトが配信するフォントは assets/fonts にある。ZenKakuGothicNew は新サイトでは配信しない（画像を作るときだけ使う）ので、
+# 環境変数 LUBITA_FONT_SRC（既定 C:\dev\fonts_src）のTTFを直接読む。
+FONT_SRC = Path(os.environ.get("LUBITA_FONT_SRC", r"C:\dev\fonts_src"))
+_TTF_ALIAS = {"ZenKakuGothicNew-900.woff2": "ZenKakuGothicNew-Black.ttf", "ZenKakuGothicNew-700.woff2": "ZenKakuGothicNew-Bold.ttf"}
+
+
 def font(name, size):
+    if name in _TTF_ALIAS:
+        return ImageFont.truetype(str(FONT_SRC / _TTF_ALIAS[name]), size)
     f = TTFont(ROOT / "assets/fonts" / name)
     f.flavor = None
     b = io.BytesIO(); f.save(b); b.seek(0)
