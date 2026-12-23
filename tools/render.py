@@ -250,6 +250,14 @@ def _render_report(lines: list[tuple[int, str]], root: Path) -> list[str]:
         i += 1
         if name in ("photo-wide", "photo-tall"):
             out.append(_fig(root, name, arg, n))
+        elif name == "photo":   # 1枚だけ、高さを抑えて中央に置く（縦横どちらでも。拡大なし）
+            out.append(_fig(root, "photo", arg, n))
+        elif name == "pair":    # 本文中の2枚横並び（拡大なし）
+            items, i = block_lines(i)
+            if not items:
+                raise _where(n, "pair に画像がありません")
+            figs = "".join(_fig(root, "gallery-item", t, k) for k, t in items)
+            out.append(f'<div class="gallery pair">{figs}</div>')
         elif name == "video":
             out.append(_video(arg, n))
         elif name in ("gallery", "screens", "screens3"):   # screens = アプリ画面など縦長の画像を小さく並べる（2列）、screens3 = 3枚を横並び

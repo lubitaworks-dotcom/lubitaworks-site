@@ -215,3 +215,23 @@ def test_page_with_zoom_images_gets_zoom_script(root):
     h = page(title="t", desc="d", path="/x/", body='<img src="/a.png" alt="" data-zoom>')
     assert "dialog" in h and "data-zoom" in h
     assert "dialog.zoom" not in page(title="t", desc="d", path="/x/", body="<p>なし</p>")
+
+
+def test_photo_block_is_single_figure_without_zoom(root):
+    h = render_body(art(":::photo /assets/img/a.png | 縦\n", "report"), root)
+    assert h.count("<figure") == 1 and 'class="photo"' in h and "data-zoom" not in h
+
+
+def test_pair_block_two_columns_without_zoom(root):
+    h = render_body(art(":::pair\n/assets/img/a.png\n/assets/img/b.png\n", "report"), root)
+    assert 'class="gallery pair"' in h and h.count("gallery-item") >= 2 and "data-zoom" not in h
+
+
+def test_pair_empty_raises():
+    with pytest.raises(ValueError):
+        render_body(art("a\n\n:::pair\n\nb", "report"))
+
+
+def test_gallery_keeps_zoom(root):
+    h = render_body(art(":::gallery\n/assets/img/a.png\n/assets/img/b.png\n", "report"), root)
+    assert h.count("data-zoom") == 2 and "pair" not in h
