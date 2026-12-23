@@ -483,7 +483,7 @@ h1.hh { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.3; color: v
 .rp-body .gallery:not(.screens):not(.pair) .gallery-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .rp-body .gallery.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
 .rp-body figure.photo { text-align: center; }
-.rp-body figure.photo img { width: auto; max-width: 100%; max-height: 360px; margin: 0 auto; }
+.rp-body figure.photo img { width: auto; max-width: calc(50% - 5px); max-height: 340px; margin: 0 auto; }
 @media (max-width: 760px) { .rp-body .gallery:not(.screens):not(.pair) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rp-body .gallery.screens { grid-template-columns: repeat(2, minmax(0, 190px)); gap: 12px; justify-content: center; }
 .rp-body .gallery.screens:has(> :only-child) { grid-template-columns: minmax(0, 190px); }
