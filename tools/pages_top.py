@@ -163,7 +163,18 @@ def _cut(a: Article, today) -> str:
 
 # ---------- 連載・企画・アプリ・お知らせ ----------
 def _series(arts: list[Article], names: dict[str, str], today) -> str:
-    rows = [a for a in arts if a.section == "series"][:SERIES_COUNT]   # 新しい順。コラム・1カットは入れない
+    ser = [a for a in arts if a.section == "series"]   # 新しい順。コラム・1カットは入れない
+    # どの連載も1本は載るように、まず各連載の最新1本を選び、残りの枠を新しい順に埋める（並びは新しい順のまま）
+    picked, seen = set(), set()
+    for k, a in enumerate(ser):
+        if a.program not in seen and len(picked) < SERIES_COUNT:
+            seen.add(a.program)
+            picked.add(k)
+    for k in range(len(ser)):
+        if len(picked) >= SERIES_COUNT:
+            break
+        picked.add(k)
+    rows = [ser[k] for k in sorted(picked)]
     if not rows:
         return ""
     lis = "".join(f'<li>{article_card(a, today, names.get(a.program))}</li>' for a in rows)
