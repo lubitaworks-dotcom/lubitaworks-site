@@ -114,6 +114,14 @@ def pickup_variant(src: Path, dst: Path, width: int = 720) -> None:
     out.save(dst, "WEBP", quality=80, method=6)
 
 
+def jpeg_variant(src: Path, dst: Path) -> None:
+    """今日の1カットの画像のJPEG版を作る（ThreadsはWebPを受け付けないため）。失敗したら例外。"""
+    from PIL import Image
+    with Image.open(src) as im:
+        out = im.convert("RGB")
+    out.save(dst, "JPEG", quality=88, optimize=True)
+
+
 def stage_assets(root: Path, stage: Path, today=None):
     """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/img/... へコピーする。
     対象はレンダラ・frontmatter が検証して通した画像URLだけ（本文の文字列は拾わない）。
@@ -144,6 +152,10 @@ def stage_assets(root: Path, stage: Path, today=None):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
             copied.append(dst)
+            if rel.startswith("/assets/img/cut/") and rel.endswith(".webp"):
+                jpg = dst.with_suffix(".jpg")
+                jpeg_variant(src, jpg)
+                copied.append(jpg)
     # ピックアップのスライドが使う画像（原稿リポジトリ側にあるもの）。出すスライド（from が今日まで）の分だけ
     from site_parts import load_pickup
     for s in load_pickup(root=root, today=today)["slides"]:

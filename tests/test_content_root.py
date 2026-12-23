@@ -137,6 +137,19 @@ def test_series_and_cut_images_staged(sites):
     assert not (stage / "assets/img/series/p/ep2.png").exists()
 
 
+def test_cut_webp_gets_jpeg_copy(sites):
+    from PIL import Image
+    pub, cdir = sites
+    for slug, date in (("c2", "2027-01-05"), ("c3", "2027-03-05")):
+        sart(cdir, "cut", f"cut/{slug}.md", slug, date, f"/assets/img/cut/{slug}.webp", "film: f\nyear: 1950\ndirector: d\n")
+        Image.new("RGB", (8, 8), "red").save(cdir / f"assets/img/cut/{slug}.webp", "WEBP")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    assert (stage / "assets/img/cut/c2.jpg").read_bytes()[:3] == b"\xff\xd8\xff"
+    assert not (stage / "assets/img/cut/c3.jpg").exists()
+
+
 def test_only_rendered_image_urls_are_copied(sites):
     """本文に書かれただけの /assets/ パス（画像記法でないもの）はコピー対象にしない。"""
     pub, cdir = sites
