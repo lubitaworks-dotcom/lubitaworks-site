@@ -114,7 +114,9 @@ def test_real_company_json_has_no_unconfirmed_name_or_address():
 def test_rubirubita_page():
     h = pages_profile.build()["/rubirubita/"]
     assert "るびるびたって？" in h
-    assert "mailto:info@lubitaworks.com" in h and "https://x.com/LUBITAWORKS" in h and "@LUBITAWORKS" in h
+    assert "mailto:info@lubitaworks.com" in h
+    for url in ("https://x.com/LUBITAWORKS", "https://www.threads.com/@lubitaworks", "https://www.instagram.com/lubitaworks/"):
+        assert url in h
     for p in site_parts.load_programs():
         assert f'href="/series/{p.slug}/"' in h
     assert 'href="/column/"' in h and 'href="/cut/"' in h

@@ -6,7 +6,7 @@ import json
 from html import escape as e
 from pathlib import Path
 
-from lib import MAIL, X_URL, analytics_token, breadcrumb, page
+from lib import MAIL, SNS, analytics_token, breadcrumb, page
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -48,8 +48,9 @@ def build(company_path: Path | None = None) -> dict[str, str]:
     c = load_company(company_path)
     rows = "".join(f"<tr><th scope=\"row\">{label}</th><td>{_value(k, c[k])}</td></tr>"
                    for k, label in ROWS if c[k])
-    rows += (f'<tr><th scope="row">公式X</th><td><a href="{X_URL}">@LUBITAWORKS</a></td></tr>'
-             '<tr><th scope="row">販売業者の表示</th><td><a href="/tokushoho/">特定商取引法に基づく表記</a></td></tr>')
+    rows += "".join(f'<tr><th scope="row">公式{name}</th><td><a href="{url}">@lubitaworks</a></td></tr>'
+                    for name, url, _ in SNS)
+    rows += ('<tr><th scope="row">販売業者の表示</th><td><a href="/tokushoho/">特定商取引法に基づく表記</a></td></tr>')
     toc = "".join(f'<a class="toc-btn" href="#{i}">{e(t)}</a>' for i, t in TOC)
     analytics = ANALYTICS if analytics_token() else ""
     body = f"""<section class="blk company" style="padding-top:8px">

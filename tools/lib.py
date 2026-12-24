@@ -7,6 +7,26 @@ from pathlib import Path
 
 SITE = "https://lubitaworks.com"
 X_URL = "https://x.com/LUBITAWORKS"
+THREADS_URL = "https://www.threads.com/@lubitaworks"
+INSTAGRAM_URL = "https://www.instagram.com/lubitaworks/"
+
+_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
+X_ICON = (_SVG + '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
+THREADS_ICON = (_SVG + '<path fill="currentColor" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>')
+INSTAGRAM_ICON = (_SVG + '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.3" cy="6.7" r="1.4" fill="currentColor"/></svg>')
+
+# SNSの一覧（表示名・URL・アイコン）。アカウントを足す・変えるときはここだけ直す
+SNS = [("X", X_URL, X_ICON),
+       ("Threads", THREADS_URL, THREADS_ICON),
+       ("Instagram", INSTAGRAM_URL, INSTAGRAM_ICON)]
+
+
+def sns_icons(cls: str) -> str:
+    """アイコンだけのSNSリンク（ヘッダー用）。"""
+    links = "".join(f'<a href="{url}" aria-label="{name}の@lubitaworksを見る" rel="noopener">{icon}</a>'
+                    for name, url, icon in SNS)
+    return f'<div class="{cls}">{links}</div>'
+
 MAIL = "info@lubitaworks.com"
 FIRST_YEAR = 2026
 
@@ -77,7 +97,7 @@ BRAND = "LUBITA WORKS（ルビタワークス）"   # トップのタイトル�
 # 日本語以外のページ（/en/・/zh-hant/・/ko/。v1.2.0の絶対ロック海外版から）のヘッダー・フッターの文言
 FOOTER_TEXT = {
     "ja": {"nav": "メイン", "about": "このサイトについて", "support": "サポート", "tokushoho": "特定商取引法に基づく表記", "contact": "お問い合わせ：",
-           "legal": "App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。"},
+           "legal": "App Store は Apple Inc. のサービスマークです。Google Play は Google LLC の商標です。X は X Corp. の商標です。Threads、Instagram は Meta Platforms, Inc. の商標です。LINE はLINEヤフー株式会社の商標または登録商標です。"},
     "en": {"nav": "Main", "about": "About this site (Japanese)", "support": "Support", "tokushoho": None, "contact": "Contact: ",
            "legal": "App Store is a service mark of Apple Inc."},
     "zh-Hant": {"nav": "主選單", "about": "關於本網站（日文）", "support": "支援", "tokushoho": None, "contact": "聯絡我們：",
@@ -120,7 +140,7 @@ def _header(lang, f, path=""):
         return f'<a class="m{cls}" href="{href}"{mark}>{label}</a>'
     items = "".join(item(*m) for m in MENU)
     return (f'<header class="site"><div class="brand">{brand}<span class="tagline">{TAGLINE}</span></div>'
-            f'<nav class="site" aria-label="{f["nav"]}">{items}</nav></header>')
+            f'<nav class="site" aria-label="{f["nav"]}">{items}</nav>{sns_icons("sns-head")}</header>')
 
 
 def _footer(lang, f):
@@ -129,7 +149,7 @@ def _footer(lang, f):
                  '<a href="/support/#privacy">プライバシーポリシー</a><a href="/tokushoho/">特定商取引法に基づく表記</a>'
                  '<a href="/support/">アプリのサポート</a>')
         langs = "".join(f'<a href="{h}" hreflang="{h.strip("/").split("/")[0]}">{n}</a>' for n, h in LANG_LINKS)
-        follow = f'<a href="{X_URL}" rel="noopener">X（@LUBITAWORKS）</a><a href="/feed.xml">RSS</a>'
+        follow = "".join(f'<a href="{url}" rel="noopener">{name}</a>' for name, url, _ in SNS) + '<a href="/feed.xml">RSS</a>'
         return (f'<footer class="site"><div class="fl fl-follow">{follow}</div><div class="fl">{links}</div><div class="fl fl-lang">{langs}</div>'
                 f'<div class="copy">© {_years()} LUBITA WORKS</div></footer>')
     tokushoho = f'<a href="/tokushoho/">{f["tokushoho"]}</a>' if f["tokushoho"] else ""

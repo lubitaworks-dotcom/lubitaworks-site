@@ -11,7 +11,7 @@ from pathlib import Path
 import pages_news
 import parts
 from content import Article, load_articles, neighbors, publish_date_jst, today_jst
-from lib import SITE, TAGLINE, X_URL, banner_img, page
+from lib import SITE, SNS, TAGLINE, banner_img, page
 from pages_column import WEEK
 from pages_works import FEATURE
 from render import render_body
@@ -255,7 +255,7 @@ def build(root: Path = ROOT, *, apps: list[dict] | None = None, stickers: list[d
         {"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": "LUBITA WORKS",
          "alternateName": ["ルビタワークス", "るびたわーくす"], "inLanguage": "ja"},
         {"@type": "Organization", "@id": f"{SITE}/#org", "url": f"{SITE}/", "name": "LUBITA WORKS",
-         "alternateName": ["ルビタワークス", "るびたわーくす"], "sameAs": [X_URL]},
+         "alternateName": ["ルビタワークス", "るびたわーくす"], "sameAs": [url for _, url, _ in SNS]},
     ]}
     head_extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>\n"
     return {"/": page(title="", full_title=TITLE, path="/", body=body, head_extra=head_extra, desc=DESC)}

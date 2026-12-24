@@ -9,7 +9,7 @@ from html import escape as e
 from pathlib import Path
 
 from content import Article, today_jst
-from lib import MAIL, SITE, X_URL, has_asset, icon_src, sticker_thumb
+from lib import MAIL, SITE, SNS, has_asset, icon_src, sticker_thumb
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
@@ -208,8 +208,6 @@ def sticker_card(slug: str, stickers: list[dict] | None = None) -> str:
 
 
 PREV_LABEL = {"column": "昨日のコラム", "series": "前の話", "cut": "昨日の1カット"}
-X_ICON = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
-          '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>')
 
 # 外部読み込み・eval・インラインのイベント属性なし（ボタンのdata属性をaddEventListenerで結線）。サイトはCSP未設定
 SHARE_JS = ("<script>(function(){var b=document.querySelectorAll('.share-btn');b.forEach(function(el){"
@@ -221,14 +219,15 @@ SHARE_JS = ("<script>(function(){var b=document.querySelectorAll('.share-btn');b
 
 
 def article_footer(a: Article, prev: Article | None = None) -> str:
-    """記事末の3点セット（昨日のコラム／前の話・おたより・X・共有）。app指定があればアプリカードを足す。"""
+    """記事末の3点セット（昨日のコラム／前の話・おたより・SNS・共有）。app指定があればアプリカードを足す。"""
     url = SITE + home_href(a)
     items = []
     if prev is not None:
         label = PREV_LABEL[a.section]
         items.append(f'<a class="afoot-prev" href="{e(home_href(prev))}"><small>{label}</small>{e(prev.title)}</a>')
     items.append(f'<a class="afoot-mail" href="mailto:{MAIL}">おたよりを送る</a>')
-    items.append(f'<a class="afoot-x" href="{X_URL}" aria-label="X（旧Twitter）で@LUBITAWORKSを見る" rel="noopener">{X_ICON}</a>')
+    for name, sns_url, icon in SNS:
+        items.append(f'<a class="afoot-x" href="{sns_url}" aria-label="{name}で@lubitaworksを見る" rel="noopener">{icon}</a>')
     items.append(f'<button type="button" class="share-btn" data-url="{e(url)}" data-title="{e(a.title)}">共有する</button>')
     card = (app_card(a.app) if a.app else "") + (sticker_card(a.sticker) if a.sticker else "")
     return f'<aside class="afoot">{card}<div class="afoot-row">{"".join(items)}</div></aside>{SHARE_JS}'
@@ -270,10 +269,9 @@ def article_jsonld(a: Article, image: str | None = None) -> str:
 
 
 def site_blurb() -> str:
-    """記事の末尾に置く、サイトの紹介と追いかける入口（検索から来た人が、サイトの全体に気づけるように）。"""
-    return ('<aside class="site-blurb" aria-label="このサイトについて"><p><b>LUBITA WORKS</b>は、コラム・連載・今日の1カットを毎日届ける、'
-            '読みもののサイトです。アプリやLINEスタンプもつくっています。</p>'
-            f'<p class="sb-links"><a href="/">トップへ</a><a href="{X_URL}" rel="noopener">Xで更新を見る</a><a href="/feed.xml">RSS</a></p></aside>')
+    """記事の末尾に置く、サイトの短い紹介（検索から来た人が、サイトの全体に気づけるように）。SNSとRSSは記事末のボタンとフッターにあるので置かない。"""
+    return ('<aside class="site-blurb" aria-label="このサイトについて"><p><b>LUBITA WORKS</b>は、毎日更新の読みもののサイトです。</p>'
+            '<a href="/">トップへ</a></aside>')
 
 
 def others_block(heading: str, items: list[Article], limit: int = 3) -> str:

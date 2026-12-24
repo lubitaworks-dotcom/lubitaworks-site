@@ -5,14 +5,15 @@ from __future__ import annotations
 from html import escape as e
 from pathlib import Path
 
-from lib import MAIL, X_URL, breadcrumb, page
-from site_parts import X_ICON, load_programs
+from lib import MAIL, SNS, breadcrumb, page
+from site_parts import load_programs
 
 
 def build(programs_path: Path | None = None) -> dict[str, str]:
     progs = "".join(
         f'<li><a href="/series/{e(p.slug)}/"><b>{e(p.name)}</b><span>{e(p.lead)}</span></a></li>'
         for p in load_programs(programs_path))
+    sns = "".join(f'<a class="prof-x" href="{url}" rel="noopener">{icon}<span>{name}</span></a>' for name, url, icon in SNS)
     body = f"""<article class="prof">
   <div class="tag">ABOUT</div>
   <h1 class="hh">るびるびたって？</h1>
@@ -43,8 +44,8 @@ def build(programs_path: Path | None = None) -> dict[str, str]:
     <a class="btn" href="mailto:{MAIL}">おたよりを送る</a>
   </div>
 
-  <h2 class="prof-h">X</h2>
-  <p><a class="prof-x" href="{X_URL}" rel="noopener">{X_ICON}<span>@LUBITAWORKS</span></a></p>
+  <h2 class="prof-h">SNS</h2>
+  <p class="prof-sns">{sns}</p>
 </article>"""
     return {"/rubirubita/": page(title="るびるびたって？", path="/rubirubita/", body=body,
                                  crumb=breadcrumb(("るびるびた", None)),

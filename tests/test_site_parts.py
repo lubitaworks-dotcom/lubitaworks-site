@@ -5,7 +5,8 @@ import pytest
 
 import site_parts
 from content import Article
-from site_parts import (X_URL, app_card, article_card, article_footer, home_href,
+from lib import X_URL
+from site_parts import (app_card, article_card, article_footer, home_href,
                         load_pickup, load_programs)
 
 D = datetime.date
