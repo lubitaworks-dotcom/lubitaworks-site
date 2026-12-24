@@ -279,3 +279,18 @@ def test_missing_thumb_file_is_an_error(sites):
     _series_with_thumb(cdir, "/assets/img/series/note-missing.webp", make_file=False)
     with pytest.raises(ValueError):
         content.load_articles(pub, TODAY)
+
+
+def test_cut_webp_gets_tall_instagram_image(sites):
+    from PIL import Image
+    pub, cdir = sites
+    sart(cdir, "cut", "cut/c2.md", "c2", "2027-01-05", "/assets/img/cut/c2.webp", "film: f\nyear: 1950\ndirector: d\n")
+    Image.new("RGB", (1280, 714), "red").save(cdir / "assets/img/cut/c2.webp", "WEBP")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    with Image.open(stage / "assets/img/ig/c2.jpg") as im:
+        assert (im.format, im.size) == ("JPEG", (1080, 1350))
+        r, g, b = im.getpixel((540, 675))
+        assert r > 200 and g < 60                      # 中央に元の絵
+        assert max(abs(a - b) for a, b in zip(im.getpixel((10, 10)), (245, 246, 241))) < 8   # 余白はサイトの地色
