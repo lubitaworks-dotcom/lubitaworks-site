@@ -133,15 +133,19 @@ def font_source(name: str) -> Path:
     return src
 
 
-def instagram_variant(src: Path, dst: Path, title: str = "", label: str = "") -> None:
+def instagram_variant(src: Path | None, dst: Path, title: str = "", label: str = "") -> None:
     """Instagram用の縦長（4:5）のJPEG。絵は切らずに中央へ置き、上の余白に label、下の余白に title を書く。"""
     from PIL import Image, ImageDraw, ImageFont
     width, height, bg, ink, accent = 1080, 1350, "#f5f6f1", "#1c2422", "#0e7c74"
-    with Image.open(src) as im:
-        art = im.convert("RGB").resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     canvas = Image.new("RGB", (width, height), bg)
-    top = (height - art.height) // 2
-    canvas.paste(art, (0, top))
+    if src:
+        with Image.open(src) as im:
+            art = im.convert("RGB").resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        art_height = art.height
+        canvas.paste(art, (0, (height - art_height) // 2))
+    else:   # 画像のない記事は、中央に題名を置く
+        art_height = 0
+    top = (height - art_height) // 2
     draw = ImageDraw.Draw(canvas)
 
     def font(size):
@@ -153,18 +157,45 @@ def instagram_variant(src: Path, dst: Path, title: str = "", label: str = "") ->
         draw.text((width / 2, y), text, font=f, fill=color, anchor="mm")
 
     if label:
-        center(label, top / 2, font(56), accent)
+        center(label, top / 2 if src else 300, font(56), accent)
     if title:
         f = font(60)
         count = int(draw.textlength(title, font=f) // (width - 120)) + 1
         size = -(-len(title) // count)   # 行の長さをそろえる（最後の行だけが短くならないように）
         lines = [title[i:i + size] for i in range(0, len(title), size)]
-        middle = top + art.height + (height - top - art.height) / 2 - 50
+        middle = top + art_height + (height - top - art_height) / 2 - 50 if src else height / 2
         for i, line in enumerate(lines):
             center(line, middle + (i - (len(lines) - 1) / 2) * 84, f, ink)
     center("LUBITA WORKS", height - 60, font(34), accent)
     dst.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(dst, "JPEG", quality=90, optimize=True)
+
+
+def series_sns_images(croot: Path, stage: Path, articles):
+    """連載の新着をSNSに出すための画像。share/＝X・Threads用、ig/＝Instagram用。名前は <企画>-<記事>。"""
+    from site_parts import load_programs
+    names = {p.slug: p.name for p in load_programs()}
+    out = []
+    for a in articles:
+        if a.section != "series":
+            continue
+        sid = f"{a.program}-{a.slug}"
+        share, tall = stage / "assets/img/share" / f"{sid}.jpg", stage / "assets/img/ig" / f"{sid}.jpg"
+        src = croot / a.image.lstrip("/") if a.image else None
+        src = src if src and src.is_file() else None
+        try:
+            instagram_variant(src, tall, title=a.title, label=names.get(a.program, "連載"))
+            if src:
+                share.parent.mkdir(parents=True, exist_ok=True)
+                jpeg_variant(src, share)
+            else:
+                share.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(tall, share)
+        except OSError as e:   # SNS用の画像が作れなくても、サイトの公開は止めない
+            print(f"警告: SNS用の画像を作れません: {sid} {e}", file=sys.stderr)
+            continue
+        out += [tall, share]
+    return out
 
 
 def stage_assets(root: Path, stage: Path, today=None):
@@ -205,6 +236,7 @@ def stage_assets(root: Path, stage: Path, today=None):
                     tall = stage / "assets" / "img" / "ig" / f"{Path(rel).stem}.jpg"
                     instagram_variant(src, tall, title=a.title, label="今日の1カット")
                     copied.append(tall)
+    copied += series_sns_images(croot, stage, load_articles(root, today))
     # ピックアップのスライドが使う画像（原稿リポジトリ側にあるもの）。出すスライド（from が今日まで）の分だけ
     from site_parts import load_pickup
     for s in load_pickup(root=root, today=today)["slides"]:

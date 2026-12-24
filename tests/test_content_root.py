@@ -294,3 +294,20 @@ def test_cut_webp_gets_tall_instagram_image(sites):
         r, g, b = im.getpixel((540, 675))
         assert r > 200 and g < 60                      # 中央に元の絵
         assert max(abs(a - b) for a, b in zip(im.getpixel((10, 10)), (245, 246, 241))) < 8   # 余白はサイトの地色
+
+
+def test_series_images_for_sns_with_and_without_art(sites):
+    from PIL import Image
+    pub, cdir = sites
+    sart(cdir, "series", "series/p/ep1.md", "ep1", "2027-01-05", "/assets/img/series/p/ep1.webp")
+    Image.new("RGB", (1280, 714), "red").save(cdir / "assets/img/series/p/ep1.webp", "WEBP")
+    p = cdir / "content/series/p/ep2.md"
+    p.write_text("---\ntitle: 画像のない回\ndate: 2027-01-05\nkind: report\n---\n本文\n", encoding="utf-8")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    for sid in ("p-ep1", "p-ep2"):
+        with Image.open(stage / f"assets/img/ig/{sid}.jpg") as im:
+            assert im.size == (1080, 1350)
+        with Image.open(stage / f"assets/img/share/{sid}.jpg") as im:
+            assert im.format == "JPEG"
