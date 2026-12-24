@@ -1024,3 +1024,8 @@ header.site nav.site { margin-left: auto; }
 
 @media (max-width: 360px) { .sns-head a { width: 32px; } }
 @media (max-width: 640px) { .afoot:not(.top-column .afoot) .afoot-row { gap: 6px; } .afoot:not(.top-column .afoot) .afoot-row > a:not(.afoot-prev), .afoot:not(.top-column .afoot) .share-btn { padding: 8px 9px !important; font-size: 13px; } }
+
+/* ---------- 記事の横幅（2026-12-24）: どの記事も、ひとり撮影所・街角レポと同じ780px・中央。記事の下の部品も本文の幅にそろえる ---------- */
+.series-single, .col-article:has(.col-wrap.no-image):not(.top-column .col-article) { max-width: 780px; margin-left: auto; margin-right: auto; }
+.col-wrap.no-image .col-body { max-width: none; }
+article .afoot, article .colnav, article .rd-more { max-width: none; }
