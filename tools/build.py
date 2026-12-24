@@ -122,6 +122,51 @@ def jpeg_variant(src: Path, dst: Path) -> None:
     out.save(dst, "JPEG", quality=88, optimize=True)
 
 
+def font_source(name: str) -> Path:
+    """フォント原本のパス。無ければ取得する。"""
+    src_name, url = FONTS[name][:2]
+    src = FONT_SRC / src_name
+    if not src.exists():
+        FONT_SRC.mkdir(parents=True, exist_ok=True)
+        print(f"download {src_name}")
+        urllib.request.urlretrieve(url, src)
+    return src
+
+
+def instagram_variant(src: Path, dst: Path, title: str = "", label: str = "") -> None:
+    """Instagram用の縦長（4:5）のJPEG。絵は切らずに中央へ置き、上の余白に label、下の余白に title を書く。"""
+    from PIL import Image, ImageDraw, ImageFont
+    width, height, bg, ink, accent = 1080, 1350, "#f5f6f1", "#1c2422", "#0e7c74"
+    with Image.open(src) as im:
+        art = im.convert("RGB").resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    canvas = Image.new("RGB", (width, height), bg)
+    top = (height - art.height) // 2
+    canvas.paste(art, (0, top))
+    draw = ImageDraw.Draw(canvas)
+
+    def font(size):
+        f = ImageFont.truetype(str(font_source("NotoSansJP")), size)
+        f.set_variation_by_name("Bold")
+        return f
+
+    def center(text, y, f, color):
+        draw.text((width / 2, y), text, font=f, fill=color, anchor="mm")
+
+    if label:
+        center(label, top / 2, font(56), accent)
+    if title:
+        f = font(60)
+        count = int(draw.textlength(title, font=f) // (width - 120)) + 1
+        size = -(-len(title) // count)   # 行の長さをそろえる（最後の行だけが短くならないように）
+        lines = [title[i:i + size] for i in range(0, len(title), size)]
+        middle = top + art.height + (height - top - art.height) / 2 - 50
+        for i, line in enumerate(lines):
+            center(line, middle + (i - (len(lines) - 1) / 2) * 84, f, ink)
+    center("LUBITA WORKS", height - 60, font(34), accent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dst, "JPEG", quality=90, optimize=True)
+
+
 def stage_assets(root: Path, stage: Path, today=None):
     """公開済み（date <= today）の記事が使う画像だけを、原稿リポジトリから stage/assets/img/... へコピーする。
     対象はレンダラ・frontmatter が検証して通した画像URLだけ（本文の文字列は拾わない）。
@@ -156,6 +201,10 @@ def stage_assets(root: Path, stage: Path, today=None):
                 jpg = dst.with_suffix(".jpg")
                 jpeg_variant(src, jpg)
                 copied.append(jpg)
+                if a.section == "cut":
+                    tall = stage / "assets" / "img" / "ig" / f"{Path(rel).stem}.jpg"
+                    instagram_variant(src, tall, title=a.title, label="今日の1カット")
+                    copied.append(tall)
     # ピックアップのスライドが使う画像（原稿リポジトリ側にあるもの）。出すスライド（from が今日まで）の分だけ
     from site_parts import load_pickup
     for s in load_pickup(root=root, today=today)["slides"]:
@@ -327,10 +376,7 @@ def subset_fonts():
     out_dir.mkdir(parents=True, exist_ok=True)
     FONT_SRC.mkdir(parents=True, exist_ok=True)
     for name, (src_name, url, *only) in FONTS.items():
-        src = FONT_SRC / src_name
-        if not src.exists():
-            print(f"download {src_name}")
-            urllib.request.urlretrieve(url, src)
+        src = font_source(name)
         opts = subset.Options()
         opts.flavor = "woff2"
         opts.layout_features = ["*"]
