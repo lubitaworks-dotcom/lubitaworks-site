@@ -140,9 +140,11 @@ def instagram_variant(src: Path | None, dst: Path, title: str = "", label: str =
     canvas = Image.new("RGB", (width, height), bg)
     if src:
         with Image.open(src) as im:
-            art = im.convert("RGB").resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+            art = im.convert("RGB")
+        scale = min(width / art.width, (height - 2 * 120) / art.height)  # 縦長の絵は、下のブランド名を避けて全体を収める
+        art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
         art_height = art.height
-        canvas.paste(art, (0, (height - art_height) // 2))
+        canvas.paste(art, ((width - art.width) // 2, (height - art_height) // 2))
     else:   # 画像のない記事は、中央に題名を置く
         art_height = 0
     top = (height - art_height) // 2

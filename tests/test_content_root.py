@@ -341,3 +341,18 @@ def test_episode_label():
     assert episode_label(art(2, season="1")) == "第1弾 第2話"
     assert episode_label(art(5)) == "第5回"
     assert episode_label(art(None)) == ""
+
+
+def test_instagram_variant_fits_tall_image_whole_above_brand(tmp_path):
+    from PIL import Image
+    import build
+    art = Image.new("RGB", (600, 1300), "#000000")
+    art.paste(Image.new("RGB", (600, 100), "#0000ff"), (0, 1200))  # 絵の下端の目印
+    art.save(tmp_path / "tall.png")
+    build.instagram_variant(tmp_path / "tall.png", tmp_path / "out.jpg")
+    with Image.open(tmp_path / "out.jpg") as im:
+        px = im.convert("RGB")
+        assert px.size == (1080, 1350)
+        blue = [y for y in range(1350) if px.getpixel((540, y))[2] > 200 and px.getpixel((540, y))[0] < 60]
+        assert blue and max(blue) <= 1350 - 110   # 下端まで見えて、ブランド名の上で終わる
+        assert min(px.getpixel((20, 675))) > 220   # 左右は地の色
