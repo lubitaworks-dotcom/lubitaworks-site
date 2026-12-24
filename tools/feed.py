@@ -8,6 +8,7 @@ from xml.sax.saxutils import escape
 
 from content import load_articles, today_jst
 from lib import SITE
+from pages_series import episode_label
 from site_parts import home_href
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,8 +31,10 @@ def build_feed(root: Path, today: datetime.date) -> str:
     for a in arts:
         url = SITE + home_href(a)
         summ = f"<summary>{escape(_clean(a.summary))}</summary>" if a.summary else ""
+        label = episode_label(a) if a.section == "series" else ""
+        cat = f'<category term="{escape(label)}"/>' if label else ""
         entries.append(f"<entry><title>{escape(_clean(a.title))}</title><link href=\"{escape(url)}\"/><id>{escape(url)}</id>"
-                       f"<updated>{_ts(a.date)}</updated>{summ}</entry>")
+                       f"<updated>{_ts(a.date)}</updated>{cat}{summ}</entry>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
             f'<title>LUBITA WORKS</title><subtitle>毎日ひとつ、うれしい発見。</subtitle>'
             f'<link href="{SITE}/feed.xml" rel="self"/><link href="{SITE}/"/><id>{SITE}/</id><updated>{updated}</updated>'

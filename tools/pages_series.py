@@ -209,6 +209,14 @@ def _program_pages(p: Program, arts: list[Article], ups: list[Upcoming], today, 
 
 
 # ---------- 各話 ----------
+def episode_label(a: Article) -> str:
+    """フィードとSNS用の話数の表示（各話ページの見出しと同じ数え方）。無ければ空。"""
+    s = _season(a)
+    if s:
+        return f"第{s}弾 第{a.episode}話" if a.episode else f"第{s}弾"
+    return f"第{a.episode}回" if a.episode else ""
+
+
 def _kicker(a: Article, p: Program) -> str:
     name = f'<a href="/series/{e(p.slug)}/">{e(p.name)}</a>'
     s = _season(a)

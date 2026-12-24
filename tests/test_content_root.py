@@ -311,3 +311,33 @@ def test_series_images_for_sns_with_and_without_art(sites):
             assert im.size == (1080, 1350)
         with Image.open(stage / f"assets/img/share/{sid}.jpg") as im:
             assert im.format == "JPEG"
+
+
+def test_series_sns_image_uses_genre_thumb(sites):
+    from PIL import Image
+    pub, cdir = sites
+    im = cdir / "assets/img/series/memo.webp"
+    im.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (1280, 714), "red").save(im, "WEBP")
+    p = cdir / "content/series/p/ep1.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("---\ntitle: メモ\ndate: 2027-01-05\nkind: report\nthumb: /assets/img/series/memo.webp\n---\n本文\n", encoding="utf-8")
+    stage = pub / ".stg"
+    stage.mkdir()
+    build.stage_assets(pub, stage, TODAY)
+    with Image.open(stage / "assets/img/ig/p-ep1.jpg") as tall:
+        r, g, b = tall.getpixel((540, 675))
+        assert r > 200 and g < 60
+    with Image.open(stage / "assets/img/share/p-ep1.jpg") as share:
+        assert share.size == (1280, 714)
+
+
+def test_episode_label():
+    from pages_series import episode_label
+
+    def art(episode, **meta):
+        return content.Article("series", "p", "s", "t", TODAY, "report", "", episode=episode, meta=meta)
+
+    assert episode_label(art(2, season="1")) == "第1弾 第2話"
+    assert episode_label(art(5)) == "第5回"
+    assert episode_label(art(None)) == ""

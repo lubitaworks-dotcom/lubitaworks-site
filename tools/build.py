@@ -160,6 +160,8 @@ def instagram_variant(src: Path | None, dst: Path, title: str = "", label: str =
         center(label, top / 2 if src else 300, font(56), accent)
     if title:
         f = font(60)
+        if draw.textlength(title, font=f) > 2 * (width - 120):   # 3行以上になる長い題名は小さくする
+            f = font(50)
         count = int(draw.textlength(title, font=f) // (width - 120)) + 1
         size = -(-len(title) // count)   # 行の長さをそろえる（最後の行だけが短くならないように）
         lines = [title[i:i + size] for i in range(0, len(title), size)]
@@ -173,6 +175,7 @@ def instagram_variant(src: Path | None, dst: Path, title: str = "", label: str =
 
 def series_sns_images(croot: Path, stage: Path, articles):
     """連載の新着をSNSに出すための画像。share/＝X・Threads用、ig/＝Instagram用。名前は <企画>-<記事>。"""
+    from pages_series import episode_label
     from site_parts import load_programs
     names = {p.slug: p.name for p in load_programs()}
     out = []
@@ -181,10 +184,11 @@ def series_sns_images(croot: Path, stage: Path, articles):
             continue
         sid = f"{a.program}-{a.slug}"
         share, tall = stage / "assets/img/share" / f"{sid}.jpg", stage / "assets/img/ig" / f"{sid}.jpg"
-        src = croot / a.image.lstrip("/") if a.image else None
-        src = src if src and src.is_file() else None
+        art = a.image or a.thumb   # 画像のない備忘録は、ジャンルごとの画像を使う
+        src = next((base / art.lstrip("/") for base in (croot, ROOT) if art and (base / art.lstrip("/")).is_file()), None)
+        label = f"{names.get(a.program, '連載')}　{episode_label(a)}".strip()
         try:
-            instagram_variant(src, tall, title=a.title, label=names.get(a.program, "連載"))
+            instagram_variant(src, tall, title=a.title, label=label)
             if src:
                 share.parent.mkdir(parents=True, exist_ok=True)
                 jpeg_variant(src, share)
