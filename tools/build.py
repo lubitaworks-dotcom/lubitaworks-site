@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -129,7 +130,18 @@ def font_source(name: str) -> Path:
     if not src.exists():
         FONT_SRC.mkdir(parents=True, exist_ok=True)
         print(f"download {src_name}")
-        urllib.request.urlretrieve(url, src)
+        # 配信元の一時的な混雑（503など）で毎朝のビルドが落ちないよう、間をあけて最大4回試す
+        for attempt in range(4):
+            try:
+                urllib.request.urlretrieve(url, src)
+                break
+            except OSError as e:
+                src.unlink(missing_ok=True)
+                if attempt == 3:
+                    raise
+                wait = 5 * (attempt + 1)
+                print(f"  取得に失敗（{e}）。{wait}秒後に再試行 {attempt + 2}/4")
+                time.sleep(wait)
     return src
 
 
