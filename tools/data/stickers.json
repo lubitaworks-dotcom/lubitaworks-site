@@ -629,5 +629,21 @@
     "visible": true,
     "release_date": "2026-12-20",
     "short": "漢字【初詣年始編】"
+  },
+  {
+    "slug": "sumo-face",
+    "folder": "お相撲さん",
+    "src_dir": "C:\\Users\\tashi\\OneDrive\\Desktop\\LUBITA WORKS\\休憩室\\表情豊かシリーズ\\第1弾_スワイプ相撲\\完成候補_24個\\提出用",
+    "name": "表情豊かなお相撲さんスタンプ",
+    "chara": "お相撲さん",
+    "count": 24,
+    "price": 190,
+    "blurb": "怒り、泣き、照れ、ドヤ顔まで。表情が豊かすぎるお相撲さんの顔スタンプ24個。文字なしでも気持ちがそのまま伝わります。返事にもツッコミにも、ごっつぁんです！",
+    "line_url": "https://line.me/S/sticker/39123241",
+    "alt": "表情豊かなお相撲さんが、怒り・泣き・照れ・ドヤ顔などの顔でリアクションする、スタンプ24個の一覧",
+    "visible": true,
+    "release_date": "2026-12-29",
+    "series": "表情豊かシリーズ",
+    "short": "お相撲さん"
   }
 ]
