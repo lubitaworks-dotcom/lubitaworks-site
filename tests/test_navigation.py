@@ -176,7 +176,7 @@ def test_breadcrumbs_point_to_works_not_missing_anchor(tmp_path):
     for p, h in apps.items():
         assert '<a href="/works/">つくったもの</a>' in h and "/#apps" not in h, p
     priv = pages_privacy.build()
-    assert len(priv) == 7
+    assert len(priv) == 8
     for p, h in priv.items():
         crumb = re.search(r'<div class="crumb">.*?</div>', h).group(0)
         assert '<a href="/works/">つくったもの</a>' in crumb and "/#apps" not in h, p

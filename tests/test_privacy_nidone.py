@@ -23,10 +23,10 @@ def test_nidone_page_generated_with_new_shell():
     assert body in h
     assert "/zukan/" not in h.split("<article")[0]   # 旧ヘッダーの図鑑リンクは新しい枠には無い
     assert '<a href="/apps/nidone-lock/">' not in h   # アプリ詳細ページが無いのでリンクにしない
-    assert len(out) == 7
+    assert len(out) == 8
 
 
-def test_all_seven_privacy_pages_have_source():
+def test_all_privacy_pages_have_source():
     import json
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
-    assert len(meta) == 7 and all((DATA / f"{s}.html").is_file() for s in meta)
+    assert len(meta) == 8 and all((DATA / f"{s}.html").is_file() for s in meta)
